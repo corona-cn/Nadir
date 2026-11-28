@@ -8,151 +8,153 @@
 namespace Nadir::src::sync::atomic {
     namespace {
         namespace Internal {
-            auto applyLoadBarrier(const enum MemoryOrder inMemoryOrder) -> void {
-                #if defined(_M_ARM64)
-                    switch (inMemoryOrder) {
-                        case RELAXED: break;
-                        case ACQUIRE: {
-                            _ReadWriteBarrier();
-                            __dmb(_ARM64_BARRIER_ISH);
-                            break;
+            namespace {
+                auto applyLoadBarrier(const enum MemoryOrder inMemoryOrder) -> void {
+                    #if defined(_M_ARM64)
+                        switch (inMemoryOrder) {
+                            case RELAXED: break;
+                            case ACQUIRE: {
+                                _ReadWriteBarrier();
+                                __dmb(_ARM64_BARRIER_ISH);
+                                break;
+                            }
+                            case RELEASE: break;
+                            case ACQUIRE_RELEASE: {
+                                _ReadWriteBarrier();
+                                __dmb(_ARM64_BARRIER_ISH);
+                                break;
+                            }
+                            case SEQUENTIAL_CONSISTENT: {
+                                _ReadWriteBarrier();
+                                __dmb(_ARM64_BARRIER_ISH);
+                                _ReadWriteBarrier();
+                                break;
+                            }
                         }
-                        case RELEASE: break;
-                        case ACQUIRE_RELEASE: {
-                            _ReadWriteBarrier();
-                            __dmb(_ARM64_BARRIER_ISH);
-                            break;
+                    #elif defined(_M_ARM)
+                        switch (inMemoryOrder) {
+                            case RELAXED: break;
+                            case ACQUIRE: {
+                                _ReadWriteBarrier();
+                                __dmb(_ARM_BARRIER_ISH);
+                                break;
+                            }
+                            case RELEASE: break;
+                            case ACQUIRE_RELEASE: {
+                                _ReadWriteBarrier();
+                                __dmb(_ARM_BARRIER_ISH);
+                                break;
+                            }
+                            case SEQUENTIAL_CONSISTENT: {
+                                _ReadWriteBarrier();
+                                __dmb(_ARM_BARRIER_ISH);
+                                _ReadWriteBarrier();
+                                break;
+                            }
                         }
-                        case SEQUENTIAL_CONSISTENT: {
-                            _ReadWriteBarrier();
-                            __dmb(_ARM64_BARRIER_ISH);
-                            _ReadWriteBarrier();
-                            break;
+                    #elif defined(_M_X64) || defined(_M_IX86)
+                        switch (inMemoryOrder) {
+                            case RELAXED: break;
+                            case ACQUIRE: {
+                                _ReadWriteBarrier();
+                                break;
+                            }
+                            case RELEASE: break;
+                            case ACQUIRE_RELEASE: {
+                                _ReadWriteBarrier();
+                                break;
+                            }
+                            case SEQUENTIAL_CONSISTENT: {
+                                _ReadWriteBarrier();
+                                _mm_mfence();
+                                _ReadWriteBarrier();
+                                break;
+                            }
                         }
-                    }
-                #elif defined(_M_ARM)
-                    switch (inMemoryOrder) {
-                        case RELAXED: break;
-                        case ACQUIRE: {
-                            _ReadWriteBarrier();
-                            __dmb(_ARM_BARRIER_ISH);
-                            break;
-                        }
-                        case RELEASE: break;
-                        case ACQUIRE_RELEASE: {
-                            _ReadWriteBarrier();
-                            __dmb(_ARM_BARRIER_ISH);
-                            break;
-                        }
-                        case SEQUENTIAL_CONSISTENT: {
-                            _ReadWriteBarrier();
-                            __dmb(_ARM_BARRIER_ISH);
-                            _ReadWriteBarrier();
-                            break;
-                        }
-                    }
-                #elif defined(_M_X64) || defined(_M_IX86)
-                    switch (inMemoryOrder) {
-                        case RELAXED: break;
-                        case ACQUIRE: {
-                            _ReadWriteBarrier();
-                            break;
-                        }
-                        case RELEASE: break;
-                        case ACQUIRE_RELEASE: {
-                            _ReadWriteBarrier();
-                            break;
-                        }
-                        case SEQUENTIAL_CONSISTENT: {
-                            _ReadWriteBarrier();
-                            _mm_mfence();
-                            _ReadWriteBarrier();
-                            break;
-                        }
-                    }
-                #else
-                    (void) inMemoryOrder;
-                #endif
-            }
-            auto applyStoreBarrier(const enum MemoryOrder inMemoryOrder) -> void {
-                #if defined(_M_ARM64)
-                    switch (inMemoryOrder) {
-                        case RELAXED: break;
-                        case ACQUIRE: break;
-                        case RELEASE: {
-                            _ReadWriteBarrier();
-                            __dmb(_ARM64_BARRIER_ISH);
-                            break;
-                        }
-                        case ACQUIRE_RELEASE: {
-                            _ReadWriteBarrier();
-                            __dmb(_ARM64_BARRIER_ISH);
-                            break;
-                        }
-                        case SEQUENTIAL_CONSISTENT: {
-                            _ReadWriteBarrier();
-                            __dmb(_ARM64_BARRIER_ISH);
-                            _ReadWriteBarrier();
-                            break;
-                        }
-                    }
-                #elif defined(_M_ARM)
-                    switch (inMemoryOrder) {
-                        case RELAXED: break;
-                        case ACQUIRE: break;
-                        case RELEASE: {
-                            _ReadWriteBarrier();
-                            __dmb(_ARM_BARRIER_ISH);
-                            break;
-                        }
-                        case ACQUIRE_RELEASE: {
-                            _ReadWriteBarrier();
-                            __dmb(_ARM_BARRIER_ISH);
-                            break;
-                        }
-                        case SEQUENTIAL_CONSISTENT: {
-                            _ReadWriteBarrier();
-                            __dmb(_ARM_BARRIER_ISH);
-                            _ReadWriteBarrier();
-                            break;
-                        }
-                    }
-                #elif defined(_M_X64) || defined(_M_IX86)
-                    switch (inMemoryOrder) {
-                        case RELAXED: break;
-                        case ACQUIRE: break;
-                        case RELEASE: {
-                            _ReadWriteBarrier();
-                            break;
-                        }
-                        case ACQUIRE_RELEASE: {
-                            _ReadWriteBarrier();
-                            break;
-                        }
-                        case SEQUENTIAL_CONSISTENT: {
-                            _ReadWriteBarrier();
-                            _mm_mfence();
-                            _ReadWriteBarrier();
-                            break;
-                        }
-                    }
-                #else
-                    (void) inMemoryOrder;
-                #endif
-            }
-
-            #if defined(__clang__) || defined(__GNUC__)
-                auto toNativeOrder(const enum MemoryOrder inMemoryOrder) -> int {
-                    switch (inMemoryOrder) {
-                        case RELAXED: return __ATOMIC_RELAXED;
-                        case ACQUIRE: return __ATOMIC_ACQUIRE;
-                        case RELEASE: return __ATOMIC_RELEASE;
-                        case ACQUIRE_RELEASE: return __ATOMIC_ACQ_REL;
-                        case SEQUENTIAL_CONSISTENT: return __ATOMIC_SEQ_CST;
-                    }
-                    return __ATOMIC_SEQ_CST;
+                    #else
+                        (void) inMemoryOrder;
+                    #endif
                 }
-            #endif
+                auto applyStoreBarrier(const enum MemoryOrder inMemoryOrder) -> void {
+                    #if defined(_M_ARM64)
+                        switch (inMemoryOrder) {
+                            case RELAXED: break;
+                            case ACQUIRE: break;
+                            case RELEASE: {
+                                _ReadWriteBarrier();
+                                __dmb(_ARM64_BARRIER_ISH);
+                                break;
+                            }
+                            case ACQUIRE_RELEASE: {
+                                _ReadWriteBarrier();
+                                __dmb(_ARM64_BARRIER_ISH);
+                                break;
+                            }
+                            case SEQUENTIAL_CONSISTENT: {
+                                _ReadWriteBarrier();
+                                __dmb(_ARM64_BARRIER_ISH);
+                                _ReadWriteBarrier();
+                                break;
+                            }
+                        }
+                    #elif defined(_M_ARM)
+                        switch (inMemoryOrder) {
+                            case RELAXED: break;
+                            case ACQUIRE: break;
+                            case RELEASE: {
+                                _ReadWriteBarrier();
+                                __dmb(_ARM_BARRIER_ISH);
+                                break;
+                            }
+                            case ACQUIRE_RELEASE: {
+                                _ReadWriteBarrier();
+                                __dmb(_ARM_BARRIER_ISH);
+                                break;
+                            }
+                            case SEQUENTIAL_CONSISTENT: {
+                                _ReadWriteBarrier();
+                                __dmb(_ARM_BARRIER_ISH);
+                                _ReadWriteBarrier();
+                                break;
+                            }
+                        }
+                    #elif defined(_M_X64) || defined(_M_IX86)
+                        switch (inMemoryOrder) {
+                            case RELAXED: break;
+                            case ACQUIRE: break;
+                            case RELEASE: {
+                                _ReadWriteBarrier();
+                                break;
+                            }
+                            case ACQUIRE_RELEASE: {
+                                _ReadWriteBarrier();
+                                break;
+                            }
+                            case SEQUENTIAL_CONSISTENT: {
+                                _ReadWriteBarrier();
+                                _mm_mfence();
+                                _ReadWriteBarrier();
+                                break;
+                            }
+                        }
+                    #else
+                        (void) inMemoryOrder;
+                    #endif
+                }
+
+                #if defined(__clang__) || defined(__GNUC__)
+                    auto toNativeOrder(const enum MemoryOrder inMemoryOrder) -> int {
+                        switch (inMemoryOrder) {
+                            case RELAXED: return __ATOMIC_RELAXED;
+                            case ACQUIRE: return __ATOMIC_ACQUIRE;
+                            case RELEASE: return __ATOMIC_RELEASE;
+                            case ACQUIRE_RELEASE: return __ATOMIC_ACQ_REL;
+                            case SEQUENTIAL_CONSISTENT: return __ATOMIC_SEQ_CST;
+                        }
+                        return __ATOMIC_SEQ_CST;
+                    }
+                #endif
+            }
         }
     }
 
