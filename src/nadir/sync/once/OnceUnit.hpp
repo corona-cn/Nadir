@@ -9,8 +9,9 @@ namespace Nadir::src::sync::once {
             SEALED = 2,
         };
 
-        alignas(4) u32 storage;
         bool valid;
+
+        alignas(4) u32 storage;
     };
 
     auto OnceUnit_init(struct OnceUnit* self) -> bool;
