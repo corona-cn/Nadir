@@ -29,7 +29,7 @@ namespace Nadir::src::exec::thread {
             sched_yield();
         #endif
     }
-    auto CurrentThread_sleepMs(const u64 inMs) -> void {
+    auto CurrentThread_sleepms(const u64 inMs) -> void {
         #ifdef _WIN32
             Sleep((DWORD) inMs);
         #else

@@ -5,8 +5,8 @@
 namespace Nadir::include::chrono::clock {
     namespace MonotonicClock {
         MACRO_FORCE_INLINE
-        auto nowMs() -> u64 {
-            return src::chrono::clock::MonotonicClock_nowMs();
+        auto nowms() -> u64 {
+            return src::chrono::clock::MonotonicClock_nowms();
         }
     }
 }

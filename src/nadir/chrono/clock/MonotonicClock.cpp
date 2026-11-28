@@ -7,7 +7,7 @@
 #endif
 
 namespace Nadir::src::chrono::clock {
-    auto MonotonicClock_nowMs() -> u64 {
+    auto MonotonicClock_nowms() -> u64 {
         #ifdef _WIN32
             return (u64) GetTickCount64();
         #else

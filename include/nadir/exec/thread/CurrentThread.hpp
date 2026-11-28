@@ -14,8 +14,8 @@ namespace Nadir::include::exec::thread {
             src::exec::thread::CurrentThread_yield();
         }
         MACRO_FORCE_INLINE
-        auto sleepMs(const u64 inMs) -> void {
-            src::exec::thread::CurrentThread_sleepMs(inMs);
+        auto sleepms(const u64 inMs) -> void {
+            src::exec::thread::CurrentThread_sleepms(inMs);
         }
     }
 }

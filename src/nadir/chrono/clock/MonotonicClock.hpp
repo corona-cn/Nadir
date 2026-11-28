@@ -2,5 +2,5 @@
 #include "../../../../common/CommonPrimitive.hpp"
 
 namespace Nadir::src::chrono::clock {
-    auto MonotonicClock_nowMs() -> u64;
+    auto MonotonicClock_nowms() -> u64;
 }
