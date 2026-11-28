@@ -1,7 +1,8 @@
 #include "OnceUnit.hpp"
 #include "../atomic/Atomic.hpp"
 
-#include <cassert>
+#include <assert.h>
+#include <stdlib.h>
 
 #ifdef _WIN32
     #include <windows.h>

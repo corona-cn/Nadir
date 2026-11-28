@@ -38,6 +38,9 @@ add_library(Nadir STATIC
 	src/nadir/sync/once/OnceUnit.hpp
 	src/nadir/sync/once/OnceUnit.cpp
 	include/nadir/sync/once/OnceUnit.hpp
+	src/nadir/chrono/clock/MonotonicClock.hpp
+	src/nadir/chrono/clock/MonotonicClock.cpp
+	include/nadir/chrono/clock/MonotonicClock.hpp
 )
 target_include_directories(Nadir PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include> $<INSTALL_INTERFACE:include>)
 target_compile_features(Nadir PUBLIC cxx_std_${CMAKE_CXX_STANDARD})
@@ -48,6 +51,7 @@ if(PROJECT_IS_TOP_LEVEL)
 		test/Main.cpp
 		include/nadir/sync/atomic/Atomic.hpp
 		include/nadir/sync/once/OnceUnit.hpp
+		include/nadir/chrono/clock/MonotonicClock.hpp
 	)
 endif()
 
