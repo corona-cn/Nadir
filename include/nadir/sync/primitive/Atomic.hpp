@@ -1,8 +1,8 @@
 #pragma once
-#include "../../../../../src/nadir/sync/primitive/atomic/Atomic.hpp"
+#include "../../../../src/nadir/sync/primitive/Atomic.hpp"
 
-namespace Nadir::include::sync::primitive::atomic {
-    using namespace src::sync::primitive::atomic;
+namespace Nadir::include::sync::primitive {
+    using namespace src::sync::primitive;
 
     class Atomic8 {
         public:

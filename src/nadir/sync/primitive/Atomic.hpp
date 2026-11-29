@@ -1,7 +1,7 @@
 #pragma once
-#include "../../../../../common/CommonPrimitive.hpp"
+#include "../../../../common/CommonPrimitive.hpp"
 
-namespace Nadir::src::sync::primitive::atomic {
+namespace Nadir::src::sync::primitive {
     enum MemoryOrder {
         RELAXED,
         ACQUIRE, RELEASE, ACQUIRE_RELEASE,

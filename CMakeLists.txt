@@ -32,12 +32,12 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # === 配置构建目标 === #
 # 项目目标 #
 add_library(Nadir STATIC
-	src/nadir/sync/primitive/atomic/Atomic.hpp
-	src/nadir/sync/primitive/atomic/Atomic.cpp
-	include/nadir/sync/primitive/atomic/Atomic.hpp
-	src/nadir/sync/pattern/once/OnceUnit.hpp
-	src/nadir/sync/pattern/once/OnceUnit.cpp
-	include/nadir/sync/pattern/once/OnceUnit.hpp
+	src/nadir/sync/primitive/Atomic.hpp
+	src/nadir/sync/primitive/Atomic.cpp
+	include/nadir/sync/primitive/Atomic.hpp
+	src/nadir/sync/pattern/once/OnceCell.hpp
+	src/nadir/sync/pattern/once/OnceCell.cpp
+	include/nadir/sync/pattern/once/OnceCell.hpp
 	src/nadir/chrono/primitive/clock/MonotonicClock.hpp
 	src/nadir/chrono/primitive/clock/MonotonicClock.cpp
 	include/nadir/chrono/primitive/clock/MonotonicClock.hpp
@@ -47,6 +47,9 @@ add_library(Nadir STATIC
 	src/nadir/exec/primitive/thread/CurrentThread.hpp
 	src/nadir/exec/primitive/thread/CurrentThread.cpp
 	include/nadir/exec/primitive/thread/CurrentThread.hpp
+	src/nadir/sync/primitive/Screener.hpp
+	src/nadir/sync/primitive/Screener.cpp
+	include/nadir/sync/primitive/Screener.hpp
 )
 target_include_directories(Nadir PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include> $<INSTALL_INTERFACE:include>)
 target_compile_features(Nadir PUBLIC cxx_std_${CMAKE_CXX_STANDARD})
@@ -55,11 +58,12 @@ target_compile_features(Nadir PUBLIC cxx_std_${CMAKE_CXX_STANDARD})
 if(PROJECT_IS_TOP_LEVEL)
 	add_executable(NadirTest
 		test/Main.cpp
-		include/nadir/sync/primitive/atomic/Atomic.hpp
-		include/nadir/sync/pattern/once/OnceUnit.hpp
+		include/nadir/sync/primitive/Atomic.hpp
+		include/nadir/sync/pattern/once/OnceCell.hpp
 		include/nadir/chrono/primitive/clock/MonotonicClock.hpp
 		include/nadir/exec/primitive/thread/Thread.hpp
 		include/nadir/exec/primitive/thread/CurrentThread.hpp
+		include/nadir/sync/primitive/Screener.hpp
 	)
 endif()
 
