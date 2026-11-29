@@ -41,22 +41,22 @@ namespace Nadir::include::sync::primitive {
             auto subret(const u8 inDelta, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> u8 {
                 return Atomic8_subret(&this->storage, inDelta, inMemoryOrder);
             }
-            auto andwith(const u8 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
+            auto andop(const u8 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
                 Atomic8_and(&this->storage, inMask, inMemoryOrder);
             }
-            auto andwithret(const u8 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> u8 {
+            auto andret(const u8 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> u8 {
                 return Atomic8_andret(&this->storage, inMask, inMemoryOrder);
             }
-            auto orwith(const u8 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
+            auto orop(const u8 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
                 Atomic8_or(&this->storage, inMask, inMemoryOrder);
             }
-            auto orwithret(const u8 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> u8 {
+            auto orret(const u8 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> u8 {
                 return Atomic8_orret(&this->storage, inMask, inMemoryOrder);
             }
-            auto xorwith(const u8 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
+            auto xorop(const u8 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
                 Atomic8_xor(&this->storage, inMask, inMemoryOrder);
             }
-            auto xorwithret(const u8 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> u8 {
+            auto xorret(const u8 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> u8 {
                 return Atomic8_xorret(&this->storage, inMask, inMemoryOrder);
             }
 
@@ -101,22 +101,22 @@ namespace Nadir::include::sync::primitive {
             auto subret(const u16 inDelta, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> u16 {
                 return Atomic16_subret(&this->storage, inDelta, inMemoryOrder);
             }
-            auto andwith(const u16 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
+            auto andop(const u16 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
                 Atomic16_and(&this->storage, inMask, inMemoryOrder);
             }
-            auto andwithret(const u16 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> u16 {
+            auto andret(const u16 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> u16 {
                 return Atomic16_andret(&this->storage, inMask, inMemoryOrder);
             }
-            auto orwith(const u16 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
+            auto orop(const u16 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
                 Atomic16_or(&this->storage, inMask, inMemoryOrder);
             }
-            auto orwithret(const u16 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> u16 {
+            auto orret(const u16 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> u16 {
                 return Atomic16_orret(&this->storage, inMask, inMemoryOrder);
             }
-            auto xorwith(const u16 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
+            auto xorop(const u16 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
                 Atomic16_xor(&this->storage, inMask, inMemoryOrder);
             }
-            auto xorwithret(const u16 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> u16 {
+            auto xorret(const u16 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> u16 {
                 return Atomic16_xorret(&this->storage, inMask, inMemoryOrder);
             }
 
@@ -161,22 +161,22 @@ namespace Nadir::include::sync::primitive {
             auto subret(const u32 inDelta, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> u32 {
                 return Atomic32_subret(&this->storage, inDelta, inMemoryOrder);
             }
-            auto andwith(const u32 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
+            auto andop(const u32 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
                 Atomic32_and(&this->storage, inMask, inMemoryOrder);
             }
-            auto andwithret(const u32 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> u32 {
+            auto andret(const u32 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> u32 {
                 return Atomic32_andret(&this->storage, inMask, inMemoryOrder);
             }
-            auto orwith(const u32 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
+            auto orop(const u32 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
                 Atomic32_or(&this->storage, inMask, inMemoryOrder);
             }
-            auto orwithret(const u32 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> u32 {
+            auto orret(const u32 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> u32 {
                 return Atomic32_orret(&this->storage, inMask, inMemoryOrder);
             }
-            auto xorwith(const u32 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
+            auto xorop(const u32 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
                 Atomic32_xor(&this->storage, inMask, inMemoryOrder);
             }
-            auto xorwithret(const u32 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> u32 {
+            auto xorret(const u32 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> u32 {
                 return Atomic32_xorret(&this->storage, inMask, inMemoryOrder);
             }
 
@@ -221,22 +221,22 @@ namespace Nadir::include::sync::primitive {
             auto subret(const u64 inDelta, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> u64 {
                 return Atomic64_subret(&this->storage, inDelta, inMemoryOrder);
             }
-            auto andwith(const u64 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
+            auto andop(const u64 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
                 Atomic64_and(&this->storage, inMask, inMemoryOrder);
             }
-            auto andwithret(const u64 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> u64 {
+            auto andret(const u64 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> u64 {
                 return Atomic64_andret(&this->storage, inMask, inMemoryOrder);
             }
-            auto orwith(const u64 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
+            auto orop(const u64 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
                 Atomic64_or(&this->storage, inMask, inMemoryOrder);
             }
-            auto orwithret(const u64 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> u64 {
+            auto orret(const u64 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> u64 {
                 return Atomic64_orret(&this->storage, inMask, inMemoryOrder);
             }
-            auto xorwith(const u64 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
+            auto xorop(const u64 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
                 Atomic64_xor(&this->storage, inMask, inMemoryOrder);
             }
-            auto xorwithret(const u64 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> u64 {
+            auto xorret(const u64 inMask, const enum MemoryOrder inMemoryOrder = MemoryOrder::SEQUENTIAL_CONSISTENT) -> u64 {
                 return Atomic64_xorret(&this->storage, inMask, inMemoryOrder);
             }
 
