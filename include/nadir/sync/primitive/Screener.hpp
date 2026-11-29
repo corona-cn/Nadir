@@ -20,6 +20,9 @@ namespace Nadir::include::sync::primitive {
             auto screen(const bool* const inPassCondition) -> void {
                 Screener_screen(&this->storage, inPassCondition);
             }
+            auto screenms(const bool* const inPassCondition, const u64 inTimeoutMs) -> bool {
+                return Screener_screenms(&this->storage, inPassCondition, inTimeoutMs);
+            }
             auto rescreen() -> void {
                 Screener_rescreen(&this->storage);
             }
