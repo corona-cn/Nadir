@@ -1,5 +1,5 @@
 #include "OnceUnit.hpp"
-#include "../atomic/Atomic.hpp"
+#include "../../primitive/atomic/Atomic.hpp"
 
 #include <assert.h>
 #include <stdlib.h>
@@ -18,7 +18,7 @@
     #endif
 #endif
 
-namespace Nadir::src::sync::once {
+namespace Nadir::src::sync::pattern::once {
     namespace {
         namespace Internal {
             namespace {
@@ -60,12 +60,12 @@ namespace Nadir::src::sync::once {
             return false;
         }
 
-        if (atomic::Atomic32_tryset(&self->storage, (u32) OnceUnit::State::OCCUPIED, (u32) OnceUnit::State::VACANT, atomic::MemoryOrder::ACQUIRE)) {
+        if (primitive::atomic::Atomic32_tryset(&self->storage, (u32) OnceUnit::State::OCCUPIED, (u32) OnceUnit::State::VACANT, primitive::atomic::MemoryOrder::ACQUIRE)) {
             return true;
         }
 
         for (u32 spin = 0; spin < Internal::SPIN_LIMIT; ++spin) {
-            if (atomic::Atomic32_get(&self->storage, atomic::MemoryOrder::ACQUIRE) == (u32) OnceUnit::State::SEALED) {
+            if (primitive::atomic::Atomic32_get(&self->storage, primitive::atomic::MemoryOrder::ACQUIRE) == (u32) OnceUnit::State::SEALED) {
                 return false;
             }
 
@@ -82,7 +82,7 @@ namespace Nadir::src::sync::once {
 
         #ifdef _WIN32
             while (true) {
-                if (atomic::Atomic32_get(&self->storage, atomic::MemoryOrder::ACQUIRE) == (u32) OnceUnit::State::SEALED) {
+                if (primitive::atomic::Atomic32_get(&self->storage, primitive::atomic::MemoryOrder::ACQUIRE) == (u32) OnceUnit::State::SEALED) {
                     return false;
                 }
 
@@ -119,7 +119,7 @@ namespace Nadir::src::sync::once {
             return false;
         }
 
-        if (!atomic::Atomic32_tryset(&self->storage, (u32) OnceUnit::State::SEALED, (u32) OnceUnit::State::OCCUPIED, atomic::MemoryOrder::RELEASE)) {
+        if (!primitive::atomic::Atomic32_tryset(&self->storage, (u32) OnceUnit::State::SEALED, (u32) OnceUnit::State::OCCUPIED, primitive::atomic::MemoryOrder::RELEASE)) {
             return false;
         }
 
@@ -146,7 +146,7 @@ namespace Nadir::src::sync::once {
             abort();
         }
 
-        const u32 value = atomic::Atomic32_get(&self->storage, atomic::MemoryOrder::ACQUIRE);
+        const u32 value = primitive::atomic::Atomic32_get(&self->storage, primitive::atomic::MemoryOrder::ACQUIRE);
 
         if (value == (u32) OnceUnit::State::SEALED) {
             return OnceUnit::State::SEALED;

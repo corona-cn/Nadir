@@ -32,21 +32,21 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # === 配置构建目标 === #
 # 项目目标 #
 add_library(Nadir STATIC
-	src/nadir/sync/atomic/Atomic.hpp
-	src/nadir/sync/atomic/Atomic.cpp
-	include/nadir/sync/atomic/Atomic.hpp
-	src/nadir/sync/once/OnceUnit.hpp
-	src/nadir/sync/once/OnceUnit.cpp
-	include/nadir/sync/once/OnceUnit.hpp
-	src/nadir/chrono/clock/MonotonicClock.hpp
-	src/nadir/chrono/clock/MonotonicClock.cpp
-	include/nadir/chrono/clock/MonotonicClock.hpp
-	src/nadir/exec/thread/Thread.hpp
-	src/nadir/exec/thread/Thread.cpp
-	include/nadir/exec/thread/Thread.hpp
-	src/nadir/exec/thread/CurrentThread.hpp
-	src/nadir/exec/thread/CurrentThread.cpp
-	include/nadir/exec/thread/CurrentThread.hpp
+	src/nadir/sync/primitive/atomic/Atomic.hpp
+	src/nadir/sync/primitive/atomic/Atomic.cpp
+	include/nadir/sync/primitive/atomic/Atomic.hpp
+	src/nadir/sync/pattern/once/OnceUnit.hpp
+	src/nadir/sync/pattern/once/OnceUnit.cpp
+	include/nadir/sync/pattern/once/OnceUnit.hpp
+	src/nadir/chrono/primitive/clock/MonotonicClock.hpp
+	src/nadir/chrono/primitive/clock/MonotonicClock.cpp
+	include/nadir/chrono/primitive/clock/MonotonicClock.hpp
+	src/nadir/exec/primitive/thread/Thread.hpp
+	src/nadir/exec/primitive/thread/Thread.cpp
+	include/nadir/exec/primitive/thread/Thread.hpp
+	src/nadir/exec/primitive/thread/CurrentThread.hpp
+	src/nadir/exec/primitive/thread/CurrentThread.cpp
+	include/nadir/exec/primitive/thread/CurrentThread.hpp
 )
 target_include_directories(Nadir PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include> $<INSTALL_INTERFACE:include>)
 target_compile_features(Nadir PUBLIC cxx_std_${CMAKE_CXX_STANDARD})
@@ -55,11 +55,11 @@ target_compile_features(Nadir PUBLIC cxx_std_${CMAKE_CXX_STANDARD})
 if(PROJECT_IS_TOP_LEVEL)
 	add_executable(NadirTest
 		test/Main.cpp
-		include/nadir/sync/atomic/Atomic.hpp
-		include/nadir/sync/once/OnceUnit.hpp
-		include/nadir/chrono/clock/MonotonicClock.hpp
-		include/nadir/exec/thread/Thread.hpp
-		include/nadir/exec/thread/CurrentThread.hpp
+		include/nadir/sync/primitive/atomic/Atomic.hpp
+		include/nadir/sync/pattern/once/OnceUnit.hpp
+		include/nadir/chrono/primitive/clock/MonotonicClock.hpp
+		include/nadir/exec/primitive/thread/Thread.hpp
+		include/nadir/exec/primitive/thread/CurrentThread.hpp
 	)
 endif()
 

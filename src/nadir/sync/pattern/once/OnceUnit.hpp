@@ -1,7 +1,7 @@
 #pragma once
-#include "../../../../common/CommonPrimitive.hpp"
+#include "../../../../../common/CommonPrimitive.hpp"
 
-namespace Nadir::src::sync::once {
+namespace Nadir::src::sync::pattern::once {
     struct OnceUnit {
         enum State : u32 {
             VACANT = 0,

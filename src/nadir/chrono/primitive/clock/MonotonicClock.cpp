@@ -6,7 +6,7 @@
     #include <time.h>
 #endif
 
-namespace Nadir::src::chrono::clock {
+namespace Nadir::src::chrono::primitive::clock {
     auto MonotonicClock_nowms() -> u64 {
         #ifdef _WIN32
             return (u64) GetTickCount64();

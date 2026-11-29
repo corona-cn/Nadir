@@ -10,7 +10,7 @@
     #include <time.h>
 #endif
 
-namespace Nadir::src::exec::thread {
+namespace Nadir::src::exec::primitive::thread {
     auto CurrentThread_id() -> u64 {
         #ifdef _WIN32
             return (u64) GetCurrentThreadId();

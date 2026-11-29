@@ -1,7 +1,7 @@
 #pragma once
-#include "../../../../common/CommonPrimitive.hpp"
+#include "../../../../../common/CommonPrimitive.hpp"
 
-namespace Nadir::src::exec::thread {
+namespace Nadir::src::exec::primitive::thread {
     struct Thread {
         typedef void (*ThreadEnterCallback)(void* inExternal);
 

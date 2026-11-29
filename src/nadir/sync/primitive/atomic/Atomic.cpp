@@ -5,7 +5,7 @@
     #include <intrin.h>
 #endif
 
-namespace Nadir::src::sync::atomic {
+namespace Nadir::src::sync::primitive::atomic {
     namespace {
         namespace Internal {
             namespace {

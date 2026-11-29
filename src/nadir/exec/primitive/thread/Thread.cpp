@@ -9,7 +9,7 @@
     #include <pthread.h>
 #endif
 
-namespace Nadir::src::exec::thread {
+namespace Nadir::src::exec::primitive::thread {
     auto Thread_init(struct Thread* const inSelf) -> bool {
         if (!inSelf || inSelf->valid) {
             return false;
