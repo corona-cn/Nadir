@@ -1,0 +1,17 @@
+#pragma once
+#include "../../../../../common/CommonPrimitive.hpp"
+
+namespace Nadir::src::sync::primitive::lock {
+    struct BlockingLock {
+        bool valid;
+
+        alignas(8) u8 storage[64];
+    };
+
+    auto BlockingLock_init(struct BlockingLock* inSelf) -> bool;
+    auto BlockingLock_destroy(struct BlockingLock* inSelf) -> bool;
+
+    auto BlockingLock_lock(struct BlockingLock* inSelf) -> bool;
+    auto BlockingLock_unlock(struct BlockingLock* inSelf) -> bool;
+    auto BlockingLock_trylock(struct BlockingLock* inSelf) -> bool;
+}

@@ -53,6 +53,12 @@ add_library(Nadir STATIC
 	src/nadir/sync/pattern/blip/Blip.hpp
 	src/nadir/sync/pattern/blip/Blip.cpp
 	include/nadir/sync/pattern/blip/Blip.hpp
+	src/nadir/sync/primitive/lock/SpinLock.hpp
+	src/nadir/sync/primitive/lock/SpinLock.cpp
+	include/nadir/sync/primitive/lock/SpinLock.hpp
+	src/nadir/sync/primitive/lock/BlockingLock.hpp
+	src/nadir/sync/primitive/lock/BlockingLock.cpp
+	include/nadir/sync/primitive/lock/BlockingLock.hpp
 )
 target_include_directories(Nadir PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include> $<INSTALL_INTERFACE:include>)
 target_compile_features(Nadir PUBLIC cxx_std_${CMAKE_CXX_STANDARD})
@@ -68,6 +74,8 @@ if(PROJECT_IS_TOP_LEVEL)
 		include/nadir/exec/primitive/thread/CurrentThread.hpp
 		include/nadir/sync/primitive/Screener.hpp
 		include/nadir/sync/pattern/blip/Blip.hpp
+		include/nadir/sync/primitive/lock/SpinLock.hpp
+		include/nadir/sync/primitive/lock/BlockingLock.hpp
 	)
 endif()
 
