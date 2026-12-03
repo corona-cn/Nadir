@@ -70,7 +70,7 @@ namespace Nadir::src::sync::primitive {
                 #endif
             #else
                 pthread_mutex_lock(&Internal::screenMutex);
-                while (Atomic32_get(&inSelf->epoch, MemoryOrder::ACQUIRE) == observedEpoch) {
+                while (Atomic32_get(&inSelf->epoch, Atomic_MemoryOrder::ACQUIRE) == observedEpoch) {
                     pthread_cond_wait(&Internal::screenCond, &Internal::screenMutex);
                 }
                 pthread_mutex_unlock(&Internal::screenMutex);
@@ -123,7 +123,7 @@ namespace Nadir::src::sync::primitive {
                 }
 
                 pthread_mutex_lock(&Internal::screenMutex);
-                if (Atomic32_get(&inSelf->epoch, MemoryOrder::ACQUIRE) == observedEpoch) {
+                if (Atomic32_get(&inSelf->epoch, Atomic_MemoryOrder::ACQUIRE) == observedEpoch) {
                     pthread_cond_timedwait(&Internal::screenCond, &Internal::screenMutex, &deadline);
                 }
                 pthread_mutex_unlock(&Internal::screenMutex);

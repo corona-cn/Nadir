@@ -67,7 +67,7 @@ namespace Nadir::src::sync::primitive::lock {
             return false;
         }
 
-        assert(primitive::Atomic32_get(&inSelf->state, primitive::MemoryOrder::RELAXED) == 0);
+        assert(primitive::Atomic32_get(&inSelf->state, primitive::Atomic_MemoryOrder::RELAXED) == 0);
         inSelf->valid = false;
 
         return true;
@@ -106,7 +106,7 @@ namespace Nadir::src::sync::primitive::lock {
             return false;
         }
 
-        assert(primitive::Atomic32_get(&inSelf->state, primitive::MemoryOrder::RELAXED) == 1);
+        assert(primitive::Atomic32_get(&inSelf->state, primitive::Atomic_MemoryOrder::RELAXED) == 1);
         primitive::Atomic32_set(&inSelf->state, 0, primitive::Atomic_MemoryOrder::RELEASE);
 
         return true;
