@@ -29,12 +29,16 @@ namespace Nadir::src::sync::primitive::lock {
                         __builtin_ia32_pause();
                     #elif defined(__aarch64__) || defined(__arm__)
                         __builtin_arm_yield();
+                    #elif defined(__riscv)
+                        __asm__ __volatile__("fence w, 0");
                     #endif
                 #elif defined(__GNUC__)
                     #if defined(__x86_64__) || defined(__i386__)
                         __builtin_ia32_pause();
                     #elif defined(__aarch64__) || defined(__arm__)
                         __asm__ __volatile__("yield");
+                    #elif defined(__riscv)
+                        __asm__ __volatile__("fence w, 0");
                     #endif
                 #endif
             }
