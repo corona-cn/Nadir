@@ -79,14 +79,14 @@ namespace Nadir::src::sync::primitive::lock {
             return false;
         }
 
-        if (primitive::Atomic32_tryset(&inSelf->state, 1, 0, primitive::MemoryOrder::ACQUIRE)) {
+        if (primitive::Atomic32_tryset(&inSelf->state, 1, 0, primitive::Atomic_MemoryOrder::ACQUIRE)) {
             return true;
         }
 
         u32 spinCount = 0;
         while (true) {
-            if (primitive::Atomic32_get(&inSelf->state, primitive::MemoryOrder::RELAXED) == 0) {
-                if (primitive::Atomic32_tryset(&inSelf->state, 1, 0, primitive::MemoryOrder::ACQUIRE)) {
+            if (primitive::Atomic32_get(&inSelf->state, primitive::Atomic_MemoryOrder::RELAXED) == 0) {
+                if (primitive::Atomic32_tryset(&inSelf->state, 1, 0, primitive::Atomic_MemoryOrder::ACQUIRE)) {
                     return true;
                 }
             }
@@ -107,7 +107,7 @@ namespace Nadir::src::sync::primitive::lock {
         }
 
         assert(primitive::Atomic32_get(&inSelf->state, primitive::MemoryOrder::RELAXED) == 1);
-        primitive::Atomic32_set(&inSelf->state, 0, primitive::MemoryOrder::RELEASE);
+        primitive::Atomic32_set(&inSelf->state, 0, primitive::Atomic_MemoryOrder::RELEASE);
 
         return true;
     }
@@ -117,6 +117,6 @@ namespace Nadir::src::sync::primitive::lock {
             return false;
         }
 
-        return primitive::Atomic32_tryset(&inSelf->state, 1, 0, primitive::MemoryOrder::ACQUIRE);
+        return primitive::Atomic32_tryset(&inSelf->state, 1, 0, primitive::Atomic_MemoryOrder::ACQUIRE);
     }
 }

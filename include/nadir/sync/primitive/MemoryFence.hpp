@@ -3,24 +3,22 @@
 #include "../../../../src/nadir/sync/primitive/MemoryFence.hpp"
 
 namespace Nadir::include::sync::primitive {
-    using namespace src::sync::primitive;
-
     namespace MemoryFence {
         MACRO_FORCE_INLINE
         auto acquire() -> void {
-            MemoryFence_acquire();
+            src::sync::primitive::MemoryFence_acquire();
         }
         MACRO_FORCE_INLINE
         auto release() -> void {
-            MemoryFence_release();
+            src::sync::primitive::MemoryFence_release();
         }
         MACRO_FORCE_INLINE
         auto acqrel() -> void {
-            MemoryFence_acqrel();
+            src::sync::primitive::MemoryFence_acqrel();
         }
         MACRO_FORCE_INLINE
         auto seqcst() -> void {
-            MemoryFence_seqcst();
+            src::sync::primitive::MemoryFence_seqcst();
         }
     }
 }

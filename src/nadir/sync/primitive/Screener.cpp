@@ -53,12 +53,12 @@ namespace Nadir::src::sync::primitive {
             return;
         }
 
-        if (AtomicBool_get(inPassCondition, MemoryOrder::ACQUIRE)) {
+        if (AtomicBool_get(inPassCondition, Atomic_MemoryOrder::ACQUIRE)) {
             return;
         }
 
-        u32 observedEpoch = Atomic32_get(&inSelf->epoch, MemoryOrder::ACQUIRE);
-        while (!AtomicBool_get(inPassCondition, MemoryOrder::ACQUIRE)) {
+        u32 observedEpoch = Atomic32_get(&inSelf->epoch, Atomic_MemoryOrder::ACQUIRE);
+        while (!AtomicBool_get(inPassCondition, Atomic_MemoryOrder::ACQUIRE)) {
             #ifdef _WIN32
                 u32 assumption = observedEpoch;
                 WaitOnAddress((volatile VOID*) &inSelf->epoch, &assumption, sizeof(u32), INFINITE);
@@ -76,7 +76,7 @@ namespace Nadir::src::sync::primitive {
                 pthread_mutex_unlock(&Internal::screenMutex);
             #endif
 
-            observedEpoch = Atomic32_get(&inSelf->epoch, MemoryOrder::ACQUIRE);
+            observedEpoch = Atomic32_get(&inSelf->epoch, Atomic_MemoryOrder::ACQUIRE);
         }
     }
     auto Screener_screenms(struct Screener* const inSelf, const bool* const inPassCondition, const u64 inTimeoutMs) -> bool {
@@ -85,16 +85,16 @@ namespace Nadir::src::sync::primitive {
             return false;
         }
 
-        if (AtomicBool_get(inPassCondition, MemoryOrder::ACQUIRE)) {
+        if (AtomicBool_get(inPassCondition, Atomic_MemoryOrder::ACQUIRE)) {
             return true;
         }
 
         const u64 deadlineMs = chrono::primitive::clock::MonotonicClock_nowms() + inTimeoutMs;
-        u32 observedEpoch = Atomic32_get(&inSelf->epoch, MemoryOrder::ACQUIRE);
-        while (!AtomicBool_get(inPassCondition, MemoryOrder::ACQUIRE)) {
+        u32 observedEpoch = Atomic32_get(&inSelf->epoch, Atomic_MemoryOrder::ACQUIRE);
+        while (!AtomicBool_get(inPassCondition, Atomic_MemoryOrder::ACQUIRE)) {
             const u64 nowMs = chrono::primitive::clock::MonotonicClock_nowms();
             if (nowMs >= deadlineMs) {
-                return AtomicBool_get(inPassCondition, MemoryOrder::ACQUIRE);
+                return AtomicBool_get(inPassCondition, Atomic_MemoryOrder::ACQUIRE);
             }
 
             const u64 remainingMs = deadlineMs - nowMs;
@@ -129,7 +129,7 @@ namespace Nadir::src::sync::primitive {
                 pthread_mutex_unlock(&Internal::screenMutex);
             #endif
 
-            observedEpoch = Atomic32_get(&inSelf->epoch, MemoryOrder::ACQUIRE);
+            observedEpoch = Atomic32_get(&inSelf->epoch, Atomic_MemoryOrder::ACQUIRE);
         }
 
         return true;
@@ -140,7 +140,7 @@ namespace Nadir::src::sync::primitive {
             return;
         }
 
-        Atomic32_add(&inSelf->epoch, 1, MemoryOrder::ACQUIRE_RELEASE);
+        Atomic32_add(&inSelf->epoch, 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
 
         #ifdef _WIN32
             WakeByAddressAll((PVOID) &inSelf->epoch);

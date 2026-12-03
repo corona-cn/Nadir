@@ -2,15 +2,13 @@
 #include "../../../../../src/nadir/sync/primitive/lock/ReadWriteLock.hpp"
 
 namespace Nadir::include::sync::primitive::lock {
-    using namespace src::sync::primitive::lock;
-
     class ReadWriteLock {
         public:
             ReadWriteLock() {
-                ReadWriteLock_init(&this->storage);
+                src::sync::primitive::lock::ReadWriteLock_init(&this->storage);
             }
             ~ReadWriteLock() {
-                ReadWriteLock_destroy(&this->storage);
+                src::sync::primitive::lock::ReadWriteLock_destroy(&this->storage);
             }
             ReadWriteLock(const ReadWriteLock&) = delete;
             ReadWriteLock(ReadWriteLock&&) = delete;
@@ -18,23 +16,23 @@ namespace Nadir::include::sync::primitive::lock {
             ReadWriteLock& operator = (ReadWriteLock&&) = delete;
 
             auto readlock() -> bool {
-                return ReadWriteLock_readlock(&this->storage);
+                return src::sync::primitive::lock::ReadWriteLock_readlock(&this->storage);
             }
             auto readunlock() -> bool {
-                return ReadWriteLock_readunlock(&this->storage);
+                return src::sync::primitive::lock::ReadWriteLock_readunlock(&this->storage);
             }
             auto tryreadlock() -> bool {
-                return ReadWriteLock_tryreadlock(&this->storage);
+                return src::sync::primitive::lock::ReadWriteLock_tryreadlock(&this->storage);
             }
 
             auto writelock() -> bool {
-                return ReadWriteLock_writelock(&this->storage);
+                return src::sync::primitive::lock::ReadWriteLock_writelock(&this->storage);
             }
             auto writeunlock() -> bool {
-                return ReadWriteLock_writeunlock(&this->storage);
+                return src::sync::primitive::lock::ReadWriteLock_writeunlock(&this->storage);
             }
             auto trywritelock() -> bool {
-                return ReadWriteLock_trywritelock(&this->storage);
+                return src::sync::primitive::lock::ReadWriteLock_trywritelock(&this->storage);
             }
 
         private:

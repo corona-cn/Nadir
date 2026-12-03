@@ -9,7 +9,7 @@ namespace Nadir::src::sync::primitive {
     namespace {
         namespace Internal {
             namespace {
-                auto applyLoadBarrier(const enum MemoryOrder inMemoryOrder) -> void {
+                auto applyLoadBarrier(const enum Atomic_MemoryOrder inMemoryOrder) -> void {
                     #if defined(_M_ARM64)
                         switch (inMemoryOrder) {
                             case RELAXED: break;
@@ -75,7 +75,7 @@ namespace Nadir::src::sync::primitive {
                         (void) inMemoryOrder;
                     #endif
                 }
-                auto applyStoreBarrier(const enum MemoryOrder inMemoryOrder) -> void {
+                auto applyStoreBarrier(const enum Atomic_MemoryOrder inMemoryOrder) -> void {
                     #if defined(_M_ARM64)
                         switch (inMemoryOrder) {
                             case RELAXED: break;
@@ -143,7 +143,7 @@ namespace Nadir::src::sync::primitive {
                 }
 
                 #if defined(__clang__) || defined(__GNUC__)
-                    auto toNativeOrder(const enum MemoryOrder inMemoryOrder) -> int {
+                    auto toNativeOrder(const enum Atomic_MemoryOrder inMemoryOrder) -> int {
                         switch (inMemoryOrder) {
                             case RELAXED: return __ATOMIC_RELAXED;
                             case ACQUIRE: return __ATOMIC_ACQUIRE;
@@ -158,7 +158,7 @@ namespace Nadir::src::sync::primitive {
         }
     }
 
-    auto Atomic8_get(const u8* const inCell, const enum MemoryOrder inMemoryOrder) -> u8 {
+    auto Atomic8_get(const u8* const inCell, const enum Atomic_MemoryOrder inMemoryOrder) -> u8 {
         if (!inCell) {
             return 0;
         }
@@ -195,7 +195,7 @@ namespace Nadir::src::sync::primitive {
             return __atomic_load_n(inCell, __ATOMIC_SEQ_CST);
         #endif
     }
-    auto Atomic8_set(u8* const inCell, const u8 inReplacement, const enum MemoryOrder inMemoryOrder) -> void {
+    auto Atomic8_set(u8* const inCell, const u8 inReplacement, const enum Atomic_MemoryOrder inMemoryOrder) -> void {
         if (!inCell) {
             return;
         }
@@ -335,7 +335,7 @@ namespace Nadir::src::sync::primitive {
             }
         #endif
     }
-    auto Atomic8_setret(u8* const inCell, const u8 inReplacement, const enum MemoryOrder inMemoryOrder) -> u8 {
+    auto Atomic8_setret(u8* const inCell, const u8 inReplacement, const enum Atomic_MemoryOrder inMemoryOrder) -> u8 {
         if (!inCell) {
             return 0;
         }
@@ -399,7 +399,7 @@ namespace Nadir::src::sync::primitive {
             return __atomic_exchange_n(inCell, inReplacement, Internal::toNativeOrder(inMemoryOrder));
         #endif
     }
-    auto Atomic8_tryset(u8* const inCell, const u8 inReplacement, const u8 inAssumption, const enum MemoryOrder inMemoryOrder) -> bool {
+    auto Atomic8_tryset(u8* const inCell, const u8 inReplacement, const u8 inAssumption, const enum Atomic_MemoryOrder inMemoryOrder) -> bool {
         if (!inCell) {
             return false;
         }
@@ -486,7 +486,7 @@ namespace Nadir::src::sync::primitive {
             return __atomic_compare_exchange_n(inCell, &assumption, inReplacement, false, Internal::toNativeOrder(inMemoryOrder), __ATOMIC_RELAXED);
         #endif
     }
-    auto Atomic8_trysetret(u8* const inCell, const u8 inReplacement, const u8 inAssumption, const enum MemoryOrder inMemoryOrder) -> u8 {
+    auto Atomic8_trysetret(u8* const inCell, const u8 inReplacement, const u8 inAssumption, const enum Atomic_MemoryOrder inMemoryOrder) -> u8 {
         if (!inCell) {
             return 0;
         }
@@ -554,7 +554,7 @@ namespace Nadir::src::sync::primitive {
             return assumption;
         #endif
     }
-    auto Atomic8_add(u8* const inCell, const u8 inDelta, const enum MemoryOrder inMemoryOrder) -> void {
+    auto Atomic8_add(u8* const inCell, const u8 inDelta, const enum Atomic_MemoryOrder inMemoryOrder) -> void {
         if (!inCell) {
             return;
         }
@@ -636,7 +636,7 @@ namespace Nadir::src::sync::primitive {
             (void) __atomic_fetch_add(inCell, inDelta, Internal::toNativeOrder(inMemoryOrder));
         #endif
     }
-    auto Atomic8_addret(u8* const inCell, const u8 inDelta, const enum MemoryOrder inMemoryOrder) -> u8 {
+    auto Atomic8_addret(u8* const inCell, const u8 inDelta, const enum Atomic_MemoryOrder inMemoryOrder) -> u8 {
         if (!inCell) {
             return 0;
         }
@@ -700,7 +700,7 @@ namespace Nadir::src::sync::primitive {
             return __atomic_fetch_add(inCell, inDelta, Internal::toNativeOrder(inMemoryOrder));
         #endif
     }
-    auto Atomic8_sub(u8* const inCell, const u8 inDelta, const enum MemoryOrder inMemoryOrder) -> void {
+    auto Atomic8_sub(u8* const inCell, const u8 inDelta, const enum Atomic_MemoryOrder inMemoryOrder) -> void {
         if (!inCell) {
             return;
         }
@@ -782,7 +782,7 @@ namespace Nadir::src::sync::primitive {
             (void) __atomic_fetch_sub(inCell, inDelta, Internal::toNativeOrder(inMemoryOrder));
         #endif
     }
-    auto Atomic8_subret(u8* const inCell, const u8 inDelta, const enum MemoryOrder inMemoryOrder) -> u8 {
+    auto Atomic8_subret(u8* const inCell, const u8 inDelta, const enum Atomic_MemoryOrder inMemoryOrder) -> u8 {
         if (!inCell) {
             return 0;
         }
@@ -846,7 +846,7 @@ namespace Nadir::src::sync::primitive {
             return __atomic_fetch_sub(inCell, inDelta, Internal::toNativeOrder(inMemoryOrder));
         #endif
     }
-    auto Atomic8_and(u8* const inCell, const u8 inMask, const enum MemoryOrder inMemoryOrder) -> void {
+    auto Atomic8_and(u8* const inCell, const u8 inMask, const enum Atomic_MemoryOrder inMemoryOrder) -> void {
         if (!inCell) {
             return;
         }
@@ -928,7 +928,7 @@ namespace Nadir::src::sync::primitive {
             (void) __atomic_fetch_and(inCell, inMask, Internal::toNativeOrder(inMemoryOrder));
         #endif
     }
-    auto Atomic8_andret(u8* const inCell, const u8 inMask, const enum MemoryOrder inMemoryOrder) -> u8 {
+    auto Atomic8_andret(u8* const inCell, const u8 inMask, const enum Atomic_MemoryOrder inMemoryOrder) -> u8 {
         if (!inCell) {
             return 0;
         }
@@ -992,7 +992,7 @@ namespace Nadir::src::sync::primitive {
             return __atomic_fetch_and(inCell, inMask, Internal::toNativeOrder(inMemoryOrder));
         #endif
     }
-    auto Atomic8_or(u8* const inCell, const u8 inMask, const enum MemoryOrder inMemoryOrder) -> void {
+    auto Atomic8_or(u8* const inCell, const u8 inMask, const enum Atomic_MemoryOrder inMemoryOrder) -> void {
         if (!inCell) {
             return;
         }
@@ -1074,7 +1074,7 @@ namespace Nadir::src::sync::primitive {
             (void) __atomic_fetch_or(inCell, inMask, Internal::toNativeOrder(inMemoryOrder));
         #endif
     }
-    auto Atomic8_orret(u8* const inCell, const u8 inMask, const enum MemoryOrder inMemoryOrder) -> u8 {
+    auto Atomic8_orret(u8* const inCell, const u8 inMask, const enum Atomic_MemoryOrder inMemoryOrder) -> u8 {
         if (!inCell) {
             return 0;
         }
@@ -1138,7 +1138,7 @@ namespace Nadir::src::sync::primitive {
             return __atomic_fetch_or(inCell, inMask, Internal::toNativeOrder(inMemoryOrder));
         #endif
     }
-    auto Atomic8_xor(u8* const inCell, const u8 inMask, const enum MemoryOrder inMemoryOrder) -> void {
+    auto Atomic8_xor(u8* const inCell, const u8 inMask, const enum Atomic_MemoryOrder inMemoryOrder) -> void {
         if (!inCell) {
             return;
         }
@@ -1220,7 +1220,7 @@ namespace Nadir::src::sync::primitive {
             (void) __atomic_fetch_xor(inCell, inMask, Internal::toNativeOrder(inMemoryOrder));
         #endif
     }
-    auto Atomic8_xorret(u8* const inCell, const u8 inMask, const enum MemoryOrder inMemoryOrder) -> u8 {
+    auto Atomic8_xorret(u8* const inCell, const u8 inMask, const enum Atomic_MemoryOrder inMemoryOrder) -> u8 {
         if (!inCell) {
             return 0;
         }
@@ -1285,7 +1285,7 @@ namespace Nadir::src::sync::primitive {
         #endif
     }
 
-    auto Atomic16_get(const u16* const inCell, const enum MemoryOrder inMemoryOrder) -> u16 {
+    auto Atomic16_get(const u16* const inCell, const enum Atomic_MemoryOrder inMemoryOrder) -> u16 {
         if (!inCell) {
             return 0;
         }
@@ -1322,7 +1322,7 @@ namespace Nadir::src::sync::primitive {
             return __atomic_load_n(inCell, __ATOMIC_SEQ_CST);
         #endif
     }
-    auto Atomic16_set(u16* const inCell, const u16 inReplacement, const enum MemoryOrder inMemoryOrder) -> void {
+    auto Atomic16_set(u16* const inCell, const u16 inReplacement, const enum Atomic_MemoryOrder inMemoryOrder) -> void {
         if (!inCell) {
             return;
         }
@@ -1462,7 +1462,7 @@ namespace Nadir::src::sync::primitive {
             }
         #endif
     }
-    auto Atomic16_setret(u16* const inCell, const u16 inReplacement, const enum MemoryOrder inMemoryOrder) -> u16 {
+    auto Atomic16_setret(u16* const inCell, const u16 inReplacement, const enum Atomic_MemoryOrder inMemoryOrder) -> u16 {
         if (!inCell) {
             return 0;
         }
@@ -1526,7 +1526,7 @@ namespace Nadir::src::sync::primitive {
             return __atomic_exchange_n(inCell, inReplacement, Internal::toNativeOrder(inMemoryOrder));
         #endif
     }
-    auto Atomic16_tryset(u16* const inCell, const u16 inReplacement, const u16 inAssumption, const enum MemoryOrder inMemoryOrder) -> bool {
+    auto Atomic16_tryset(u16* const inCell, const u16 inReplacement, const u16 inAssumption, const enum Atomic_MemoryOrder inMemoryOrder) -> bool {
         if (!inCell) {
             return false;
         }
@@ -1613,7 +1613,7 @@ namespace Nadir::src::sync::primitive {
             return __atomic_compare_exchange_n(inCell, &assumption, inReplacement, false, Internal::toNativeOrder(inMemoryOrder), __ATOMIC_RELAXED);
         #endif
     }
-    auto Atomic16_trysetret(u16* const inCell, const u16 inReplacement, const u16 inAssumption, const enum MemoryOrder inMemoryOrder) -> u16 {
+    auto Atomic16_trysetret(u16* const inCell, const u16 inReplacement, const u16 inAssumption, const enum Atomic_MemoryOrder inMemoryOrder) -> u16 {
         if (!inCell) {
             return 0;
         }
@@ -1681,7 +1681,7 @@ namespace Nadir::src::sync::primitive {
             return assumption;
         #endif
     }
-    auto Atomic16_add(u16* const inCell, const u16 inDelta, const enum MemoryOrder inMemoryOrder) -> void {
+    auto Atomic16_add(u16* const inCell, const u16 inDelta, const enum Atomic_MemoryOrder inMemoryOrder) -> void {
         if (!inCell) {
             return;
         }
@@ -1763,7 +1763,7 @@ namespace Nadir::src::sync::primitive {
             (void) __atomic_fetch_add(inCell, inDelta, Internal::toNativeOrder(inMemoryOrder));
         #endif
     }
-    auto Atomic16_addret(u16* const inCell, const u16 inDelta, const enum MemoryOrder inMemoryOrder) -> u16 {
+    auto Atomic16_addret(u16* const inCell, const u16 inDelta, const enum Atomic_MemoryOrder inMemoryOrder) -> u16 {
         if (!inCell) {
             return 0;
         }
@@ -1827,7 +1827,7 @@ namespace Nadir::src::sync::primitive {
             return __atomic_fetch_add(inCell, inDelta, Internal::toNativeOrder(inMemoryOrder));
         #endif
     }
-    auto Atomic16_sub(u16* const inCell, const u16 inDelta, const enum MemoryOrder inMemoryOrder) -> void {
+    auto Atomic16_sub(u16* const inCell, const u16 inDelta, const enum Atomic_MemoryOrder inMemoryOrder) -> void {
         if (!inCell) {
             return;
         }
@@ -1909,7 +1909,7 @@ namespace Nadir::src::sync::primitive {
             (void) __atomic_fetch_sub(inCell, inDelta, Internal::toNativeOrder(inMemoryOrder));
         #endif
     }
-    auto Atomic16_subret(u16* const inCell, const u16 inDelta, const enum MemoryOrder inMemoryOrder) -> u16 {
+    auto Atomic16_subret(u16* const inCell, const u16 inDelta, const enum Atomic_MemoryOrder inMemoryOrder) -> u16 {
         if (!inCell) {
             return 0;
         }
@@ -1973,7 +1973,7 @@ namespace Nadir::src::sync::primitive {
             return __atomic_fetch_sub(inCell, inDelta, Internal::toNativeOrder(inMemoryOrder));
         #endif
     }
-    auto Atomic16_and(u16* const inCell, const u16 inMask, const enum MemoryOrder inMemoryOrder) -> void {
+    auto Atomic16_and(u16* const inCell, const u16 inMask, const enum Atomic_MemoryOrder inMemoryOrder) -> void {
         if (!inCell) {
             return;
         }
@@ -2055,7 +2055,7 @@ namespace Nadir::src::sync::primitive {
             (void) __atomic_fetch_and(inCell, inMask, Internal::toNativeOrder(inMemoryOrder));
         #endif
     }
-    auto Atomic16_andret(u16* const inCell, const u16 inMask, const enum MemoryOrder inMemoryOrder) -> u16 {
+    auto Atomic16_andret(u16* const inCell, const u16 inMask, const enum Atomic_MemoryOrder inMemoryOrder) -> u16 {
         if (!inCell) {
             return 0;
         }
@@ -2119,7 +2119,7 @@ namespace Nadir::src::sync::primitive {
             return __atomic_fetch_and(inCell, inMask, Internal::toNativeOrder(inMemoryOrder));
         #endif
     }
-    auto Atomic16_or(u16* const inCell, const u16 inMask, const enum MemoryOrder inMemoryOrder) -> void {
+    auto Atomic16_or(u16* const inCell, const u16 inMask, const enum Atomic_MemoryOrder inMemoryOrder) -> void {
         if (!inCell) {
             return;
         }
@@ -2201,7 +2201,7 @@ namespace Nadir::src::sync::primitive {
             (void) __atomic_fetch_or(inCell, inMask, Internal::toNativeOrder(inMemoryOrder));
         #endif
     }
-    auto Atomic16_orret(u16* const inCell, const u16 inMask, const enum MemoryOrder inMemoryOrder) -> u16 {
+    auto Atomic16_orret(u16* const inCell, const u16 inMask, const enum Atomic_MemoryOrder inMemoryOrder) -> u16 {
         if (!inCell) {
             return 0;
         }
@@ -2265,7 +2265,7 @@ namespace Nadir::src::sync::primitive {
             return __atomic_fetch_or(inCell, inMask, Internal::toNativeOrder(inMemoryOrder));
         #endif
     }
-    auto Atomic16_xor(u16* const inCell, const u16 inMask, const enum MemoryOrder inMemoryOrder) -> void {
+    auto Atomic16_xor(u16* const inCell, const u16 inMask, const enum Atomic_MemoryOrder inMemoryOrder) -> void {
         if (!inCell) {
             return;
         }
@@ -2347,7 +2347,7 @@ namespace Nadir::src::sync::primitive {
             (void) __atomic_fetch_xor(inCell, inMask, Internal::toNativeOrder(inMemoryOrder));
         #endif
     }
-    auto Atomic16_xorret(u16* const inCell, const u16 inMask, const enum MemoryOrder inMemoryOrder) -> u16 {
+    auto Atomic16_xorret(u16* const inCell, const u16 inMask, const enum Atomic_MemoryOrder inMemoryOrder) -> u16 {
         if (!inCell) {
             return 0;
         }
@@ -2412,7 +2412,7 @@ namespace Nadir::src::sync::primitive {
         #endif
     }
 
-    auto Atomic32_get(const u32* const inCell, const enum MemoryOrder inMemoryOrder) -> u32 {
+    auto Atomic32_get(const u32* const inCell, const enum Atomic_MemoryOrder inMemoryOrder) -> u32 {
         if (!inCell) {
             return 0;
         }
@@ -2449,7 +2449,7 @@ namespace Nadir::src::sync::primitive {
             return __atomic_load_n(inCell, __ATOMIC_SEQ_CST);
         #endif
     }
-    auto Atomic32_set(u32* const inCell, const u32 inReplacement, const enum MemoryOrder inMemoryOrder) -> void {
+    auto Atomic32_set(u32* const inCell, const u32 inReplacement, const enum Atomic_MemoryOrder inMemoryOrder) -> void {
         if (!inCell) {
             return;
         }
@@ -2589,7 +2589,7 @@ namespace Nadir::src::sync::primitive {
             }
         #endif
     }
-    auto Atomic32_setret(u32* const inCell, const u32 inReplacement, const enum MemoryOrder inMemoryOrder) -> u32 {
+    auto Atomic32_setret(u32* const inCell, const u32 inReplacement, const enum Atomic_MemoryOrder inMemoryOrder) -> u32 {
         if (!inCell) {
             return 0;
         }
@@ -2653,7 +2653,7 @@ namespace Nadir::src::sync::primitive {
             return __atomic_exchange_n(inCell, inReplacement, Internal::toNativeOrder(inMemoryOrder));
         #endif
     }
-    auto Atomic32_tryset(u32* const inCell, const u32 inReplacement, const u32 inAssumption, const enum MemoryOrder inMemoryOrder) -> bool {
+    auto Atomic32_tryset(u32* const inCell, const u32 inReplacement, const u32 inAssumption, const enum Atomic_MemoryOrder inMemoryOrder) -> bool {
         if (!inCell) {
             return false;
         }
@@ -2740,7 +2740,7 @@ namespace Nadir::src::sync::primitive {
             return __atomic_compare_exchange_n(inCell, &assumption, inReplacement, false, Internal::toNativeOrder(inMemoryOrder), __ATOMIC_RELAXED);
         #endif
     }
-    auto Atomic32_trysetret(u32* const inCell, const u32 inReplacement, const u32 inAssumption, const enum MemoryOrder inMemoryOrder) -> u32 {
+    auto Atomic32_trysetret(u32* const inCell, const u32 inReplacement, const u32 inAssumption, const enum Atomic_MemoryOrder inMemoryOrder) -> u32 {
         if (!inCell) {
             return 0;
         }
@@ -2808,7 +2808,7 @@ namespace Nadir::src::sync::primitive {
             return assumption;
         #endif
     }
-    auto Atomic32_add(u32* const inCell, const u32 inDelta, const enum MemoryOrder inMemoryOrder) -> void {
+    auto Atomic32_add(u32* const inCell, const u32 inDelta, const enum Atomic_MemoryOrder inMemoryOrder) -> void {
         if (!inCell) {
             return;
         }
@@ -2890,7 +2890,7 @@ namespace Nadir::src::sync::primitive {
             (void) __atomic_fetch_add(inCell, inDelta, Internal::toNativeOrder(inMemoryOrder));
         #endif
     }
-    auto Atomic32_addret(u32* const inCell, const u32 inDelta, const enum MemoryOrder inMemoryOrder) -> u32 {
+    auto Atomic32_addret(u32* const inCell, const u32 inDelta, const enum Atomic_MemoryOrder inMemoryOrder) -> u32 {
         if (!inCell) {
             return 0;
         }
@@ -2954,7 +2954,7 @@ namespace Nadir::src::sync::primitive {
             return __atomic_fetch_add(inCell, inDelta, Internal::toNativeOrder(inMemoryOrder));
         #endif
     }
-    auto Atomic32_sub(u32* const inCell, const u32 inDelta, const enum MemoryOrder inMemoryOrder) -> void {
+    auto Atomic32_sub(u32* const inCell, const u32 inDelta, const enum Atomic_MemoryOrder inMemoryOrder) -> void {
         if (!inCell) {
             return;
         }
@@ -3036,7 +3036,7 @@ namespace Nadir::src::sync::primitive {
             (void) __atomic_fetch_sub(inCell, inDelta, Internal::toNativeOrder(inMemoryOrder));
         #endif
     }
-    auto Atomic32_subret(u32* const inCell, const u32 inDelta, const enum MemoryOrder inMemoryOrder) -> u32 {
+    auto Atomic32_subret(u32* const inCell, const u32 inDelta, const enum Atomic_MemoryOrder inMemoryOrder) -> u32 {
         if (!inCell) {
             return 0;
         }
@@ -3100,7 +3100,7 @@ namespace Nadir::src::sync::primitive {
             return __atomic_fetch_sub(inCell, inDelta, Internal::toNativeOrder(inMemoryOrder));
         #endif
     }
-    auto Atomic32_and(u32* const inCell, const u32 inMask, const enum MemoryOrder inMemoryOrder) -> void {
+    auto Atomic32_and(u32* const inCell, const u32 inMask, const enum Atomic_MemoryOrder inMemoryOrder) -> void {
         if (!inCell) {
             return;
         }
@@ -3182,7 +3182,7 @@ namespace Nadir::src::sync::primitive {
             (void) __atomic_fetch_and(inCell, inMask, Internal::toNativeOrder(inMemoryOrder));
         #endif
     }
-    auto Atomic32_andret(u32* const inCell, const u32 inMask, const enum MemoryOrder inMemoryOrder) -> u32 {
+    auto Atomic32_andret(u32* const inCell, const u32 inMask, const enum Atomic_MemoryOrder inMemoryOrder) -> u32 {
         if (!inCell) {
             return 0;
         }
@@ -3246,7 +3246,7 @@ namespace Nadir::src::sync::primitive {
             return __atomic_fetch_and(inCell, inMask, Internal::toNativeOrder(inMemoryOrder));
         #endif
     }
-    auto Atomic32_or(u32* const inCell, const u32 inMask, const enum MemoryOrder inMemoryOrder) -> void {
+    auto Atomic32_or(u32* const inCell, const u32 inMask, const enum Atomic_MemoryOrder inMemoryOrder) -> void {
         if (!inCell) {
             return;
         }
@@ -3328,7 +3328,7 @@ namespace Nadir::src::sync::primitive {
             (void) __atomic_fetch_or(inCell, inMask, Internal::toNativeOrder(inMemoryOrder));
         #endif
     }
-    auto Atomic32_orret(u32* const inCell, const u32 inMask, const enum MemoryOrder inMemoryOrder) -> u32 {
+    auto Atomic32_orret(u32* const inCell, const u32 inMask, const enum Atomic_MemoryOrder inMemoryOrder) -> u32 {
         if (!inCell) {
             return 0;
         }
@@ -3392,7 +3392,7 @@ namespace Nadir::src::sync::primitive {
             return __atomic_fetch_or(inCell, inMask, Internal::toNativeOrder(inMemoryOrder));
         #endif
     }
-    auto Atomic32_xor(u32* const inCell, const u32 inMask, const enum MemoryOrder inMemoryOrder) -> void {
+    auto Atomic32_xor(u32* const inCell, const u32 inMask, const enum Atomic_MemoryOrder inMemoryOrder) -> void {
         if (!inCell) {
             return;
         }
@@ -3474,7 +3474,7 @@ namespace Nadir::src::sync::primitive {
             (void) __atomic_fetch_xor(inCell, inMask, Internal::toNativeOrder(inMemoryOrder));
         #endif
     }
-    auto Atomic32_xorret(u32* const inCell, const u32 inMask, const enum MemoryOrder inMemoryOrder) -> u32 {
+    auto Atomic32_xorret(u32* const inCell, const u32 inMask, const enum Atomic_MemoryOrder inMemoryOrder) -> u32 {
         if (!inCell) {
             return 0;
         }
@@ -3539,7 +3539,7 @@ namespace Nadir::src::sync::primitive {
         #endif
     }
 
-    auto Atomic64_get(const u64* const inCell, const enum MemoryOrder inMemoryOrder) -> u64 {
+    auto Atomic64_get(const u64* const inCell, const enum Atomic_MemoryOrder inMemoryOrder) -> u64 {
         if (!inCell) {
             return 0;
         }
@@ -3595,7 +3595,7 @@ namespace Nadir::src::sync::primitive {
             return __atomic_load_n(inCell, __ATOMIC_SEQ_CST);
         #endif
     }
-    auto Atomic64_set(u64* const inCell, const u64 inReplacement, const enum MemoryOrder inMemoryOrder) -> void {
+    auto Atomic64_set(u64* const inCell, const u64 inReplacement, const enum Atomic_MemoryOrder inMemoryOrder) -> void {
         if (!inCell) {
             return;
         }
@@ -3757,7 +3757,7 @@ namespace Nadir::src::sync::primitive {
             }
         #endif
     }
-    auto Atomic64_setret(u64* const inCell, const u64 inReplacement, const enum MemoryOrder inMemoryOrder) -> u64 {
+    auto Atomic64_setret(u64* const inCell, const u64 inReplacement, const enum Atomic_MemoryOrder inMemoryOrder) -> u64 {
         if (!inCell) {
             return 0;
         }
@@ -3821,7 +3821,7 @@ namespace Nadir::src::sync::primitive {
             return __atomic_exchange_n(inCell, inReplacement, Internal::toNativeOrder(inMemoryOrder));
         #endif
     }
-    auto Atomic64_tryset(u64* const inCell, const u64 inReplacement, const u64 inAssumption, const enum MemoryOrder inMemoryOrder) -> bool {
+    auto Atomic64_tryset(u64* const inCell, const u64 inReplacement, const u64 inAssumption, const enum Atomic_MemoryOrder inMemoryOrder) -> bool {
         if (!inCell) {
             return false;
         }
@@ -3908,7 +3908,7 @@ namespace Nadir::src::sync::primitive {
             return __atomic_compare_exchange_n(inCell, &assumption, inReplacement, false, Internal::toNativeOrder(inMemoryOrder), __ATOMIC_RELAXED);
         #endif
     }
-    auto Atomic64_trysetret(u64* const inCell, const u64 inReplacement, const u64 inAssumption, const enum MemoryOrder inMemoryOrder) -> u64 {
+    auto Atomic64_trysetret(u64* const inCell, const u64 inReplacement, const u64 inAssumption, const enum Atomic_MemoryOrder inMemoryOrder) -> u64 {
         if (!inCell) {
             return 0;
         }
@@ -3976,7 +3976,7 @@ namespace Nadir::src::sync::primitive {
             return assumption;
         #endif
     }
-    auto Atomic64_add(u64* const inCell, const u64 inDelta, const enum MemoryOrder inMemoryOrder) -> void {
+    auto Atomic64_add(u64* const inCell, const u64 inDelta, const enum Atomic_MemoryOrder inMemoryOrder) -> void {
         if (!inCell) {
             return;
         }
@@ -4058,7 +4058,7 @@ namespace Nadir::src::sync::primitive {
             (void) __atomic_fetch_add(inCell, inDelta, Internal::toNativeOrder(inMemoryOrder));
         #endif
     }
-    auto Atomic64_addret(u64* const inCell, const u64 inDelta, const enum MemoryOrder inMemoryOrder) -> u64 {
+    auto Atomic64_addret(u64* const inCell, const u64 inDelta, const enum Atomic_MemoryOrder inMemoryOrder) -> u64 {
         if (!inCell) {
             return 0;
         }
@@ -4122,7 +4122,7 @@ namespace Nadir::src::sync::primitive {
             return __atomic_fetch_add(inCell, inDelta, Internal::toNativeOrder(inMemoryOrder));
         #endif
     }
-    auto Atomic64_sub(u64* const inCell, const u64 inDelta, const enum MemoryOrder inMemoryOrder) -> void {
+    auto Atomic64_sub(u64* const inCell, const u64 inDelta, const enum Atomic_MemoryOrder inMemoryOrder) -> void {
         if (!inCell) {
             return;
         }
@@ -4204,7 +4204,7 @@ namespace Nadir::src::sync::primitive {
             (void) __atomic_fetch_sub(inCell, inDelta, Internal::toNativeOrder(inMemoryOrder));
         #endif
     }
-    auto Atomic64_subret(u64* const inCell, const u64 inDelta, const enum MemoryOrder inMemoryOrder) -> u64 {
+    auto Atomic64_subret(u64* const inCell, const u64 inDelta, const enum Atomic_MemoryOrder inMemoryOrder) -> u64 {
         if (!inCell) {
             return 0;
         }
@@ -4268,7 +4268,7 @@ namespace Nadir::src::sync::primitive {
             return __atomic_fetch_sub(inCell, inDelta, Internal::toNativeOrder(inMemoryOrder));
         #endif
     }
-    auto Atomic64_and(u64* const inCell, const u64 inMask, const enum MemoryOrder inMemoryOrder) -> void {
+    auto Atomic64_and(u64* const inCell, const u64 inMask, const enum Atomic_MemoryOrder inMemoryOrder) -> void {
         if (!inCell) {
             return;
         }
@@ -4350,7 +4350,7 @@ namespace Nadir::src::sync::primitive {
             (void) __atomic_fetch_and(inCell, inMask, Internal::toNativeOrder(inMemoryOrder));
         #endif
     }
-    auto Atomic64_andret(u64* const inCell, const u64 inMask, const enum MemoryOrder inMemoryOrder) -> u64 {
+    auto Atomic64_andret(u64* const inCell, const u64 inMask, const enum Atomic_MemoryOrder inMemoryOrder) -> u64 {
         if (!inCell) {
             return 0;
         }
@@ -4414,7 +4414,7 @@ namespace Nadir::src::sync::primitive {
             return __atomic_fetch_and(inCell, inMask, Internal::toNativeOrder(inMemoryOrder));
         #endif
     }
-    auto Atomic64_or(u64* const inCell, const u64 inMask, const enum MemoryOrder inMemoryOrder) -> void {
+    auto Atomic64_or(u64* const inCell, const u64 inMask, const enum Atomic_MemoryOrder inMemoryOrder) -> void {
         if (!inCell) {
             return;
         }
@@ -4496,7 +4496,7 @@ namespace Nadir::src::sync::primitive {
             (void) __atomic_fetch_or(inCell, inMask, Internal::toNativeOrder(inMemoryOrder));
         #endif
     }
-    auto Atomic64_orret(u64* const inCell, const u64 inMask, const enum MemoryOrder inMemoryOrder) -> u64 {
+    auto Atomic64_orret(u64* const inCell, const u64 inMask, const enum Atomic_MemoryOrder inMemoryOrder) -> u64 {
         if (!inCell) {
             return 0;
         }
@@ -4560,7 +4560,7 @@ namespace Nadir::src::sync::primitive {
             return __atomic_fetch_or(inCell, inMask, Internal::toNativeOrder(inMemoryOrder));
         #endif
     }
-    auto Atomic64_xor(u64* const inCell, const u64 inMask, const enum MemoryOrder inMemoryOrder) -> void {
+    auto Atomic64_xor(u64* const inCell, const u64 inMask, const enum Atomic_MemoryOrder inMemoryOrder) -> void {
         if (!inCell) {
             return;
         }
@@ -4642,7 +4642,7 @@ namespace Nadir::src::sync::primitive {
             (void) __atomic_fetch_xor(inCell, inMask, Internal::toNativeOrder(inMemoryOrder));
         #endif
     }
-    auto Atomic64_xorret(u64* const inCell, const u64 inMask, const enum MemoryOrder inMemoryOrder) -> u64 {
+    auto Atomic64_xorret(u64* const inCell, const u64 inMask, const enum Atomic_MemoryOrder inMemoryOrder) -> u64 {
         if (!inCell) {
             return 0;
         }
@@ -4707,7 +4707,7 @@ namespace Nadir::src::sync::primitive {
         #endif
     }
 
-    auto AtomicPtr_get(void* const* const inCell, const enum MemoryOrder inMemoryOrder) -> void* {
+    auto AtomicPtr_get(void* const* const inCell, const enum Atomic_MemoryOrder inMemoryOrder) -> void* {
         if (!inCell) {
             return nullptr;
         }
@@ -4748,7 +4748,7 @@ namespace Nadir::src::sync::primitive {
             return __atomic_load_n(const_cast<void**>(inCell), __ATOMIC_SEQ_CST);
         #endif
     }
-    auto AtomicPtr_set(void** const inCell, void* const inReplacement, const enum MemoryOrder inMemoryOrder) -> void {
+    auto AtomicPtr_set(void** const inCell, void* const inReplacement, const enum Atomic_MemoryOrder inMemoryOrder) -> void {
         if (!inCell) {
             return;
         }
@@ -4888,7 +4888,7 @@ namespace Nadir::src::sync::primitive {
             }
         #endif
     }
-    auto AtomicPtr_setret(void** const inCell, void* const inReplacement, const enum MemoryOrder inMemoryOrder) -> void* {
+    auto AtomicPtr_setret(void** const inCell, void* const inReplacement, const enum Atomic_MemoryOrder inMemoryOrder) -> void* {
         if (!inCell) {
             return nullptr;
         }
@@ -4952,7 +4952,7 @@ namespace Nadir::src::sync::primitive {
             return __atomic_exchange_n(inCell, inReplacement, Internal::toNativeOrder(inMemoryOrder));
         #endif
     }
-    auto AtomicPtr_tryset(void** const inCell, void* const inReplacement, void* const inAssumption, const enum MemoryOrder inMemoryOrder) -> bool {
+    auto AtomicPtr_tryset(void** const inCell, void* const inReplacement, void* const inAssumption, const enum Atomic_MemoryOrder inMemoryOrder) -> bool {
         if (!inCell) {
             return false;
         }
@@ -5039,7 +5039,7 @@ namespace Nadir::src::sync::primitive {
             return __atomic_compare_exchange_n(inCell, &assumption, inReplacement, false, Internal::toNativeOrder(inMemoryOrder), __ATOMIC_RELAXED);
         #endif
     }
-    auto AtomicPtr_trysetret(void** const inCell, void* const inReplacement, void* const inAssumption, const enum MemoryOrder inMemoryOrder) -> void* {
+    auto AtomicPtr_trysetret(void** const inCell, void* const inReplacement, void* const inAssumption, const enum Atomic_MemoryOrder inMemoryOrder) -> void* {
         if (!inCell) {
             return nullptr;
         }
@@ -5108,7 +5108,7 @@ namespace Nadir::src::sync::primitive {
         #endif
     }
 
-    auto AtomicBool_get(const bool* const inCell, const enum MemoryOrder inMemoryOrder) -> bool {
+    auto AtomicBool_get(const bool* const inCell, const enum Atomic_MemoryOrder inMemoryOrder) -> bool {
         if (!inCell) {
             return false;
         }
@@ -5145,7 +5145,7 @@ namespace Nadir::src::sync::primitive {
             return __atomic_load_n((const u8*) inCell, __ATOMIC_SEQ_CST) != 0;
         #endif
     }
-    auto AtomicBool_set(bool* const inCell, const bool inReplacement, const enum MemoryOrder inMemoryOrder) -> void {
+    auto AtomicBool_set(bool* const inCell, const bool inReplacement, const enum Atomic_MemoryOrder inMemoryOrder) -> void {
         if (!inCell) {
             return;
         }
@@ -5285,7 +5285,7 @@ namespace Nadir::src::sync::primitive {
             }
         #endif
     }
-    auto AtomicBool_setret(bool* const inCell, const bool inReplacement, const enum MemoryOrder inMemoryOrder) -> bool {
+    auto AtomicBool_setret(bool* const inCell, const bool inReplacement, const enum Atomic_MemoryOrder inMemoryOrder) -> bool {
         if (!inCell) {
             return false;
         }
@@ -5349,7 +5349,7 @@ namespace Nadir::src::sync::primitive {
             return __atomic_exchange_n((u8*) inCell, inReplacement ? 1 : 0, Internal::toNativeOrder(inMemoryOrder)) != 0;
         #endif
     }
-    auto AtomicBool_tryset(bool* const inCell, const bool inReplacement, const bool inAssumption, const enum MemoryOrder inMemoryOrder) -> bool {
+    auto AtomicBool_tryset(bool* const inCell, const bool inReplacement, const bool inAssumption, const enum Atomic_MemoryOrder inMemoryOrder) -> bool {
         if (!inCell) {
             return false;
         }
@@ -5436,7 +5436,7 @@ namespace Nadir::src::sync::primitive {
             return __atomic_compare_exchange_n((u8*) inCell, &assumption, inReplacement ? 1 : 0, false, Internal::toNativeOrder(inMemoryOrder), __ATOMIC_RELAXED);
         #endif
     }
-    auto AtomicBool_trysetret(bool* const inCell, const bool inReplacement, const bool inAssumption, const enum MemoryOrder inMemoryOrder) -> bool {
+    auto AtomicBool_trysetret(bool* const inCell, const bool inReplacement, const bool inAssumption, const enum Atomic_MemoryOrder inMemoryOrder) -> bool {
         if (!inCell) {
             return false;
         }
