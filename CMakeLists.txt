@@ -65,6 +65,9 @@ add_library(Nadir STATIC
 	src/nadir/chrono/primitive/clock/RealtimeClock.hpp
 	src/nadir/chrono/primitive/clock/RealtimeClock.cpp
 	include/nadir/chrono/primitive/clock/RealtimeClock.hpp
+	src/nadir/sync/primitive/MemoryFence.hpp
+	src/nadir/sync/primitive/MemoryFence.cpp
+	include/nadir/sync/primitive/MemoryFence.hpp
 )
 target_include_directories(Nadir PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include> $<INSTALL_INTERFACE:include>)
 target_compile_features(Nadir PUBLIC cxx_std_${CMAKE_CXX_STANDARD})
@@ -84,6 +87,7 @@ if(PROJECT_IS_TOP_LEVEL)
 		include/nadir/sync/primitive/lock/BlockingLock.hpp
 		include/nadir/sync/primitive/lock/ReadWriteLock.hpp
 		include/nadir/chrono/primitive/clock/RealtimeClock.hpp
+		include/nadir/sync/primitive/MemoryFence.hpp
 	)
 endif()
 
