@@ -10,5 +10,18 @@ namespace Nadir::include::chrono::primitive::clock {
         auto nowms() -> u64 {
             return MonotonicClock_nowms();
         }
+        MACRO_FORCE_INLINE
+        auto nowus() -> u64 {
+            return MonotonicClock_nowus();
+        }
+        MACRO_FORCE_INLINE
+        auto nowns() -> u64 {
+            return MonotonicClock_nowns();
+        }
+
+        MACRO_FORCE_INLINE
+        auto resolutionns() -> u64 {
+            return MonotonicClock_resolutionns();
+        }
     }
 }
