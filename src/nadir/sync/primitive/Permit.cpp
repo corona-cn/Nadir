@@ -427,7 +427,6 @@ namespace Nadir::src::sync::primitive {
 
         return Permit_takefor(inSelf, chrono::primitive::MonotonicInstant_diff(inDeadline, now));
     }
-
     auto Permit_give(struct Permit* const inSelf) -> void {
         assert(inSelf && inSelf->valid);
         if (!inSelf || !inSelf->valid) {
