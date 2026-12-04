@@ -1,6 +1,7 @@
 #pragma once
 #include "../../../../../src/nadir/sync/pattern/blip/Blip.hpp"
 #include "../../../chrono/primitive/Duration.hpp"
+#include "../../../chrono/primitive/MonotonicInstant.hpp"
 
 namespace Nadir::include::sync::pattern::blip {
     class Blip {
@@ -31,6 +32,9 @@ namespace Nadir::include::sync::pattern::blip {
             }
             auto catchfor(const chrono::primitive::Duration& inTimeout) -> bool {
                 return src::sync::pattern::blip::Blip_catchfor(&this->storage, src::chrono::primitive::Duration_fromns(inTimeout.tons()));
+            }
+            auto catchuntil(const chrono::primitive::MonotonicInstant& inDeadline) -> bool {
+                return src::sync::pattern::blip::Blip_catchuntil(&this->storage, src::chrono::primitive::MonotonicInstant_fromns(inDeadline.tons()));
             }
 
         private:

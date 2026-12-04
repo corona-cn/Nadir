@@ -5,6 +5,11 @@
 #include <assert.h>
 
 #ifdef _WIN32
+    #ifndef _WIN32_WINNT
+        #define _WIN32_WINNT \
+            0x0602
+    #endif
+
     #include <windows.h>
 #else
     #include <pthread.h>
@@ -133,6 +138,19 @@ namespace Nadir::src::sync::primitive {
         }
 
         return true;
+    }
+    auto Screener_screenuntil(struct Screener* const inSelf, const bool* const inPassCondition, const struct chrono::primitive::MonotonicInstant inDeadline) -> bool {
+        assert(inSelf && inPassCondition);
+        if (!inSelf || !inPassCondition) {
+            return false;
+        }
+
+        const struct chrono::primitive::MonotonicInstant now = chrono::primitive::MonotonicInstant_now();
+        if (!chrono::primitive::MonotonicInstant_less(now, inDeadline)) {
+            return AtomicBool_get(inPassCondition, Atomic_MemoryOrder::ACQUIRE);
+        }
+
+        return Screener_screenfor(inSelf, inPassCondition, chrono::primitive::MonotonicInstant_diff(inDeadline, now));
     }
     auto Screener_rescreen(struct Screener* const inSelf) -> void {
         assert(inSelf);

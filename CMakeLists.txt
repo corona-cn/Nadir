@@ -80,6 +80,9 @@ add_library(Nadir STATIC
 	src/nadir/chrono/primitive/RealtimeInstant.hpp
 	src/nadir/chrono/primitive/RealtimeInstant.cpp
 	include/nadir/chrono/primitive/RealtimeInstant.hpp
+	src/nadir/sync/primitive/Permit.hpp
+	src/nadir/sync/primitive/Permit.cpp
+	include/nadir/sync/primitive/Permit.hpp
 )
 target_include_directories(Nadir PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include> $<INSTALL_INTERFACE:include>)
 target_compile_features(Nadir PUBLIC cxx_std_${CMAKE_CXX_STANDARD})
@@ -104,6 +107,7 @@ if(PROJECT_IS_TOP_LEVEL)
 		include/nadir/chrono/primitive/Duration.hpp
 		include/nadir/chrono/primitive/MonotonicInstant.hpp
 		include/nadir/chrono/primitive/RealtimeInstant.hpp
+		include/nadir/sync/primitive/Permit.hpp
 	)
 endif()
 

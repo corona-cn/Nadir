@@ -134,4 +134,21 @@ namespace Nadir::src::sync::pattern::blip {
 
         return caught;
     }
+    auto Blip_catchuntil(struct Blip* const inSelf, const struct chrono::primitive::MonotonicInstant inDeadline) -> bool {
+        assert(inSelf && inSelf->valid);
+        if (!inSelf || !inSelf->valid) {
+            return false;
+        }
+
+        const struct chrono::primitive::MonotonicInstant now = chrono::primitive::MonotonicInstant_now();
+        if (!chrono::primitive::MonotonicInstant_less(now, inDeadline)) {
+            if (primitive::AtomicBool_get(&inSelf->closed, primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                return false;
+            }
+
+            return primitive::AtomicBool_tryset(&inSelf->pending, false, true, primitive::Atomic_MemoryOrder::ACQUIRE_RELEASE);
+        }
+
+        return Blip_catchfor(inSelf, chrono::primitive::MonotonicInstant_diff(inDeadline, now));
+    }
 }

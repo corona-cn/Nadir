@@ -2,6 +2,7 @@
 #include "../../../../../common/CommonPrimitive.hpp"
 #include "../../primitive/Screener.hpp"
 #include "../../../chrono/primitive/Duration.hpp"
+#include "../../../chrono/primitive/MonotonicInstant.hpp"
 
 namespace Nadir::src::sync::pattern::blip {
     struct Blip {
@@ -24,4 +25,5 @@ namespace Nadir::src::sync::pattern::blip {
     auto Blip_peek(const struct Blip* inSelf) -> bool;
     auto Blip_catch(struct Blip* inSelf) -> bool;
     auto Blip_catchfor(struct Blip* inSelf, const struct chrono::primitive::Duration inTimeout) -> bool;
+    auto Blip_catchuntil(struct Blip* inSelf, const struct chrono::primitive::MonotonicInstant inDeadline) -> bool;
 }
