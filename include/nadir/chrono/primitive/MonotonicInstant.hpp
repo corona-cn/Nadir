@@ -8,6 +8,7 @@ namespace Nadir::include::chrono::primitive {
             explicit MonotonicInstant(const i64 inNanoseconds) {
                 this->storage = src::chrono::primitive::MonotonicInstant_fromns(inNanoseconds);
             }
+            ~MonotonicInstant() = default;
             MonotonicInstant(const MonotonicInstant&) = default;
             MonotonicInstant(MonotonicInstant&&) = default;
             MonotonicInstant& operator = (const MonotonicInstant&) = default;

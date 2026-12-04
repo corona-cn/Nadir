@@ -7,6 +7,7 @@ namespace Nadir::include::chrono::primitive {
             explicit Duration(const i64 inNanoseconds) {
                 this->storage = src::chrono::primitive::Duration_fromns(inNanoseconds);
             }
+            ~Duration() = default;
             Duration(const Duration&) = default;
             Duration(Duration&&) = default;
             Duration& operator = (const Duration&) = default;

@@ -8,6 +8,7 @@ namespace Nadir::include::chrono::primitive {
             explicit RealtimeInstant(const i64 inNanoseconds) {
                 this->storage = src::chrono::primitive::RealtimeInstant_fromns(inNanoseconds);
             }
+            ~RealtimeInstant() = default;
             RealtimeInstant(const RealtimeInstant&) = default;
             RealtimeInstant(RealtimeInstant&&) = default;
             RealtimeInstant& operator = (const RealtimeInstant&) = default;

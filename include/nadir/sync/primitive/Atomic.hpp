@@ -7,6 +7,7 @@ namespace Nadir::include::sync::primitive {
             explicit Atomic8(const u8 inValue = 0) {
                 this->storage = inValue;
             }
+            ~Atomic8() = default;
             Atomic8(const Atomic8&) = delete;
             Atomic8(Atomic8&&) = delete;
             Atomic8& operator = (const Atomic8&) = delete;
@@ -67,6 +68,7 @@ namespace Nadir::include::sync::primitive {
             explicit Atomic16(const u16 inValue = 0) {
                 this->storage = inValue;
             }
+            ~Atomic16() = default;
             Atomic16(const Atomic16&) = delete;
             Atomic16(Atomic16&&) = delete;
             Atomic16& operator = (const Atomic16&) = delete;
@@ -127,6 +129,7 @@ namespace Nadir::include::sync::primitive {
             explicit Atomic32(const u32 inValue = 0) {
                 this->storage = inValue;
             }
+            ~Atomic32() = default;
             Atomic32(const Atomic32&) = delete;
             Atomic32(Atomic32&&) = delete;
             Atomic32& operator = (const Atomic32&) = delete;
@@ -187,6 +190,7 @@ namespace Nadir::include::sync::primitive {
             explicit Atomic64(const u64 inValue = 0) {
                 this->storage = inValue;
             }
+            ~Atomic64() = default;
             Atomic64(const Atomic64&) = delete;
             Atomic64(Atomic64&&) = delete;
             Atomic64& operator = (const Atomic64&) = delete;
@@ -248,6 +252,7 @@ namespace Nadir::include::sync::primitive {
             explicit AtomicPtr(Type* inValue = nullptr) {
                 this->storage = inValue;
             }
+            ~AtomicPtr() = default;
             AtomicPtr(const AtomicPtr&) = delete;
             AtomicPtr(AtomicPtr&&) = delete;
             AtomicPtr& operator = (const AtomicPtr&) = delete;
@@ -278,6 +283,7 @@ namespace Nadir::include::sync::primitive {
             explicit AtomicBool(const bool inValue = false) {
                 this->storage = inValue;
             }
+            ~AtomicBool() = default;
             AtomicBool(const AtomicBool&) = delete;
             AtomicBool(AtomicBool&&) = delete;
             AtomicBool& operator = (const AtomicBool&) = delete;
