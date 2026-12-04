@@ -99,7 +99,7 @@ namespace Nadir::src::sync::pattern::blip {
 
         return caught;
     }
-    auto Blip_catchms(struct Blip* const inSelf, const u64 inTimeoutMs) -> bool {
+    auto Blip_catchms(struct Blip* const inSelf, const u64 inTimeoutMilliseconds) -> bool {
         assert(inSelf && inSelf->valid);
         if (!inSelf || !inSelf->valid) {
             return false;
@@ -107,7 +107,7 @@ namespace Nadir::src::sync::pattern::blip {
 
         primitive::Atomic64_add(&inSelf->waiterCount, 1, primitive::Atomic_MemoryOrder::ACQUIRE_RELEASE);
 
-        const u64 deadline = chrono::primitive::clock::MonotonicClock_nowms() + inTimeoutMs;
+        const u64 deadline = chrono::primitive::clock::MonotonicClock_nowms() + inTimeoutMilliseconds;
         bool caught = false;
 
         while (true) {

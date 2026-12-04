@@ -10,6 +10,6 @@ namespace Nadir::src::sync::primitive {
     auto Screener_destroy(struct Screener* inSelf) -> bool;
 
     auto Screener_screen(struct Screener* inSelf, const bool* inPassCondition) -> void;
-    auto Screener_screenms(struct Screener* inSelf, const bool* inPassCondition, const u64 inTimeoutMs) -> bool;
+    auto Screener_screenms(struct Screener* inSelf, const bool* inPassCondition, const u64 inTimeoutMilliseconds) -> bool;
     auto Screener_rescreen(struct Screener* inSelf) -> void;
 }

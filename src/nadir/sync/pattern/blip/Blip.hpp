@@ -22,5 +22,5 @@ namespace Nadir::src::sync::pattern::blip {
 
     auto Blip_peek(const struct Blip* inSelf) -> bool;
     auto Blip_catch(struct Blip* inSelf) -> bool;
-    auto Blip_catchms(struct Blip* inSelf, const u64 inTimeoutMs) -> bool;
+    auto Blip_catchms(struct Blip* inSelf, const u64 inTimeoutMilliseconds) -> bool;
 }

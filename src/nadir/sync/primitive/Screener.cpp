@@ -79,7 +79,7 @@ namespace Nadir::src::sync::primitive {
             observedEpoch = Atomic32_get(&inSelf->epoch, Atomic_MemoryOrder::ACQUIRE);
         }
     }
-    auto Screener_screenms(struct Screener* const inSelf, const bool* const inPassCondition, const u64 inTimeoutMs) -> bool {
+    auto Screener_screenms(struct Screener* const inSelf, const bool* const inPassCondition, const u64 inTimeoutMilliseconds) -> bool {
         assert(inSelf && inPassCondition);
         if (!inSelf || !inPassCondition) {
             return false;
@@ -89,7 +89,7 @@ namespace Nadir::src::sync::primitive {
             return true;
         }
 
-        const u64 deadlineMs = chrono::primitive::clock::MonotonicClock_nowms() + inTimeoutMs;
+        const u64 deadlineMs = chrono::primitive::clock::MonotonicClock_nowms() + inTimeoutMilliseconds;
         u32 observedEpoch = Atomic32_get(&inSelf->epoch, Atomic_MemoryOrder::ACQUIRE);
         while (!AtomicBool_get(inPassCondition, Atomic_MemoryOrder::ACQUIRE)) {
             const u64 nowMs = chrono::primitive::clock::MonotonicClock_nowms();

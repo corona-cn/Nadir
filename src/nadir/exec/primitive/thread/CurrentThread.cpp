@@ -29,13 +29,13 @@ namespace Nadir::src::exec::primitive::thread {
             sched_yield();
         #endif
     }
-    auto CurrentThread_sleepms(const u64 inMs) -> void {
+    auto CurrentThread_sleepms(const u64 inMilliseconds) -> void {
         #ifdef _WIN32
-            Sleep((DWORD) inMs);
+            Sleep((DWORD) inMilliseconds);
         #else
             struct timespec ts;
-            ts.tv_sec = (time_t) (inMs / 1000ULL);
-            ts.tv_nsec = (long) ((inMs % 1000ULL) * 1000000ULL);
+            ts.tv_sec = (time_t) (inMilliseconds / 1000ULL);
+            ts.tv_nsec = (long) ((inMilliseconds % 1000ULL) * 1000000ULL);
             nanosleep(&ts, nullptr);
         #endif
     }

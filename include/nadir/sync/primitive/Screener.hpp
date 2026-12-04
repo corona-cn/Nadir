@@ -18,8 +18,8 @@ namespace Nadir::include::sync::primitive {
             auto screen(const bool* const inPassCondition) -> void {
                 src::sync::primitive::Screener_screen(&this->storage, inPassCondition);
             }
-            auto screenms(const bool* const inPassCondition, const u64 inTimeoutMs) -> bool {
-                return src::sync::primitive::Screener_screenms(&this->storage, inPassCondition, inTimeoutMs);
+            auto screenms(const bool* const inPassCondition, const u64 inTimeoutMilliseconds) -> bool {
+                return src::sync::primitive::Screener_screenms(&this->storage, inPassCondition, inTimeoutMilliseconds);
             }
             auto rescreen() -> void {
                 src::sync::primitive::Screener_rescreen(&this->storage);
