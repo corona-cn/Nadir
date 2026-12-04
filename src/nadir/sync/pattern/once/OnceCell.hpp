@@ -18,11 +18,11 @@ namespace Nadir::src::sync::pattern::once {
         struct primitive::Screener screener;
     };
 
-    auto OnceCell_init(struct OnceCell* self) -> bool;
-    auto OnceCell_destroy(struct OnceCell* self) -> bool;
+    auto OnceCell_init(struct OnceCell* inSelf) -> bool;
+    auto OnceCell_destroy(struct OnceCell* inSelf) -> bool;
 
-    auto OnceCell_occupy(struct OnceCell* self) -> bool;
-    auto OnceCell_seal(struct OnceCell* self) -> bool;
+    auto OnceCell_occupy(struct OnceCell* inSelf) -> bool;
+    auto OnceCell_seal(struct OnceCell* inSelf) -> bool;
 
-    auto OnceCell_state(const struct OnceCell* self) -> enum OnceCell::State;
+    auto OnceCell_state(const struct OnceCell* inSelf) -> enum OnceCell::State;
 }
