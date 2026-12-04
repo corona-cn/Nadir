@@ -71,9 +71,9 @@ add_library(Nadir STATIC
 	src/nadir/sync/primitive/Muster.hpp
 	src/nadir/sync/primitive/Muster.cpp
 	include/nadir/sync/primitive/Muster.hpp
-	include/nadir/chrono/primitive/Duration.hpp
 	src/nadir/chrono/primitive/Duration.hpp
 	src/nadir/chrono/primitive/Duration.cpp
+	include/nadir/chrono/primitive/Duration.hpp
 	src/nadir/chrono/primitive/MonotonicInstant.hpp
 	src/nadir/chrono/primitive/MonotonicInstant.cpp
 	include/nadir/chrono/primitive/MonotonicInstant.hpp
