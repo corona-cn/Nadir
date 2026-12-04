@@ -2420,7 +2420,7 @@ namespace Nadir::src::sync::primitive {
         #ifdef _WIN32
             #if defined(_MSC_VER) && !defined(__clang__)
                 #if defined(_M_ARM64) || defined(_M_ARM)
-                    const u32 value = (u32) __iso_volatile_load32((const volatile long*) inCell);
+                    const u32 value = (u32) __iso_volatile_load32((const volatile __int32*) inCell);
                     Internal::applyLoadBarrier(inMemoryOrder);
                     return value;
                 #else
@@ -2459,26 +2459,26 @@ namespace Nadir::src::sync::primitive {
                 #if defined(_M_ARM64)
                     switch (inMemoryOrder) {
                         case RELAXED: {
-                            __iso_volatile_store32((volatile long*) inCell, (long) inReplacement);
+                            __iso_volatile_store32((volatile __int32*) inCell, (__int32) inReplacement);
                             break;
                         }
                         case ACQUIRE: {
-                            __iso_volatile_store32((volatile long*) inCell, (long) inReplacement);
+                            __iso_volatile_store32((volatile __int32*) inCell, (__int32) inReplacement);
                             break;
                         }
                         case RELEASE: {
                             Internal::applyStoreBarrier(inMemoryOrder);
-                            __iso_volatile_store32((volatile long*) inCell, (long) inReplacement);
+                            __iso_volatile_store32((volatile __int32*) inCell, (__int32) inReplacement);
                             break;
                         }
                         case ACQUIRE_RELEASE: {
                             Internal::applyStoreBarrier(inMemoryOrder);
-                            __iso_volatile_store32((volatile long*) inCell, (long) inReplacement);
+                            __iso_volatile_store32((volatile __int32*) inCell, (__int32) inReplacement);
                             break;
                         }
                         case SEQUENTIAL_CONSISTENT: {
                             Internal::applyStoreBarrier(inMemoryOrder);
-                            __iso_volatile_store32((volatile long*) inCell, (long) inReplacement);
+                            __iso_volatile_store32((volatile __int32*) inCell, (__int32) inReplacement);
                             _ReadWriteBarrier();
                             __dmb(_ARM64_BARRIER_ISH);
                             _ReadWriteBarrier();
@@ -2488,26 +2488,26 @@ namespace Nadir::src::sync::primitive {
                 #elif defined(_M_ARM)
                     switch (inMemoryOrder) {
                         case RELAXED: {
-                            __iso_volatile_store32((volatile long*) inCell, (long) inReplacement);
+                            __iso_volatile_store32((volatile __int32*) inCell, (__int32) inReplacement);
                             break;
                         }
                         case ACQUIRE: {
-                            __iso_volatile_store32((volatile long*) inCell, (long) inReplacement);
+                            __iso_volatile_store32((volatile __int32*) inCell, (__int32) inReplacement);
                             break;
                         }
                         case RELEASE: {
                             Internal::applyStoreBarrier(inMemoryOrder);
-                            __iso_volatile_store32((volatile long*) inCell, (long) inReplacement);
+                            __iso_volatile_store32((volatile __int32*) inCell, (__int32) inReplacement);
                             break;
                         }
                         case ACQUIRE_RELEASE: {
                             Internal::applyStoreBarrier(inMemoryOrder);
-                            __iso_volatile_store32((volatile long*) inCell, (long) inReplacement);
+                            __iso_volatile_store32((volatile __int32*) inCell, (__int32) inReplacement);
                             break;
                         }
                         case SEQUENTIAL_CONSISTENT: {
                             Internal::applyStoreBarrier(inMemoryOrder);
-                            __iso_volatile_store32((volatile long*) inCell, (long) inReplacement);
+                            __iso_volatile_store32((volatile __int32*) inCell, (__int32) inReplacement);
                             _ReadWriteBarrier();
                             __dmb(_ARM_BARRIER_ISH);
                             _ReadWriteBarrier();
@@ -4719,7 +4719,7 @@ namespace Nadir::src::sync::primitive {
                     Internal::applyLoadBarrier(inMemoryOrder);
                     return value;
                 #elif defined(_M_ARM)
-                    void* const value = (void*) (addr) __iso_volatile_load32((const volatile long*) inCell);
+                    void* const value = (void*) (addr) __iso_volatile_load32((const volatile __int32*) inCell);
                     Internal::applyLoadBarrier(inMemoryOrder);
                     return value;
                 #else
@@ -4787,26 +4787,26 @@ namespace Nadir::src::sync::primitive {
                 #elif defined(_M_ARM)
                     switch (inMemoryOrder) {
                         case RELAXED: {
-                            __iso_volatile_store32((volatile long*) inCell, (long) inReplacement);
+                            __iso_volatile_store32((volatile __int32*) inCell, (__int32) inReplacement);
                             break;
                         }
                         case ACQUIRE: {
-                            __iso_volatile_store32((volatile long*) inCell, (long) inReplacement);
+                            __iso_volatile_store32((volatile __int32*) inCell, (__int32) inReplacement);
                             break;
                         }
                         case RELEASE: {
                             Internal::applyStoreBarrier(inMemoryOrder);
-                            __iso_volatile_store32((volatile long*) inCell, (long) inReplacement);
+                            __iso_volatile_store32((volatile __int32*) inCell, (__int32) inReplacement);
                             break;
                         }
                         case ACQUIRE_RELEASE: {
                             Internal::applyStoreBarrier(inMemoryOrder);
-                            __iso_volatile_store32((volatile long*) inCell, (long) inReplacement);
+                            __iso_volatile_store32((volatile __int32*) inCell, (__int32) inReplacement);
                             break;
                         }
                         case SEQUENTIAL_CONSISTENT: {
                             Internal::applyStoreBarrier(inMemoryOrder);
-                            __iso_volatile_store32((volatile long*) inCell, (long) inReplacement);
+                            __iso_volatile_store32((volatile __int32*) inCell, (__int32) inReplacement);
                             _ReadWriteBarrier();
                             __dmb(_ARM_BARRIER_ISH);
                             _ReadWriteBarrier();
