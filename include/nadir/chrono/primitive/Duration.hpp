@@ -22,6 +22,7 @@ namespace Nadir::include::chrono::primitive {
                 return Duration(src::chrono::primitive::Duration_fromms(inMilliseconds).nanoseconds);
             }
 
+
             auto tons() const -> i64 {
                 return src::chrono::primitive::Duration_tons(this->storage);
             }
@@ -51,6 +52,47 @@ namespace Nadir::include::chrono::primitive {
             }
             auto greater(const Duration& inOther) const -> bool {
                 return src::chrono::primitive::Duration_greater(this->storage, inOther.storage);
+            }
+
+
+            auto operator + (const Duration& inOther) const -> Duration {
+                return this->add(inOther);
+            }
+            auto operator - (const Duration& inOther) const -> Duration {
+                return this->sub(inOther);
+            }
+            auto operator - () const -> Duration {
+                return this->neg();
+            }
+
+            Duration& operator += (const Duration& inOther) {
+                *this = this->add(inOther);
+
+                return *this;
+            }
+            Duration& operator -= (const Duration& inOther) {
+                *this = this->sub(inOther);
+
+                return *this;
+            }
+
+            auto operator == (const Duration& inOther) const -> bool {
+                return this->equal(inOther);
+            }
+            auto operator != (const Duration& inOther) const -> bool {
+                return !this->equal(inOther);
+            }
+            auto operator < (const Duration& inOther) const -> bool {
+                return this->less(inOther);
+            }
+            auto operator <= (const Duration& inOther) const -> bool {
+                return !this->greater(inOther);
+            }
+            auto operator > (const Duration& inOther) const -> bool {
+                return this->greater(inOther);
+            }
+            auto operator >= (const Duration& inOther) const -> bool {
+                return !this->less(inOther);
             }
 
         private:

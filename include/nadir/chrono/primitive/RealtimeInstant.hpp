@@ -17,6 +17,7 @@ namespace Nadir::include::chrono::primitive {
                 return RealtimeInstant(src::chrono::primitive::RealtimeInstant_now().nanoseconds);
             }
 
+
             auto tons() const -> i64 {
                 return src::chrono::primitive::RealtimeInstant_tons(this->storage);
             }
@@ -40,6 +41,47 @@ namespace Nadir::include::chrono::primitive {
             }
             auto greater(const RealtimeInstant& inOther) const -> bool {
                 return src::chrono::primitive::RealtimeInstant_greater(this->storage, inOther.storage);
+            }
+
+
+            auto operator + (const Duration& inDuration) const -> RealtimeInstant {
+                return this->add(inDuration);
+            }
+            auto operator - (const Duration& inDuration) const -> RealtimeInstant {
+                return this->sub(inDuration);
+            }
+            auto operator - (const RealtimeInstant& inOther) const -> Duration {
+                return this->diff(inOther);
+            }
+
+            RealtimeInstant& operator += (const Duration& inDuration) {
+                *this = this->add(inDuration);
+
+                return *this;
+            }
+            RealtimeInstant& operator -= (const Duration& inDuration) {
+                *this = this->sub(inDuration);
+
+                return *this;
+            }
+
+            auto operator == (const RealtimeInstant& inOther) const -> bool {
+                return this->equal(inOther);
+            }
+            auto operator != (const RealtimeInstant& inOther) const -> bool {
+                return !this->equal(inOther);
+            }
+            auto operator < (const RealtimeInstant& inOther) const -> bool {
+                return this->less(inOther);
+            }
+            auto operator <= (const RealtimeInstant& inOther) const -> bool {
+                return !this->greater(inOther);
+            }
+            auto operator > (const RealtimeInstant& inOther) const -> bool {
+                return this->greater(inOther);
+            }
+            auto operator >= (const RealtimeInstant& inOther) const -> bool {
+                return !this->less(inOther);
             }
 
         private:

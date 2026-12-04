@@ -17,6 +17,7 @@ namespace Nadir::include::chrono::primitive {
                 return MonotonicInstant(src::chrono::primitive::MonotonicInstant_now().nanoseconds);
             }
 
+
             auto tons() const -> i64 {
                 return src::chrono::primitive::MonotonicInstant_tons(this->storage);
             }
@@ -40,6 +41,47 @@ namespace Nadir::include::chrono::primitive {
             }
             auto greater(const MonotonicInstant& inOther) const -> bool {
                 return src::chrono::primitive::MonotonicInstant_greater(this->storage, inOther.storage);
+            }
+
+
+            auto operator + (const Duration& inDuration) const -> MonotonicInstant {
+                return this->add(inDuration);
+            }
+            auto operator - (const Duration& inDuration) const -> MonotonicInstant {
+                return this->sub(inDuration);
+            }
+            auto operator - (const MonotonicInstant& inOther) const -> Duration {
+                return this->diff(inOther);
+            }
+
+            MonotonicInstant& operator += (const Duration& inDuration) {
+                *this = this->add(inDuration);
+
+                return *this;
+            }
+            MonotonicInstant& operator -= (const Duration& inDuration) {
+                *this = this->sub(inDuration);
+
+                return *this;
+            }
+
+            auto operator == (const MonotonicInstant& inOther) const -> bool {
+                return this->equal(inOther);
+            }
+            auto operator != (const MonotonicInstant& inOther) const -> bool {
+                return !this->equal(inOther);
+            }
+            auto operator < (const MonotonicInstant& inOther) const -> bool {
+                return this->less(inOther);
+            }
+            auto operator <= (const MonotonicInstant& inOther) const -> bool {
+                return !this->greater(inOther);
+            }
+            auto operator > (const MonotonicInstant& inOther) const -> bool {
+                return this->greater(inOther);
+            }
+            auto operator >= (const MonotonicInstant& inOther) const -> bool {
+                return !this->less(inOther);
             }
 
         private:
