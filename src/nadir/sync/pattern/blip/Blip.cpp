@@ -1,7 +1,7 @@
 #include "Blip.hpp"
 #include "../../primitive/Atomic.hpp"
 #include "../../primitive/Screener.hpp"
-#include "../../../chrono/primitive/clock/MonotonicClock.hpp"
+#include "../../../chrono/primitive/MonotonicInstant.hpp"
 #include "../../../exec/primitive/thread/CurrentThread.hpp"
 
 #include <assert.h>
@@ -99,7 +99,7 @@ namespace Nadir::src::sync::pattern::blip {
 
         return caught;
     }
-    auto Blip_catchms(struct Blip* const inSelf, const u64 inTimeoutMilliseconds) -> bool {
+    auto Blip_catchfor(struct Blip* const inSelf, const struct chrono::primitive::Duration inTimeout) -> bool {
         assert(inSelf && inSelf->valid);
         if (!inSelf || !inSelf->valid) {
             return false;
@@ -107,16 +107,16 @@ namespace Nadir::src::sync::pattern::blip {
 
         primitive::Atomic64_add(&inSelf->waiterCount, 1, primitive::Atomic_MemoryOrder::ACQUIRE_RELEASE);
 
-        const u64 deadline = chrono::primitive::clock::MonotonicClock_nowms() + inTimeoutMilliseconds;
+        const struct chrono::primitive::MonotonicInstant deadline = chrono::primitive::MonotonicInstant_add(chrono::primitive::MonotonicInstant_now(), inTimeout);
         bool caught = false;
 
         while (true) {
-            const u64 now = chrono::primitive::clock::MonotonicClock_nowms();
-            if (now >= deadline) {
+            const struct chrono::primitive::MonotonicInstant now = chrono::primitive::MonotonicInstant_now();
+            if (!chrono::primitive::MonotonicInstant_less(now, deadline)) {
                 break;
             }
 
-            if (!primitive::Screener_screenms(&inSelf->screener, &inSelf->pending, deadline - now)) {
+            if (!primitive::Screener_screenfor(&inSelf->screener, &inSelf->pending, chrono::primitive::MonotonicInstant_diff(deadline, now))) {
                 break;
             }
 

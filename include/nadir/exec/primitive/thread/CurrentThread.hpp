@@ -1,6 +1,7 @@
 #pragma once
 #include "../../../../../common/CommonMacro.hpp"
 #include "../../../../../src/nadir/exec/primitive/thread/CurrentThread.hpp"
+#include "../../../chrono/primitive/Duration.hpp"
 
 namespace Nadir::include::exec::primitive::thread {
     namespace CurrentThread {
@@ -14,8 +15,8 @@ namespace Nadir::include::exec::primitive::thread {
             src::exec::primitive::thread::CurrentThread_yield();
         }
         MACRO_FORCE_INLINE
-        auto sleepms(const u64 inMilliseconds) -> void {
-            src::exec::primitive::thread::CurrentThread_sleepms(inMilliseconds);
+        auto sleep(const chrono::primitive::Duration& inDuration) -> void {
+            src::exec::primitive::thread::CurrentThread_sleep(src::chrono::primitive::Duration_fromns(inDuration.tons()));
         }
     }
 }

@@ -1,5 +1,6 @@
 #include "CurrentThread.hpp"
 
+#include <assert.h>
 #include <string.h>
 
 #ifdef _WIN32
@@ -29,13 +30,18 @@ namespace Nadir::src::exec::primitive::thread {
             sched_yield();
         #endif
     }
-    auto CurrentThread_sleepms(const u64 inMilliseconds) -> void {
+    auto CurrentThread_sleep(const struct chrono::primitive::Duration inDuration) -> void {
+        assert(inDuration.nanoseconds >= 0);
+        if (inDuration.nanoseconds <= 0) {
+            return;
+        }
+
         #ifdef _WIN32
-            Sleep((DWORD) inMilliseconds);
+            Sleep((DWORD) ((inDuration.nanoseconds + 999999) / 1000000));
         #else
             struct timespec ts;
-            ts.tv_sec = (time_t) (inMilliseconds / 1000ULL);
-            ts.tv_nsec = (long) ((inMilliseconds % 1000ULL) * 1000000ULL);
+            ts.tv_sec = (time_t) (inDuration.nanoseconds / 1000000000);
+            ts.tv_nsec = (long) (inDuration.nanoseconds % 1000000000);
             nanosleep(&ts, nullptr);
         #endif
     }

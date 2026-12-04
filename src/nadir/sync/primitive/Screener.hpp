@@ -1,5 +1,6 @@
 #pragma once
 #include "../../../../common/CommonPrimitive.hpp"
+#include "../../chrono/primitive/Duration.hpp"
 
 namespace Nadir::src::sync::primitive {
     struct Screener {
@@ -10,6 +11,6 @@ namespace Nadir::src::sync::primitive {
     auto Screener_destroy(struct Screener* inSelf) -> bool;
 
     auto Screener_screen(struct Screener* inSelf, const bool* inPassCondition) -> void;
-    auto Screener_screenms(struct Screener* inSelf, const bool* inPassCondition, const u64 inTimeoutMilliseconds) -> bool;
+    auto Screener_screenfor(struct Screener* inSelf, const bool* inPassCondition, const struct chrono::primitive::Duration inTimeout) -> bool;
     auto Screener_rescreen(struct Screener* inSelf) -> void;
 }

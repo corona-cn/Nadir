@@ -1,5 +1,6 @@
 #pragma once
 #include "../../../../src/nadir/sync/primitive/Screener.hpp"
+#include "../../chrono/primitive/Duration.hpp"
 
 namespace Nadir::include::sync::primitive {
     class Screener {
@@ -18,8 +19,8 @@ namespace Nadir::include::sync::primitive {
             auto screen(const bool* const inPassCondition) -> void {
                 src::sync::primitive::Screener_screen(&this->storage, inPassCondition);
             }
-            auto screenms(const bool* const inPassCondition, const u64 inTimeoutMilliseconds) -> bool {
-                return src::sync::primitive::Screener_screenms(&this->storage, inPassCondition, inTimeoutMilliseconds);
+            auto screenfor(const bool* const inPassCondition, const chrono::primitive::Duration& inTimeout) -> bool {
+                return src::sync::primitive::Screener_screenfor(&this->storage, inPassCondition, src::chrono::primitive::Duration_fromns(inTimeout.tons()));
             }
             auto rescreen() -> void {
                 src::sync::primitive::Screener_rescreen(&this->storage);

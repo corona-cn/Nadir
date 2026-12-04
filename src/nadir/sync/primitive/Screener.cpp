@@ -1,6 +1,6 @@
 #include "Screener.hpp"
 #include "Atomic.hpp"
-#include "../../chrono/primitive/clock/MonotonicClock.hpp"
+#include "../../chrono/primitive/MonotonicInstant.hpp"
 
 #include <assert.h>
 
@@ -79,7 +79,7 @@ namespace Nadir::src::sync::primitive {
             observedEpoch = Atomic32_get(&inSelf->epoch, Atomic_MemoryOrder::ACQUIRE);
         }
     }
-    auto Screener_screenms(struct Screener* const inSelf, const bool* const inPassCondition, const u64 inTimeoutMilliseconds) -> bool {
+    auto Screener_screenfor(struct Screener* const inSelf, const bool* const inPassCondition, const struct chrono::primitive::Duration inTimeout) -> bool {
         assert(inSelf && inPassCondition);
         if (!inSelf || !inPassCondition) {
             return false;
@@ -89,42 +89,42 @@ namespace Nadir::src::sync::primitive {
             return true;
         }
 
-        const u64 deadlineMs = chrono::primitive::clock::MonotonicClock_nowms() + inTimeoutMilliseconds;
+        const struct chrono::primitive::MonotonicInstant deadline = chrono::primitive::MonotonicInstant_add(chrono::primitive::MonotonicInstant_now(), inTimeout);
         u32 observedEpoch = Atomic32_get(&inSelf->epoch, Atomic_MemoryOrder::ACQUIRE);
         while (!AtomicBool_get(inPassCondition, Atomic_MemoryOrder::ACQUIRE)) {
-            const u64 nowMs = chrono::primitive::clock::MonotonicClock_nowms();
-            if (nowMs >= deadlineMs) {
+            const struct chrono::primitive::MonotonicInstant now = chrono::primitive::MonotonicInstant_now();
+            if (!chrono::primitive::MonotonicInstant_less(now, deadline)) {
                 return AtomicBool_get(inPassCondition, Atomic_MemoryOrder::ACQUIRE);
             }
 
-            const u64 remainingMs = deadlineMs - nowMs;
+            const struct chrono::primitive::Duration remaining = chrono::primitive::MonotonicInstant_diff(deadline, now);
 
             #ifdef _WIN32
-                const DWORD timeout = (remainingMs > 0xFFFFFFFFULL) ? 0xFFFFFFFFUL : (DWORD) remainingMs;
+                const DWORD timeout = (DWORD) ((remaining.nanoseconds + 999999) / 1000000);
                 u32 assumption = observedEpoch;
                 WaitOnAddress((volatile VOID*) &inSelf->epoch, &assumption, sizeof(u32), timeout);
             #elif defined(__linux__)
                 struct timespec timeout;
-                timeout.tv_sec = (time_t) (remainingMs / 1000ULL);
-                timeout.tv_nsec = (long) ((remainingMs % 1000ULL) * 1000000ULL);
+                timeout.tv_sec = (time_t) (remaining.nanoseconds / 1000000000);
+                timeout.tv_nsec = (long) (remaining.nanoseconds % 1000000000);
                 syscall(SYS_futex, &inSelf->epoch, FUTEX_WAIT_PRIVATE, (int) observedEpoch, &timeout, nullptr, 0);
             #elif defined(__wasm__)
                 #if defined(__wasm_atomics__) || defined(__EMSCRIPTEN_PTHREADS__)
-                    __builtin_wasm_memory_atomic_wait32((int*) &inSelf->epoch, (int) observedEpoch, (long long) (remainingMs * 1000000ULL));
+                    __builtin_wasm_memory_atomic_wait32((int*) &inSelf->epoch, (int) observedEpoch, (long long) remaining.nanoseconds);
                 #endif
             #else
-                struct timespec deadline;
-                clock_gettime(CLOCK_REALTIME, &deadline);
-                deadline.tv_sec += (time_t) (remainingMs / 1000ULL);
-                deadline.tv_nsec += (long) ((remainingMs % 1000ULL) * 1000000ULL);
-                if (deadline.tv_nsec >= 1000000000L) {
-                    deadline.tv_sec += 1;
-                    deadline.tv_nsec -= 1000000000L;
+                struct timespec deadlineTime;
+                clock_gettime(CLOCK_REALTIME, &deadlineTime);
+                deadlineTime.tv_sec += (time_t) (remaining.nanoseconds / 1000000000);
+                deadlineTime.tv_nsec += (long) (remaining.nanoseconds % 1000000000);
+                if (deadlineTime.tv_nsec >= 1000000000L) {
+                    deadlineTime.tv_sec += 1;
+                    deadlineTime.tv_nsec -= 1000000000L;
                 }
 
                 pthread_mutex_lock(&Internal::screenMutex);
                 if (Atomic32_get(&inSelf->epoch, Atomic_MemoryOrder::ACQUIRE) == observedEpoch) {
-                    pthread_cond_timedwait(&Internal::screenCond, &Internal::screenMutex, &deadline);
+                    pthread_cond_timedwait(&Internal::screenCond, &Internal::screenMutex, &deadlineTime);
                 }
                 pthread_mutex_unlock(&Internal::screenMutex);
             #endif
