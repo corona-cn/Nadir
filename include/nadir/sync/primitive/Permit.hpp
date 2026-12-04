@@ -17,6 +17,7 @@ namespace Nadir::include::sync::primitive {
             Permit& operator = (const Permit&) = delete;
             Permit& operator = (Permit&&) = delete;
 
+
             auto take() -> void {
                 src::sync::primitive::Permit_take(&this->storage);
             }
@@ -32,7 +33,6 @@ namespace Nadir::include::sync::primitive {
             auto give() -> void {
                 src::sync::primitive::Permit_give(&this->storage);
             }
-
         private:
             struct src::sync::primitive::Permit storage;
     };

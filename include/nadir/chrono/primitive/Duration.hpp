@@ -94,7 +94,6 @@ namespace Nadir::include::chrono::primitive {
             auto operator >= (const Duration& inOther) const -> bool {
                 return !this->less(inOther);
             }
-
         private:
             struct src::chrono::primitive::Duration storage;
     };

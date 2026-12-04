@@ -17,6 +17,7 @@ namespace Nadir::include::sync::pattern::blip {
             Blip& operator = (const Blip&) = delete;
             Blip& operator = (Blip&&) = delete;
 
+
             auto raise() -> bool {
                 return src::sync::pattern::blip::Blip_raise(&this->storage);
             }
@@ -36,7 +37,6 @@ namespace Nadir::include::sync::pattern::blip {
             auto catchuntil(const chrono::primitive::MonotonicInstant& inDeadline) -> bool {
                 return src::sync::pattern::blip::Blip_catchuntil(&this->storage, src::chrono::primitive::MonotonicInstant_fromns(inDeadline.tons()));
             }
-
         private:
             struct src::sync::pattern::blip::Blip storage;
     };

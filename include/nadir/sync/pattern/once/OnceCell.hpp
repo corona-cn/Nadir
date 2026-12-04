@@ -15,6 +15,7 @@ namespace Nadir::include::sync::pattern::once {
             OnceCell& operator = (const OnceCell&) = delete;
             OnceCell& operator = (OnceCell&&) = delete;
 
+
             auto occupy() -> bool {
                 return src::sync::pattern::once::OnceCell_occupy(&this->storage);
             }
@@ -25,7 +26,6 @@ namespace Nadir::include::sync::pattern::once {
             auto state() const -> enum src::sync::pattern::once::OnceCell::State {
                 return src::sync::pattern::once::OnceCell_state(&this->storage);
             }
-
         private:
             struct src::sync::pattern::once::OnceCell storage;
     };

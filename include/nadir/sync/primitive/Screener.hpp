@@ -17,6 +17,7 @@ namespace Nadir::include::sync::primitive {
             Screener& operator = (const Screener&) = delete;
             Screener& operator = (Screener&&) = delete;
 
+
             auto screen(const bool* const inPassCondition) -> void {
                 src::sync::primitive::Screener_screen(&this->storage, inPassCondition);
             }
@@ -29,7 +30,6 @@ namespace Nadir::include::sync::primitive {
             auto rescreen() -> void {
                 src::sync::primitive::Screener_rescreen(&this->storage);
             }
-
         private:
             struct src::sync::primitive::Screener storage;
     };

@@ -15,6 +15,7 @@ namespace Nadir::include::exec::primitive::thread {
             Thread& operator = (const Thread&) = delete;
             Thread& operator = (Thread&&) = delete;
 
+
             auto start(const src::exec::primitive::thread::Thread::ThreadEnterCallback inThreadEnterCallback, void* const inExternal) -> bool {
                 return src::exec::primitive::thread::Thread_start(&this->storage, inThreadEnterCallback, inExternal);
             }
@@ -24,7 +25,6 @@ namespace Nadir::include::exec::primitive::thread {
             auto detach() -> bool {
                 return src::exec::primitive::thread::Thread_detach(&this->storage);
             }
-
         private:
             struct src::exec::primitive::thread::Thread storage;
     };

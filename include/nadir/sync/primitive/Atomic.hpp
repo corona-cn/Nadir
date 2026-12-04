@@ -12,6 +12,7 @@ namespace Nadir::include::sync::primitive {
             Atomic8& operator = (const Atomic8&) = delete;
             Atomic8& operator = (Atomic8&&) = delete;
 
+
             auto get(const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) const -> u8 {
                 return src::sync::primitive::Atomic8_get(&this->storage, inMemoryOrder);
             }
@@ -57,7 +58,6 @@ namespace Nadir::include::sync::primitive {
             auto xorret(const u8 inMask, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> u8 {
                 return src::sync::primitive::Atomic8_xorret(&this->storage, inMask, inMemoryOrder);
             }
-
         private:
             u8 storage;
     };
@@ -71,6 +71,7 @@ namespace Nadir::include::sync::primitive {
             Atomic16(Atomic16&&) = delete;
             Atomic16& operator = (const Atomic16&) = delete;
             Atomic16& operator = (Atomic16&&) = delete;
+
 
             auto get(const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) const -> u16 {
                 return src::sync::primitive::Atomic16_get(&this->storage, inMemoryOrder);
@@ -117,7 +118,6 @@ namespace Nadir::include::sync::primitive {
             auto xorret(const u16 inMask, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> u16 {
                 return src::sync::primitive::Atomic16_xorret(&this->storage, inMask, inMemoryOrder);
             }
-
         private:
             u16 storage;
     };
@@ -131,6 +131,7 @@ namespace Nadir::include::sync::primitive {
             Atomic32(Atomic32&&) = delete;
             Atomic32& operator = (const Atomic32&) = delete;
             Atomic32& operator = (Atomic32&&) = delete;
+
 
             auto get(const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) const -> u32 {
                 return src::sync::primitive::Atomic32_get(&this->storage, inMemoryOrder);
@@ -177,7 +178,6 @@ namespace Nadir::include::sync::primitive {
             auto xorret(const u32 inMask, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> u32 {
                 return src::sync::primitive::Atomic32_xorret(&this->storage, inMask, inMemoryOrder);
             }
-
         private:
             u32 storage;
     };
@@ -191,6 +191,7 @@ namespace Nadir::include::sync::primitive {
             Atomic64(Atomic64&&) = delete;
             Atomic64& operator = (const Atomic64&) = delete;
             Atomic64& operator = (Atomic64&&) = delete;
+
 
             auto get(const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) const -> u64 {
                 return src::sync::primitive::Atomic64_get(&this->storage, inMemoryOrder);
@@ -237,7 +238,6 @@ namespace Nadir::include::sync::primitive {
             auto xorret(const u64 inMask, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> u64 {
                 return src::sync::primitive::Atomic64_xorret(&this->storage, inMask, inMemoryOrder);
             }
-
         private:
             alignas(8) u64 storage;
     };
@@ -252,6 +252,7 @@ namespace Nadir::include::sync::primitive {
             AtomicPtr(AtomicPtr&&) = delete;
             AtomicPtr& operator = (const AtomicPtr&) = delete;
             AtomicPtr& operator = (AtomicPtr&&) = delete;
+
 
             auto get(const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) const -> Type* {
                 return (Type*) src::sync::primitive::AtomicPtr_get((void* const*) &this->storage, inMemoryOrder);
@@ -268,7 +269,6 @@ namespace Nadir::include::sync::primitive {
             auto trysetret(Type* inReplacement, Type* inAssumption, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> Type* {
                 return (Type*) src::sync::primitive::AtomicPtr_trysetret((void**) &this->storage, (void*) inReplacement, (void*) inAssumption, inMemoryOrder);
             }
-
         private:
             Type* storage;
     };
@@ -282,6 +282,7 @@ namespace Nadir::include::sync::primitive {
             AtomicBool(AtomicBool&&) = delete;
             AtomicBool& operator = (const AtomicBool&) = delete;
             AtomicBool& operator = (AtomicBool&&) = delete;
+
 
             auto get(const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) const -> bool {
                 return src::sync::primitive::AtomicBool_get(&this->storage, inMemoryOrder);
@@ -298,7 +299,6 @@ namespace Nadir::include::sync::primitive {
             auto trysetret(const bool inReplacement, const bool inAssumption, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> bool {
                 return src::sync::primitive::AtomicBool_trysetret(&this->storage, inReplacement, inAssumption, inMemoryOrder);
             }
-
         private:
             bool storage;
     };

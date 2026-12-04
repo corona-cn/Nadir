@@ -15,6 +15,7 @@ namespace Nadir::include::sync::primitive::lock {
             ReadWriteLock& operator = (const ReadWriteLock&) = delete;
             ReadWriteLock& operator = (ReadWriteLock&&) = delete;
 
+
             auto readlock() -> bool {
                 return src::sync::primitive::lock::ReadWriteLock_readlock(&this->storage);
             }
@@ -34,7 +35,6 @@ namespace Nadir::include::sync::primitive::lock {
             auto trywritelock() -> bool {
                 return src::sync::primitive::lock::ReadWriteLock_trywritelock(&this->storage);
             }
-
         private:
             struct src::sync::primitive::lock::ReadWriteLock storage;
     };

@@ -15,6 +15,7 @@ namespace Nadir::include::sync::primitive::lock {
             BlockingLock& operator = (const BlockingLock&) = delete;
             BlockingLock& operator = (BlockingLock&&) = delete;
 
+
             auto lock() -> bool {
                 return src::sync::primitive::lock::BlockingLock_lock(&this->storage);
             }
@@ -24,7 +25,6 @@ namespace Nadir::include::sync::primitive::lock {
             auto trylock() -> bool {
                 return src::sync::primitive::lock::BlockingLock_trylock(&this->storage);
             }
-
         private:
             struct src::sync::primitive::lock::BlockingLock storage;
     };

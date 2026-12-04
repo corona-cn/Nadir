@@ -83,7 +83,6 @@ namespace Nadir::include::chrono::primitive {
             auto operator >= (const RealtimeInstant& inOther) const -> bool {
                 return !this->less(inOther);
             }
-
         private:
             struct src::chrono::primitive::RealtimeInstant storage;
     };
