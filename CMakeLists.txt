@@ -16,10 +16,12 @@ endif()
 # C #
 set(CMAKE_C_STANDARD 23)
 set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
 
 # C++ #
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
 
 # === 配置构建目标 === #
@@ -80,7 +82,7 @@ add_library(Nadir STATIC
 	src/nadir/sync/pattern/latch/Latch.cpp
 	include/nadir/sync/pattern/latch/Latch.hpp
 )
-target_include_directories(Nadir PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
+target_include_directories(Nadir PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_features(Nadir PUBLIC cxx_std_${CMAKE_CXX_STANDARD})
 
 # 项目测试目标 #
@@ -157,14 +159,20 @@ endif()
 # === 配置编译选项 === #
 # MSVC #
 if(MSVC)
-	# 通用配置
-	target_compile_options(Nadir PRIVATE $<$<CONFIG:Release>:/O2 /Ob2 /Oi /Ot /Oy /fp:fast>)
+	# 通用配置 #
+	target_compile_options(Nadir PRIVATE /permissive- /Zc:__cplusplus)
+	target_compile_options(Nadir PRIVATE $<$<CONFIG:Release>:/O2>)
 
-	# 顶层配置
+	# 顶层配置 #
 	if(PROJECT_IS_TOP_LEVEL)
-		target_compile_options(NadirTest PRIVATE $<$<CONFIG:Release>:/O2 /Ob2 /Oi /Ot /Oy /fp:fast>)
+		# 项目测试目标
+		target_compile_options(NadirTest PRIVATE /permissive- /Zc:__cplusplus)
+		target_compile_options(NadirTest PRIVATE $<$<CONFIG:Release>:/O2>)
 		target_link_options(NadirTest PRIVATE $<$<CONFIG:Release>:/OPT:REF /OPT:ICF>)
-		target_compile_options(NadirBench PRIVATE $<$<CONFIG:Release>:/O2 /Ob2 /Oi /Ot /Oy /fp:fast>)
+
+		# 项目基准目标
+		target_compile_options(NadirBench PRIVATE /permissive- /Zc:__cplusplus)
+		target_compile_options(NadirBench PRIVATE $<$<CONFIG:Release>:/O2>)
 		target_link_options(NadirBench PRIVATE $<$<CONFIG:Release>:/OPT:REF /OPT:ICF>)
 	endif()
 endif()
@@ -173,13 +181,16 @@ endif()
 include(CheckIPOSupported)
 check_ipo_supported(RESULT IPO_SUPPORTED OUTPUT IPO_ERROR)
 if(IPO_SUPPORTED)
-	# 通用配置
-	set_target_properties(Nadir PROPERTIES INTERPROCEDURAL_OPTIMIZATION TRUE)
+	# 通用配置 #
+	set_target_properties(Nadir PROPERTIES INTERPROCEDURAL_OPTIMIZATION $<CONFIG:Release>)
 
-	# 顶层配置
+	# 顶层配置 #
 	if(PROJECT_IS_TOP_LEVEL)
-		set_target_properties(NadirTest PROPERTIES INTERPROCEDURAL_OPTIMIZATION TRUE)
-		set_target_properties(NadirBench PROPERTIES INTERPROCEDURAL_OPTIMIZATION TRUE)
+		# 项目测试目标
+		set_target_properties(NadirTest PROPERTIES INTERPROCEDURAL_OPTIMIZATION $<CONFIG:Release>)
+
+		# 项目基准目标
+		set_target_properties(NadirBench PROPERTIES INTERPROCEDURAL_OPTIMIZATION $<CONFIG:Release>)
 	endif()
 else()
 	message(WARNING "IPO/LTO not supported: ${IPO_ERROR}")
@@ -204,6 +215,7 @@ endif()
 # === 配置宏定义 === #
 # 项目目标 #
 target_compile_definitions(Nadir PRIVATE
+	# 编译器宏
 	_CRT_SECURE_NO_WARNINGS
 
 	# 源路径宏
@@ -216,7 +228,7 @@ if(PROJECT_IS_TOP_LEVEL)
 		# 编译器宏
 		_CRT_SECURE_NO_WARNINGS
 
-		# 路径宏
+		# 源路径宏
 		PROJECT_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}"
 	)
 endif()
@@ -227,7 +239,7 @@ if(PROJECT_IS_TOP_LEVEL)
 		# 编译器宏
 		_CRT_SECURE_NO_WARNINGS
 
-		# 路径宏
+		# 源路径宏
 		PROJECT_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}"
 	)
 endif()
