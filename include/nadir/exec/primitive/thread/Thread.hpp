@@ -1,6 +1,8 @@
 #pragma once
 #include "../../../../../src/nadir/exec/primitive/thread/Thread.hpp"
 
+#include <assert.h>
+#include <stdlib.h>
 #include <string.h>
 
 namespace Nadir::include::exec::primitive::thread {
@@ -8,10 +10,16 @@ namespace Nadir::include::exec::primitive::thread {
         public:
             Thread() {
                 memset(&this->storage, 0, sizeof(this->storage));
-                src::exec::primitive::thread::Thread_init(&this->storage);
+                if (!src::exec::primitive::thread::Thread_init(&this->storage)) {
+                    assert(false);
+                    abort();
+                }
             }
             ~Thread() {
-                src::exec::primitive::thread::Thread_destroy(&this->storage);
+                if (!src::exec::primitive::thread::Thread_destroy(&this->storage)) {
+                    assert(false);
+                    abort();
+                }
             }
             Thread(const Thread&) = delete;
             Thread(Thread&&) = delete;

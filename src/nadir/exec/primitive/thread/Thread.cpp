@@ -1,10 +1,12 @@
 #include "Thread.hpp"
 
+#include <assert.h>
 #include <stdlib.h>
 #include <string.h>
 
 #ifdef _WIN32
     #include <windows.h>
+    #include <process.h>
 #else
     #include <pthread.h>
 #endif
@@ -31,10 +33,16 @@ namespace Nadir::src::exec::primitive::thread {
         if (inSelf->started) {
             #ifdef _WIN32
                 const HANDLE* const handle = (HANDLE*) inSelf->storage;
-                CloseHandle(*handle);
+                if (!CloseHandle(*handle)) {
+                    assert(false);
+                    abort();
+                }
             #else
                 pthread_t* const threadId = (pthread_t*) inSelf->storage;
-                pthread_detach(*threadId);
+                if (pthread_detach(*threadId) != 0) {
+                    assert(false);
+                    abort();
+                }
             #endif
 
             inSelf->started = false;
@@ -59,7 +67,7 @@ namespace Nadir::src::exec::primitive::thread {
         threadCopy->external = inExternal;
 
         #ifdef _WIN32
-            const auto threadEnterHandler = +[](void* const inThread) -> DWORD {
+            const auto threadEnterHandler = +[](void* const inThread) -> unsigned {
                 auto* const thread = (struct Thread*) inThread;
                 const auto threadEnterCallback = thread->threadEnterCallback;
                 void* const external = thread->external;
@@ -70,13 +78,13 @@ namespace Nadir::src::exec::primitive::thread {
 
                 return 0;
             };
-            const HANDLE handle = CreateThread(nullptr, 0, threadEnterHandler, threadCopy, 0, nullptr);
+            const auto handle = _beginthreadex(nullptr, 0, threadEnterHandler, threadCopy, 0, nullptr);
             if (!handle) {
                 free(threadCopy);
                 return false;
             }
 
-            *((HANDLE*) inSelf->storage) = handle;
+            *((HANDLE*) inSelf->storage) = (HANDLE) handle;
         #else
             const auto threadEnterHandler = +[](void* const inThread) -> void* {
                 auto* const thread = (struct Thread*) inThread;
@@ -109,11 +117,20 @@ namespace Nadir::src::exec::primitive::thread {
 
         #ifdef _WIN32
             const HANDLE* const handle = (HANDLE*) inSelf->storage;
-            WaitForSingleObject(*handle, INFINITE);
-            CloseHandle(*handle);
+            if (WaitForSingleObject(*handle, INFINITE) != WAIT_OBJECT_0) {
+                assert(false);
+                abort();
+            }
+            if (!CloseHandle(*handle)) {
+                assert(false);
+                abort();
+            }
         #else
             pthread_t* const threadId = (pthread_t*) inSelf->storage;
-            pthread_join(*threadId, nullptr);
+            if (pthread_join(*threadId, nullptr) != 0) {
+                assert(false);
+                abort();
+            }
         #endif
 
         inSelf->started = false;
@@ -127,10 +144,16 @@ namespace Nadir::src::exec::primitive::thread {
 
         #ifdef _WIN32
             const HANDLE* const handle = (HANDLE*) inSelf->storage;
-            CloseHandle(*handle);
+            if (!CloseHandle(*handle)) {
+                assert(false);
+                abort();
+            }
         #else
             pthread_t* const threadId = (pthread_t*) inSelf->storage;
-            pthread_detach(*threadId);
+            if (pthread_detach(*threadId) != 0) {
+                assert(false);
+                abort();
+            }
         #endif
 
         inSelf->started = false;

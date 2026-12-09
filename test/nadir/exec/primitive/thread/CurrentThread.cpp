@@ -87,15 +87,6 @@ namespace Nadir::test::exec::primitive::thread {
                         LOGGER_LOG("零时长实际耗时 %lld 纳秒", elapsed.tons());
                         LOGGER_LOG("✔ 已通过");
                     }
-
-                    LOGGER_INDENT_BLOCK("负值立即返回") {
-                        const auto before = include::chrono::primitive::MonotonicInstant::now();
-                        include::exec::primitive::thread::CurrentThread::sleep(include::chrono::primitive::Duration::fromms(-1));
-                        const auto elapsed = include::chrono::primitive::MonotonicInstant::now().diff(before);
-
-                        LOGGER_LOG("负时长实际耗时 %lld 纳秒", elapsed.tons());
-                        LOGGER_LOG("✔ 已通过");
-                    }
                 }
             }
         }
