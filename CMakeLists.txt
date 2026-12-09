@@ -105,6 +105,7 @@ if(PROJECT_IS_TOP_LEVEL)
 		include/nadir/chrono/primitive/RealtimeInstant.hpp
 		include/nadir/sync/primitive/Permit.hpp
 		include/nadir/sync/pattern/latch/Latch.hpp
+		common/CommonLogger.hpp
 	)
 endif()
 
@@ -131,6 +132,7 @@ if(PROJECT_IS_TOP_LEVEL)
 		include/nadir/sync/primitive/Permit.hpp
 		include/nadir/sync/pattern/latch/Latch.hpp
 		bench/Main.cpp
+		common/CommonLogger.hpp
 	)
 endif()
 
@@ -186,6 +188,9 @@ endif()
 # 项目目标 #
 target_compile_definitions(Nadir PRIVATE
 	_CRT_SECURE_NO_WARNINGS
+
+	# 源路径宏
+	PROJECT_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}"
 )
 
 # 项目测试目标 #
