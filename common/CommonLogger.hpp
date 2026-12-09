@@ -4,55 +4,61 @@
 #include <ctype.h>
 #include <stdarg.h>
 #include <stdio.h>
+#include <string.h>
 
 namespace CommonLogger {
     inline thread_local u32 indentLevel = 0;
     inline thread_local char relativePath[256];
+    inline const char* rootPath = nullptr;
+
+    inline auto setRoot(const char* const inRoot) -> void {
+        rootPath = inRoot;
+    }
 
     inline auto relativeFile(const char* const inFile) -> const char* {
-        #if !defined(PROJECT_SOURCE_DIR)
+        if (!rootPath) {
             return inFile;
-        #else
-            constexpr usize rootLength = sizeof(PROJECT_SOURCE_DIR) - 1;
-            usize fileIndex = 0;
-            usize rootIndex = 0;
+        }
 
-            while (rootIndex < rootLength && inFile[fileIndex] != '\0') {
-                char fileChar = inFile[fileIndex];
-                char rootChar = PROJECT_SOURCE_DIR[rootIndex];
+        const usize rootLength = strlen(rootPath);
+        usize fileIndex = 0;
+        usize rootIndex = 0;
 
-                if (fileChar == '\\') {
-                    fileChar = '/';
-                }
-                if (rootChar == '\\') {
-                    rootChar = '/';
-                }
+        while (rootIndex < rootLength && inFile[fileIndex] != '\0') {
+            char fileChar = inFile[fileIndex];
+            char rootChar = rootPath[rootIndex];
 
-                if (tolower((unsigned char) fileChar) != tolower((unsigned char) rootChar)) {
-                    break;
-                }
-
-                fileIndex++;
-                rootIndex++;
+            if (fileChar == '\\') {
+                fileChar = '/';
+            }
+            if (rootChar == '\\') {
+                rootChar = '/';
             }
 
-            if (rootIndex < rootLength) {
-                return inFile;
+            if (tolower((unsigned char) fileChar) != tolower((unsigned char) rootChar)) {
+                break;
             }
 
-            while (inFile[fileIndex] == '/' || inFile[fileIndex] == '\\') {
-                fileIndex++;
-            }
+            fileIndex++;
+            rootIndex++;
+        }
 
-            usize outIndex = 0;
-            while (inFile[fileIndex] != '\0' && outIndex < sizeof(relativePath) - 1) {
-                relativePath[outIndex++] = inFile[fileIndex] == '\\' ? '/' : inFile[fileIndex];
-                fileIndex++;
-            }
-            relativePath[outIndex] = '\0';
+        if (rootIndex < rootLength) {
+            return inFile;
+        }
 
-            return relativePath;
-        #endif
+        while (inFile[fileIndex] == '/' || inFile[fileIndex] == '\\') {
+            fileIndex++;
+        }
+
+        usize outIndex = 0;
+        while (inFile[fileIndex] != '\0' && outIndex < sizeof(relativePath) - 1) {
+            relativePath[outIndex++] = inFile[fileIndex] == '\\' ? '/' : inFile[fileIndex];
+            fileIndex++;
+        }
+        relativePath[outIndex] = '\0';
+
+        return relativePath;
     }
 
     inline auto write(const char* const inFile, const i32 inLine, const bool inIndented, const char* const inFormat, ...) -> void {

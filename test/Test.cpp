@@ -30,6 +30,7 @@ namespace Nadir::test::chrono::primitive::clock { auto RealtimeClock_test() -> v
 
 int main(void) {
     SetConsoleOutputCP(CP_UTF8);
+    CommonLogger::setRoot(PROJECT_SOURCE_DIR);
 
 
 

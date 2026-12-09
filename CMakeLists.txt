@@ -85,7 +85,10 @@ add_library(Nadir STATIC
 	src/nadir/exec/primitive/machine/Machine.cpp
 	include/nadir/exec/primitive/machine/Machine.hpp
 )
-target_include_directories(Nadir PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_include_directories(Nadir PUBLIC
+	${CMAKE_CURRENT_SOURCE_DIR}/include
+	${CMAKE_CURRENT_SOURCE_DIR}/common
+)
 target_compile_features(Nadir PUBLIC cxx_std_${CMAKE_CXX_STANDARD})
 
 # 项目测试目标 #
@@ -218,14 +221,44 @@ if(PROJECT_IS_TOP_LEVEL)
 endif()
 
 
+# === 配置链接库 === #
+# 通用配置 #
+if(WIN32)
+	target_link_libraries(Nadir PRIVATE
+		# 同步原语
+		Synchronization
+	)
+else()
+	find_package(Threads REQUIRED)
+	target_link_libraries(Nadir PRIVATE
+		# 线程库
+		Threads::Threads
+	)
+endif()
+
+# 顶层配置 #
+if(PROJECT_IS_TOP_LEVEL)
+	# 内部库 #
+	target_link_libraries(NadirTest PRIVATE
+		Nadir
+	)
+
+	target_link_libraries(NadirBench PRIVATE
+		Nadir
+	)
+
+	# 外部库 #
+	target_link_libraries(NadirBench PRIVATE
+		nanobench
+	)
+endif()
+
+
 # === 配置宏定义 === #
 # 项目目标 #
 target_compile_definitions(Nadir PRIVATE
 	# 编译器宏
 	_CRT_SECURE_NO_WARNINGS
-
-	# 源路径宏
-	PROJECT_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}"
 )
 
 # 项目测试目标 #
@@ -247,31 +280,5 @@ if(PROJECT_IS_TOP_LEVEL)
 
 		# 源路径宏
 		PROJECT_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}"
-	)
-endif()
-
-
-# === 配置链接库 === #
-# 通用配置 #
-if(WIN32)
-	target_link_libraries(Nadir PRIVATE
-		Synchronization
-	)
-endif()
-
-# 顶层配置 #
-if(PROJECT_IS_TOP_LEVEL)
-	# 内部库 #
-	target_link_libraries(NadirTest PRIVATE
-		Nadir
-	)
-
-	target_link_libraries(NadirBench PRIVATE
-		Nadir
-	)
-
-	# 外部库 #
-	target_link_libraries(NadirBench PRIVATE
-		nanobench
 	)
 endif()
