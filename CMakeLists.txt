@@ -6,13 +6,6 @@ cmake_minimum_required(VERSION 3.21)
 # 项目定义 #
 project(Nadir LANGUAGES C CXX)
 
-# 项目类型 #
-if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
-	set(PROJECT_IS_TOP_LEVEL ON)
-else()
-	set(PROJECT_IS_TOP_LEVEL OFF)
-endif()
-
 # MSVC 编码 #
 if(MSVC)
 	add_compile_options(/utf-8)
@@ -87,7 +80,7 @@ add_library(Nadir STATIC
 	src/nadir/sync/pattern/latch/Latch.cpp
 	include/nadir/sync/pattern/latch/Latch.hpp
 )
-target_include_directories(Nadir PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include> $<INSTALL_INTERFACE:include>)
+target_include_directories(Nadir PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
 target_compile_features(Nadir PUBLIC cxx_std_${CMAKE_CXX_STANDARD})
 
 # 项目测试目标 #
@@ -115,6 +108,32 @@ if(PROJECT_IS_TOP_LEVEL)
 	)
 endif()
 
+# 项目基准目标 #
+if(PROJECT_IS_TOP_LEVEL)
+	add_executable(NadirBench
+		bench/Main.cpp
+		include/nadir/sync/primitive/Atomic.hpp
+		include/nadir/sync/pattern/once/OnceCell.hpp
+		include/nadir/chrono/primitive/clock/MonotonicClock.hpp
+		include/nadir/exec/primitive/thread/Thread.hpp
+		include/nadir/exec/primitive/thread/CurrentThread.hpp
+		include/nadir/sync/primitive/Screener.hpp
+		include/nadir/sync/pattern/blip/Blip.hpp
+		include/nadir/sync/primitive/lock/SpinLock.hpp
+		include/nadir/sync/primitive/lock/BlockingLock.hpp
+		include/nadir/sync/primitive/lock/ReadWriteLock.hpp
+		include/nadir/chrono/primitive/clock/RealtimeClock.hpp
+		include/nadir/sync/primitive/MemoryFence.hpp
+		include/nadir/sync/primitive/Muster.hpp
+		include/nadir/chrono/primitive/Duration.hpp
+		include/nadir/chrono/primitive/MonotonicInstant.hpp
+		include/nadir/chrono/primitive/RealtimeInstant.hpp
+		include/nadir/sync/primitive/Permit.hpp
+		include/nadir/sync/pattern/latch/Latch.hpp
+		bench/Main.cpp
+	)
+endif()
+
 
 # === 配置编译选项 === #
 # MSVC #
@@ -126,6 +145,8 @@ if(MSVC)
 	if(PROJECT_IS_TOP_LEVEL)
 		target_compile_options(NadirTest PRIVATE $<$<CONFIG:Release>:/O2 /Ob2 /Oi /Ot /Oy /fp:fast>)
 		target_link_options(NadirTest PRIVATE $<$<CONFIG:Release>:/OPT:REF /OPT:ICF>)
+		target_compile_options(NadirBench PRIVATE $<$<CONFIG:Release>:/O2 /Ob2 /Oi /Ot /Oy /fp:fast>)
+		target_link_options(NadirBench PRIVATE $<$<CONFIG:Release>:/OPT:REF /OPT:ICF>)
 	endif()
 endif()
 
@@ -139,6 +160,7 @@ if(IPO_SUPPORTED)
 	# 顶层配置
 	if(PROJECT_IS_TOP_LEVEL)
 		set_target_properties(NadirTest PROPERTIES INTERPROCEDURAL_OPTIMIZATION TRUE)
+		set_target_properties(NadirBench PROPERTIES INTERPROCEDURAL_OPTIMIZATION TRUE)
 	endif()
 else()
 	message(WARNING "IPO/LTO not supported: ${IPO_ERROR}")
@@ -177,6 +199,17 @@ if(PROJECT_IS_TOP_LEVEL)
 	)
 endif()
 
+# 项目基准目标 #
+if(PROJECT_IS_TOP_LEVEL)
+	target_compile_definitions(NadirBench PRIVATE
+		# 编译器宏
+		_CRT_SECURE_NO_WARNINGS
+
+		# 路径宏
+		PROJECT_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}"
+	)
+endif()
+
 
 # === 配置链接库 === #
 if(PROJECT_IS_TOP_LEVEL)
@@ -185,8 +218,12 @@ if(PROJECT_IS_TOP_LEVEL)
 		Nadir
 	)
 
+	target_link_libraries(NadirBench PRIVATE
+		Nadir
+	)
+
 	# 外部库 #
-	target_link_libraries(NadirTest PRIVATE
+	target_link_libraries(NadirBench PRIVATE
 		nanobench
 	)
 endif()
