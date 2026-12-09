@@ -86,7 +86,8 @@ target_compile_features(Nadir PUBLIC cxx_std_${CMAKE_CXX_STANDARD})
 # 项目测试目标 #
 if(PROJECT_IS_TOP_LEVEL)
 	add_executable(NadirTest
-		test/Main.cpp
+		test/Test.cpp
+		common/CommonLogger.hpp
 		include/nadir/sync/primitive/Atomic.hpp
 		include/nadir/sync/pattern/once/OnceCell.hpp
 		include/nadir/chrono/primitive/clock/MonotonicClock.hpp
@@ -105,14 +106,32 @@ if(PROJECT_IS_TOP_LEVEL)
 		include/nadir/chrono/primitive/RealtimeInstant.hpp
 		include/nadir/sync/primitive/Permit.hpp
 		include/nadir/sync/pattern/latch/Latch.hpp
-		common/CommonLogger.hpp
+		test/nadir/sync/primitive/Screener.cpp
+		test/nadir/sync/primitive/Permit.cpp
+		test/nadir/sync/primitive/Muster.cpp
+		test/nadir/sync/primitive/MemoryFence.cpp
+		test/nadir/sync/primitive/Atomic.cpp
+		test/nadir/sync/primitive/lock/SpinLock.cpp
+		test/nadir/sync/primitive/lock/BlockingLock.cpp
+		test/nadir/sync/primitive/lock/ReadWriteLock.cpp
+		test/nadir/sync/pattern/blip/Blip.cpp
+		test/nadir/sync/pattern/latch/Latch.cpp
+		test/nadir/sync/pattern/once/OnceCell.cpp
+		test/nadir/exec/primitive/thread/Thread.cpp
+		test/nadir/exec/primitive/thread/CurrentThread.cpp
+		test/nadir/chrono/primitive/Duration.cpp
+		test/nadir/chrono/primitive/MonotonicInstant.cpp
+		test/nadir/chrono/primitive/RealtimeInstant.cpp
+		test/nadir/chrono/primitive/clock/MonotonicClock.cpp
+		test/nadir/chrono/primitive/clock/RealtimeClock.cpp
 	)
 endif()
 
 # 项目基准目标 #
 if(PROJECT_IS_TOP_LEVEL)
 	add_executable(NadirBench
-		bench/Main.cpp
+		bench/Bench.cpp
+		common/CommonLogger.hpp
 		include/nadir/sync/primitive/Atomic.hpp
 		include/nadir/sync/pattern/once/OnceCell.hpp
 		include/nadir/chrono/primitive/clock/MonotonicClock.hpp
@@ -131,8 +150,6 @@ if(PROJECT_IS_TOP_LEVEL)
 		include/nadir/chrono/primitive/RealtimeInstant.hpp
 		include/nadir/sync/primitive/Permit.hpp
 		include/nadir/sync/pattern/latch/Latch.hpp
-		bench/Main.cpp
-		common/CommonLogger.hpp
 	)
 endif()
 
@@ -217,6 +234,14 @@ endif()
 
 
 # === 配置链接库 === #
+# 通用配置 #
+if(WIN32)
+	target_link_libraries(Nadir PRIVATE
+		Synchronization
+	)
+endif()
+
+# 顶层配置 #
 if(PROJECT_IS_TOP_LEVEL)
 	# 内部库 #
 	target_link_libraries(NadirTest PRIVATE

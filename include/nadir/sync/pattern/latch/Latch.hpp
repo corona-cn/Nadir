@@ -3,10 +3,13 @@
 #include "../../../chrono/primitive/Duration.hpp"
 #include "../../../chrono/primitive/MonotonicInstant.hpp"
 
+#include <string.h>
+
 namespace Nadir::include::sync::pattern::latch {
     class Latch {
         public:
             explicit Latch(const u32 inCount) {
+                memset(&this->storage, 0, sizeof(this->storage));
                 src::sync::pattern::latch::Latch_init(&this->storage, inCount);
             }
             ~Latch() {

@@ -5,6 +5,8 @@
 
 namespace Nadir::src::sync::primitive {
     struct Screener {
+        bool valid;
+
         alignas(4) u32 epoch;
     };
 

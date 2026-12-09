@@ -8,7 +8,7 @@
 
 namespace Nadir::src::sync::pattern::blip {
     auto Blip_init(struct Blip* const inSelf) -> bool {
-        if (!inSelf) {
+        if (!inSelf || inSelf->valid) {
             return false;
         }
 

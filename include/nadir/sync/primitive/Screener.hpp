@@ -3,10 +3,13 @@
 #include "../../chrono/primitive/Duration.hpp"
 #include "../../chrono/primitive/MonotonicInstant.hpp"
 
+#include <string.h>
+
 namespace Nadir::include::sync::primitive {
     class Screener {
         public:
             Screener() {
+                memset(&this->storage, 0, sizeof(this->storage));
                 src::sync::primitive::Screener_init(&this->storage);
             }
             ~Screener() {

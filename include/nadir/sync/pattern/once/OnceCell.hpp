@@ -1,10 +1,13 @@
 #pragma once
 #include "../../../../../src/nadir/sync/pattern/once/OnceCell.hpp"
 
+#include <string.h>
+
 namespace Nadir::include::sync::pattern::once {
     class OnceCell {
         public:
             OnceCell() {
+                memset(&this->storage, 0, sizeof(this->storage));
                 src::sync::pattern::once::OnceCell_init(&this->storage);
             }
             ~OnceCell() {

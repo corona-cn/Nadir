@@ -3,10 +3,13 @@
 #include "../../chrono/primitive/Duration.hpp"
 #include "../../chrono/primitive/MonotonicInstant.hpp"
 
+#include <string.h>
+
 namespace Nadir::include::sync::primitive {
     class Permit {
         public:
             Permit(const u32 inCapacity, const u32 inAvailable) {
+                memset(&this->storage, 0, sizeof(this->storage));
                 src::sync::primitive::Permit_init(&this->storage, inCapacity, inAvailable);
             }
             ~Permit() {

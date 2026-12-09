@@ -46,7 +46,7 @@ namespace Nadir::src::sync::primitive {
     }
 
     auto Muster_init(struct Muster* const inSelf, const u32 inCount) -> bool {
-        if (!inSelf || inCount == 0) {
+        if (!inSelf || inSelf->valid || inCount == 0) {
             return false;
         }
 

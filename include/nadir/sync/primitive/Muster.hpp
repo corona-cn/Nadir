@@ -1,10 +1,13 @@
 #pragma once
 #include "../../../../src/nadir/sync/primitive/Muster.hpp"
 
+#include <string.h>
+
 namespace Nadir::include::sync::primitive {
     class Muster {
         public:
             explicit Muster(const u32 inCount) {
+                memset(&this->storage, 0, sizeof(this->storage));
                 src::sync::primitive::Muster_init(&this->storage, inCount);
             }
             ~Muster() {

@@ -37,7 +37,7 @@ namespace Nadir::src::sync::primitive {
     }
 
     auto Permit_init(struct Permit* const inSelf, const u32 inCapacity, const u32 inAvailable) -> bool {
-        if (!inSelf || inCapacity == 0 || inAvailable > inCapacity) {
+        if (!inSelf || inSelf->valid || inCapacity == 0 || inAvailable > inCapacity) {
             return false;
         }
 

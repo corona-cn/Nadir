@@ -59,6 +59,53 @@ namespace Nadir::include::sync::primitive {
             auto xorret(const u8 inMask, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> u8 {
                 return src::sync::primitive::Atomic8_xorret(&this->storage, inMask, inMemoryOrder);
             }
+
+
+            static auto get(const u8* inCell, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> u8 {
+                return src::sync::primitive::Atomic8_get(inCell, inMemoryOrder);
+            }
+            static auto set(u8* inCell, const u8 inReplacement, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
+                src::sync::primitive::Atomic8_set(inCell, inReplacement, inMemoryOrder);
+            }
+            static auto setret(u8* inCell, const u8 inReplacement, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> u8 {
+                return src::sync::primitive::Atomic8_setret(inCell, inReplacement, inMemoryOrder);
+            }
+            static auto tryset(u8* inCell, const u8 inReplacement, const u8 inAssumption, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> bool {
+                return src::sync::primitive::Atomic8_tryset(inCell, inReplacement, inAssumption, inMemoryOrder);
+            }
+            static auto trysetret(u8* inCell, const u8 inReplacement, const u8 inAssumption, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> u8 {
+                return src::sync::primitive::Atomic8_trysetret(inCell, inReplacement, inAssumption, inMemoryOrder);
+            }
+            static auto add(u8* inCell, const u8 inDelta, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
+                src::sync::primitive::Atomic8_add(inCell, inDelta, inMemoryOrder);
+            }
+            static auto addret(u8* inCell, const u8 inDelta, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> u8 {
+                return src::sync::primitive::Atomic8_addret(inCell, inDelta, inMemoryOrder);
+            }
+            static auto sub(u8* inCell, const u8 inDelta, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
+                src::sync::primitive::Atomic8_sub(inCell, inDelta, inMemoryOrder);
+            }
+            static auto subret(u8* inCell, const u8 inDelta, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> u8 {
+                return src::sync::primitive::Atomic8_subret(inCell, inDelta, inMemoryOrder);
+            }
+            static auto andop(u8* inCell, const u8 inMask, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
+                src::sync::primitive::Atomic8_and(inCell, inMask, inMemoryOrder);
+            }
+            static auto andret(u8* inCell, const u8 inMask, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> u8 {
+                return src::sync::primitive::Atomic8_andret(inCell, inMask, inMemoryOrder);
+            }
+            static auto orop(u8* inCell, const u8 inMask, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
+                src::sync::primitive::Atomic8_or(inCell, inMask, inMemoryOrder);
+            }
+            static auto orret(u8* inCell, const u8 inMask, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> u8 {
+                return src::sync::primitive::Atomic8_orret(inCell, inMask, inMemoryOrder);
+            }
+            static auto xorop(u8* inCell, const u8 inMask, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
+                src::sync::primitive::Atomic8_xor(inCell, inMask, inMemoryOrder);
+            }
+            static auto xorret(u8* inCell, const u8 inMask, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> u8 {
+                return src::sync::primitive::Atomic8_xorret(inCell, inMask, inMemoryOrder);
+            }
         private:
             u8 storage;
     };
@@ -119,6 +166,53 @@ namespace Nadir::include::sync::primitive {
             }
             auto xorret(const u16 inMask, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> u16 {
                 return src::sync::primitive::Atomic16_xorret(&this->storage, inMask, inMemoryOrder);
+            }
+
+
+            static auto get(const u16* inCell, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> u16 {
+                return src::sync::primitive::Atomic16_get(inCell, inMemoryOrder);
+            }
+            static auto set(u16* inCell, const u16 inReplacement, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
+                src::sync::primitive::Atomic16_set(inCell, inReplacement, inMemoryOrder);
+            }
+            static auto setret(u16* inCell, const u16 inReplacement, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> u16 {
+                return src::sync::primitive::Atomic16_setret(inCell, inReplacement, inMemoryOrder);
+            }
+            static auto tryset(u16* inCell, const u16 inReplacement, const u16 inAssumption, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> bool {
+                return src::sync::primitive::Atomic16_tryset(inCell, inReplacement, inAssumption, inMemoryOrder);
+            }
+            static auto trysetret(u16* inCell, const u16 inReplacement, const u16 inAssumption, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> u16 {
+                return src::sync::primitive::Atomic16_trysetret(inCell, inReplacement, inAssumption, inMemoryOrder);
+            }
+            static auto add(u16* inCell, const u16 inDelta, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
+                src::sync::primitive::Atomic16_add(inCell, inDelta, inMemoryOrder);
+            }
+            static auto addret(u16* inCell, const u16 inDelta, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> u16 {
+                return src::sync::primitive::Atomic16_addret(inCell, inDelta, inMemoryOrder);
+            }
+            static auto sub(u16* inCell, const u16 inDelta, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
+                src::sync::primitive::Atomic16_sub(inCell, inDelta, inMemoryOrder);
+            }
+            static auto subret(u16* inCell, const u16 inDelta, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> u16 {
+                return src::sync::primitive::Atomic16_subret(inCell, inDelta, inMemoryOrder);
+            }
+            static auto andop(u16* inCell, const u16 inMask, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
+                src::sync::primitive::Atomic16_and(inCell, inMask, inMemoryOrder);
+            }
+            static auto andret(u16* inCell, const u16 inMask, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> u16 {
+                return src::sync::primitive::Atomic16_andret(inCell, inMask, inMemoryOrder);
+            }
+            static auto orop(u16* inCell, const u16 inMask, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
+                src::sync::primitive::Atomic16_or(inCell, inMask, inMemoryOrder);
+            }
+            static auto orret(u16* inCell, const u16 inMask, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> u16 {
+                return src::sync::primitive::Atomic16_orret(inCell, inMask, inMemoryOrder);
+            }
+            static auto xorop(u16* inCell, const u16 inMask, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
+                src::sync::primitive::Atomic16_xor(inCell, inMask, inMemoryOrder);
+            }
+            static auto xorret(u16* inCell, const u16 inMask, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> u16 {
+                return src::sync::primitive::Atomic16_xorret(inCell, inMask, inMemoryOrder);
             }
         private:
             u16 storage;
@@ -181,6 +275,53 @@ namespace Nadir::include::sync::primitive {
             auto xorret(const u32 inMask, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> u32 {
                 return src::sync::primitive::Atomic32_xorret(&this->storage, inMask, inMemoryOrder);
             }
+
+
+            static auto get(const u32* inCell, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> u32 {
+                return src::sync::primitive::Atomic32_get(inCell, inMemoryOrder);
+            }
+            static auto set(u32* inCell, const u32 inReplacement, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
+                src::sync::primitive::Atomic32_set(inCell, inReplacement, inMemoryOrder);
+            }
+            static auto setret(u32* inCell, const u32 inReplacement, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> u32 {
+                return src::sync::primitive::Atomic32_setret(inCell, inReplacement, inMemoryOrder);
+            }
+            static auto tryset(u32* inCell, const u32 inReplacement, const u32 inAssumption, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> bool {
+                return src::sync::primitive::Atomic32_tryset(inCell, inReplacement, inAssumption, inMemoryOrder);
+            }
+            static auto trysetret(u32* inCell, const u32 inReplacement, const u32 inAssumption, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> u32 {
+                return src::sync::primitive::Atomic32_trysetret(inCell, inReplacement, inAssumption, inMemoryOrder);
+            }
+            static auto add(u32* inCell, const u32 inDelta, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
+                src::sync::primitive::Atomic32_add(inCell, inDelta, inMemoryOrder);
+            }
+            static auto addret(u32* inCell, const u32 inDelta, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> u32 {
+                return src::sync::primitive::Atomic32_addret(inCell, inDelta, inMemoryOrder);
+            }
+            static auto sub(u32* inCell, const u32 inDelta, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
+                src::sync::primitive::Atomic32_sub(inCell, inDelta, inMemoryOrder);
+            }
+            static auto subret(u32* inCell, const u32 inDelta, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> u32 {
+                return src::sync::primitive::Atomic32_subret(inCell, inDelta, inMemoryOrder);
+            }
+            static auto andop(u32* inCell, const u32 inMask, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
+                src::sync::primitive::Atomic32_and(inCell, inMask, inMemoryOrder);
+            }
+            static auto andret(u32* inCell, const u32 inMask, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> u32 {
+                return src::sync::primitive::Atomic32_andret(inCell, inMask, inMemoryOrder);
+            }
+            static auto orop(u32* inCell, const u32 inMask, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
+                src::sync::primitive::Atomic32_or(inCell, inMask, inMemoryOrder);
+            }
+            static auto orret(u32* inCell, const u32 inMask, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> u32 {
+                return src::sync::primitive::Atomic32_orret(inCell, inMask, inMemoryOrder);
+            }
+            static auto xorop(u32* inCell, const u32 inMask, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
+                src::sync::primitive::Atomic32_xor(inCell, inMask, inMemoryOrder);
+            }
+            static auto xorret(u32* inCell, const u32 inMask, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> u32 {
+                return src::sync::primitive::Atomic32_xorret(inCell, inMask, inMemoryOrder);
+            }
         private:
             u32 storage;
     };
@@ -242,6 +383,53 @@ namespace Nadir::include::sync::primitive {
             auto xorret(const u64 inMask, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> u64 {
                 return src::sync::primitive::Atomic64_xorret(&this->storage, inMask, inMemoryOrder);
             }
+
+
+            static auto get(const u64* inCell, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> u64 {
+                return src::sync::primitive::Atomic64_get(inCell, inMemoryOrder);
+            }
+            static auto set(u64* inCell, const u64 inReplacement, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
+                src::sync::primitive::Atomic64_set(inCell, inReplacement, inMemoryOrder);
+            }
+            static auto setret(u64* inCell, const u64 inReplacement, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> u64 {
+                return src::sync::primitive::Atomic64_setret(inCell, inReplacement, inMemoryOrder);
+            }
+            static auto tryset(u64* inCell, const u64 inReplacement, const u64 inAssumption, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> bool {
+                return src::sync::primitive::Atomic64_tryset(inCell, inReplacement, inAssumption, inMemoryOrder);
+            }
+            static auto trysetret(u64* inCell, const u64 inReplacement, const u64 inAssumption, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> u64 {
+                return src::sync::primitive::Atomic64_trysetret(inCell, inReplacement, inAssumption, inMemoryOrder);
+            }
+            static auto add(u64* inCell, const u64 inDelta, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
+                src::sync::primitive::Atomic64_add(inCell, inDelta, inMemoryOrder);
+            }
+            static auto addret(u64* inCell, const u64 inDelta, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> u64 {
+                return src::sync::primitive::Atomic64_addret(inCell, inDelta, inMemoryOrder);
+            }
+            static auto sub(u64* inCell, const u64 inDelta, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
+                src::sync::primitive::Atomic64_sub(inCell, inDelta, inMemoryOrder);
+            }
+            static auto subret(u64* inCell, const u64 inDelta, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> u64 {
+                return src::sync::primitive::Atomic64_subret(inCell, inDelta, inMemoryOrder);
+            }
+            static auto andop(u64* inCell, const u64 inMask, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
+                src::sync::primitive::Atomic64_and(inCell, inMask, inMemoryOrder);
+            }
+            static auto andret(u64* inCell, const u64 inMask, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> u64 {
+                return src::sync::primitive::Atomic64_andret(inCell, inMask, inMemoryOrder);
+            }
+            static auto orop(u64* inCell, const u64 inMask, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
+                src::sync::primitive::Atomic64_or(inCell, inMask, inMemoryOrder);
+            }
+            static auto orret(u64* inCell, const u64 inMask, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> u64 {
+                return src::sync::primitive::Atomic64_orret(inCell, inMask, inMemoryOrder);
+            }
+            static auto xorop(u64* inCell, const u64 inMask, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
+                src::sync::primitive::Atomic64_xor(inCell, inMask, inMemoryOrder);
+            }
+            static auto xorret(u64* inCell, const u64 inMask, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> u64 {
+                return src::sync::primitive::Atomic64_xorret(inCell, inMask, inMemoryOrder);
+            }
         private:
             alignas(8) u64 storage;
     };
@@ -274,6 +462,23 @@ namespace Nadir::include::sync::primitive {
             auto trysetret(Type* inReplacement, Type* inAssumption, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> Type* {
                 return (Type*) src::sync::primitive::AtomicPtr_trysetret((void**) &this->storage, (void*) inReplacement, (void*) inAssumption, inMemoryOrder);
             }
+
+
+            static auto get(Type* const* inCell, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> Type* {
+                return (Type*) src::sync::primitive::AtomicPtr_get((void* const*) inCell, inMemoryOrder);
+            }
+            static auto set(Type** inCell, Type* inReplacement, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
+                src::sync::primitive::AtomicPtr_set((void**) inCell, (void*) inReplacement, inMemoryOrder);
+            }
+            static auto setret(Type** inCell, Type* inReplacement, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> Type* {
+                return (Type*) src::sync::primitive::AtomicPtr_setret((void**) inCell, (void*) inReplacement, inMemoryOrder);
+            }
+            static auto tryset(Type** inCell, Type* inReplacement, Type* inAssumption, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> bool {
+                return src::sync::primitive::AtomicPtr_tryset((void**) inCell, (void*) inReplacement, (void*) inAssumption, inMemoryOrder);
+            }
+            static auto trysetret(Type** inCell, Type* inReplacement, Type* inAssumption, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> Type* {
+                return (Type*) src::sync::primitive::AtomicPtr_trysetret((void**) inCell, (void*) inReplacement, (void*) inAssumption, inMemoryOrder);
+            }
         private:
             Type* storage;
     };
@@ -304,6 +509,23 @@ namespace Nadir::include::sync::primitive {
             }
             auto trysetret(const bool inReplacement, const bool inAssumption, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> bool {
                 return src::sync::primitive::AtomicBool_trysetret(&this->storage, inReplacement, inAssumption, inMemoryOrder);
+            }
+
+
+            static auto get(const bool* inCell, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> bool {
+                return src::sync::primitive::AtomicBool_get(inCell, inMemoryOrder);
+            }
+            static auto set(bool* inCell, const bool inReplacement, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> void {
+                src::sync::primitive::AtomicBool_set(inCell, inReplacement, inMemoryOrder);
+            }
+            static auto setret(bool* inCell, const bool inReplacement, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> bool {
+                return src::sync::primitive::AtomicBool_setret(inCell, inReplacement, inMemoryOrder);
+            }
+            static auto tryset(bool* inCell, const bool inReplacement, const bool inAssumption, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> bool {
+                return src::sync::primitive::AtomicBool_tryset(inCell, inReplacement, inAssumption, inMemoryOrder);
+            }
+            static auto trysetret(bool* inCell, const bool inReplacement, const bool inAssumption, const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) -> bool {
+                return src::sync::primitive::AtomicBool_trysetret(inCell, inReplacement, inAssumption, inMemoryOrder);
             }
         private:
             bool storage;

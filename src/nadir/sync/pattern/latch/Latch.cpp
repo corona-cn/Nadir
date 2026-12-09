@@ -9,7 +9,7 @@
 
 namespace Nadir::src::sync::pattern::latch {
     auto Latch_init(struct Latch* const inSelf, const u32 inCount) -> bool {
-        if (!inSelf) {
+        if (!inSelf || inSelf->valid) {
             return false;
         }
 

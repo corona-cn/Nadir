@@ -34,27 +34,29 @@ namespace Nadir::src::sync::primitive {
     }
 
     auto Screener_init(struct Screener* const inSelf) -> bool {
-        if (!inSelf) {
+        if (!inSelf || inSelf->valid) {
             return false;
         }
 
         inSelf->epoch = 0;
+        inSelf->valid = true;
 
         return true;
     }
     auto Screener_destroy(struct Screener* const inSelf) -> bool {
-        if (!inSelf) {
+        if (!inSelf || !inSelf->valid) {
             return false;
         }
 
         inSelf->epoch = 0;
+        inSelf->valid = false;
 
         return true;
     }
 
     auto Screener_screen(struct Screener* const inSelf, const bool* const inPassCondition) -> void {
-        assert(inSelf && inPassCondition);
-        if (!inSelf || !inPassCondition) {
+        assert(inSelf && inSelf->valid && inPassCondition);
+        if (!inSelf || !inSelf->valid || !inPassCondition) {
             return;
         }
 
@@ -85,8 +87,8 @@ namespace Nadir::src::sync::primitive {
         }
     }
     auto Screener_screenfor(struct Screener* const inSelf, const bool* const inPassCondition, const struct chrono::primitive::Duration inTimeout) -> bool {
-        assert(inSelf && inPassCondition);
-        if (!inSelf || !inPassCondition) {
+        assert(inSelf && inSelf->valid && inPassCondition);
+        if (!inSelf || !inSelf->valid || !inPassCondition) {
             return false;
         }
 
@@ -140,8 +142,8 @@ namespace Nadir::src::sync::primitive {
         return true;
     }
     auto Screener_screenuntil(struct Screener* const inSelf, const bool* const inPassCondition, const struct chrono::primitive::MonotonicInstant inDeadline) -> bool {
-        assert(inSelf && inPassCondition);
-        if (!inSelf || !inPassCondition) {
+        assert(inSelf && inSelf->valid && inPassCondition);
+        if (!inSelf || !inSelf->valid || !inPassCondition) {
             return false;
         }
 
@@ -153,8 +155,8 @@ namespace Nadir::src::sync::primitive {
         return Screener_screenfor(inSelf, inPassCondition, chrono::primitive::MonotonicInstant_diff(inDeadline, now));
     }
     auto Screener_rescreen(struct Screener* const inSelf) -> void {
-        assert(inSelf);
-        if (!inSelf) {
+        assert(inSelf && inSelf->valid);
+        if (!inSelf || !inSelf->valid) {
             return;
         }
 

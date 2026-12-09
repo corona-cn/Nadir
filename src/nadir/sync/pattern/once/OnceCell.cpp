@@ -6,7 +6,7 @@
 
 namespace Nadir::src::sync::pattern::once {
     auto OnceCell_init(struct OnceCell* const inSelf) -> bool {
-        if (!inSelf) {
+        if (!inSelf || inSelf->valid) {
             return false;
         }
 

@@ -1,10 +1,13 @@
 #pragma once
 #include "../../../../../src/nadir/exec/primitive/thread/Thread.hpp"
 
+#include <string.h>
+
 namespace Nadir::include::exec::primitive::thread {
     class Thread {
         public:
             Thread() {
+                memset(&this->storage, 0, sizeof(this->storage));
                 src::exec::primitive::thread::Thread_init(&this->storage);
             }
             ~Thread() {

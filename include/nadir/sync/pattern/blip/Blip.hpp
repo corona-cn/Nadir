@@ -3,10 +3,13 @@
 #include "../../../chrono/primitive/Duration.hpp"
 #include "../../../chrono/primitive/MonotonicInstant.hpp"
 
+#include <string.h>
+
 namespace Nadir::include::sync::pattern::blip {
     class Blip {
         public:
             Blip() {
+                memset(&this->storage, 0, sizeof(this->storage));
                 src::sync::pattern::blip::Blip_init(&this->storage);
             }
             ~Blip() {
