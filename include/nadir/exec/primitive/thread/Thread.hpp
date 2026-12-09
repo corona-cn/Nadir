@@ -36,6 +36,12 @@ namespace Nadir::include::exec::primitive::thread {
             auto detach() -> bool {
                 return src::exec::primitive::thread::Thread_detach(&this->storage);
             }
+            auto valid() const -> bool {
+                return src::exec::primitive::thread::Thread_valid(&this->storage);
+            }
+            auto started() const -> bool {
+                return src::exec::primitive::thread::Thread_started(&this->storage);
+            }
         private:
             struct src::exec::primitive::thread::Thread storage;
     };

@@ -81,6 +81,9 @@ add_library(Nadir STATIC
 	src/nadir/sync/pattern/latch/Latch.hpp
 	src/nadir/sync/pattern/latch/Latch.cpp
 	include/nadir/sync/pattern/latch/Latch.hpp
+	src/nadir/exec/primitive/machine/Machine.hpp
+	src/nadir/exec/primitive/machine/Machine.cpp
+	include/nadir/exec/primitive/machine/Machine.hpp
 )
 target_include_directories(Nadir PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_features(Nadir PUBLIC cxx_std_${CMAKE_CXX_STANDARD})
@@ -126,6 +129,8 @@ if(PROJECT_IS_TOP_LEVEL)
 		test/nadir/chrono/primitive/RealtimeInstant.cpp
 		test/nadir/chrono/primitive/clock/MonotonicClock.cpp
 		test/nadir/chrono/primitive/clock/RealtimeClock.cpp
+		include/nadir/exec/primitive/machine/Machine.hpp
+		test/nadir/exec/primitive/machine/Machine.cpp
 	)
 endif()
 
@@ -152,6 +157,7 @@ if(PROJECT_IS_TOP_LEVEL)
 		include/nadir/chrono/primitive/RealtimeInstant.hpp
 		include/nadir/sync/primitive/Permit.hpp
 		include/nadir/sync/pattern/latch/Latch.hpp
+		include/nadir/exec/primitive/machine/Machine.hpp
 	)
 endif()
 

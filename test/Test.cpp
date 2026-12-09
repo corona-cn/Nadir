@@ -19,6 +19,8 @@ namespace Nadir::test::sync::pattern::once { auto OnceCell_test() -> void; }
 namespace Nadir::test::exec::primitive::thread { auto Thread_test() -> void; }
 namespace Nadir::test::exec::primitive::thread { auto CurrentThread_test() -> void; }
 
+namespace Nadir::test::exec::primitive::machine { auto Machine_test() -> void; }
+
 namespace Nadir::test::chrono::primitive { auto Duration_test() -> void; }
 namespace Nadir::test::chrono::primitive { auto MonotonicInstant_test() -> void; }
 namespace Nadir::test::chrono::primitive { auto RealtimeInstant_test() -> void; }

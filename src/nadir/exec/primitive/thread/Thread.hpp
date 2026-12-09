@@ -20,4 +20,7 @@ namespace Nadir::src::exec::primitive::thread {
     auto Thread_start(struct Thread* inSelf, const Thread::ThreadEnterCallback inThreadEnterCallback, void* const inExternal) -> bool;
     auto Thread_join(struct Thread* inSelf) -> bool;
     auto Thread_detach(struct Thread* inSelf) -> bool;
+
+    auto Thread_valid(const struct Thread* inSelf) -> bool;
+    auto Thread_started(const struct Thread* inSelf) -> bool;
 }

@@ -160,4 +160,19 @@ namespace Nadir::src::exec::primitive::thread {
 
         return true;
     }
+
+    auto Thread_valid(const struct Thread* const inSelf) -> bool {
+        if (!inSelf) {
+            return false;
+        }
+
+        return inSelf->valid;
+    }
+    auto Thread_started(const struct Thread* const inSelf) -> bool {
+        if (!inSelf) {
+            return false;
+        }
+
+        return inSelf->started;
+    }
 }
