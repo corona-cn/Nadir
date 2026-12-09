@@ -99,20 +99,31 @@ namespace Nadir::src::sync::primitive {
         }
 
         #ifdef _WIN32
-            DeleteSynchronizationBarrier((SYNCHRONIZATION_BARRIER*) inSelf->storage);
+            if (!DeleteSynchronizationBarrier((SYNCHRONIZATION_BARRIER*) inSelf->storage)) {
+                return false;
+            }
+
             inSelf->valid = false;
 
             return true;
         #elif defined(__wasm__)
+            assert(Atomic32_get(&inSelf->arrivedCount, Atomic_MemoryOrder::ACQUIRE) == 0);
             inSelf->valid = false;
 
             return true;
         #elif defined(__APPLE__) || (defined(__ANDROID__) && (__ANDROID_API__ < 24))
+            assert(Atomic32_get(&inSelf->arrivedCount, Atomic_MemoryOrder::ACQUIRE) == 0);
+
             pthread_mutex_t* const mutex = (pthread_mutex_t*) inSelf->storage;
             pthread_cond_t* const cond = (pthread_cond_t*) (inSelf->storage + sizeof(pthread_mutex_t));
 
-            pthread_cond_destroy(cond);
-            pthread_mutex_destroy(mutex);
+            if (pthread_cond_destroy(cond) != 0) {
+                return false;
+            }
+
+            if (pthread_mutex_destroy(mutex) != 0) {
+                return false;
+            }
 
             inSelf->valid = false;
 

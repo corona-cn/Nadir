@@ -82,23 +82,52 @@ namespace Nadir::src::sync::primitive {
         }
 
         #ifdef _WIN32
+            const u32 waiters = Atomic32_get(&inSelf->waiters, Atomic_MemoryOrder::ACQUIRE);
+            assert(waiters == 0);
+            if (waiters > 0) {
+                return false;
+            }
+
             inSelf->valid = false;
 
             return true;
         #elif defined(__linux__)
+            const u32 waiters = Atomic32_get(&inSelf->waiters, Atomic_MemoryOrder::ACQUIRE);
+            assert(waiters == 0);
+            if (waiters > 0) {
+                return false;
+            }
+
             inSelf->valid = false;
 
             return true;
         #elif defined(__wasm__)
+            const u32 waiters = Atomic32_get(&inSelf->waiters, Atomic_MemoryOrder::ACQUIRE);
+            assert(waiters == 0);
+            if (waiters > 0) {
+                return false;
+            }
+
             inSelf->valid = false;
 
             return true;
         #else
+            const u32 waiters = Atomic32_get(&inSelf->waiters, Atomic_MemoryOrder::ACQUIRE);
+            assert(waiters == 0);
+            if (waiters > 0) {
+                return false;
+            }
+
             pthread_mutex_t* const mutex = (pthread_mutex_t*) inSelf->storage;
             pthread_cond_t* const cond = (pthread_cond_t*) (inSelf->storage + sizeof(pthread_mutex_t));
 
-            pthread_cond_destroy(cond);
-            pthread_mutex_destroy(mutex);
+            if (pthread_cond_destroy(cond) != 0) {
+                return false;
+            }
+
+            if (pthread_mutex_destroy(mutex) != 0) {
+                return false;
+            }
 
             inSelf->valid = false;
 
@@ -197,7 +226,9 @@ namespace Nadir::src::sync::primitive {
             pthread_mutex_lock(mutex);
 
             while (Atomic32_get(&inSelf->count, Atomic_MemoryOrder::ACQUIRE) == 0) {
+                Atomic32_add(&inSelf->waiters, 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
                 pthread_cond_wait(cond, mutex);
+                Atomic32_sub(&inSelf->waiters, 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
             }
 
             Atomic32_sub(&inSelf->count, 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
@@ -375,18 +406,16 @@ namespace Nadir::src::sync::primitive {
                 spinCount = 0;
             }
         #else
-            while (true) {
-                const u32 current = Atomic32_get(&inSelf->count, Atomic_MemoryOrder::RELAXED);
-                if (current > 0) {
-                    if (Atomic32_tryset(&inSelf->count, current - 1, current, Atomic_MemoryOrder::ACQUIRE)) {
-                        return true;
-                    }
+            pthread_mutex_t* const mutex = (pthread_mutex_t*) inSelf->storage;
+            pthread_cond_t* const cond = (pthread_cond_t*) (inSelf->storage + sizeof(pthread_mutex_t));
 
-                    continue;
-                }
+            pthread_mutex_lock(mutex);
 
+            while (Atomic32_get(&inSelf->count, Atomic_MemoryOrder::ACQUIRE) == 0) {
                 const struct chrono::primitive::MonotonicInstant now = chrono::primitive::MonotonicInstant_now();
                 if (!chrono::primitive::MonotonicInstant_less(now, deadline)) {
+                    pthread_mutex_unlock(mutex);
+
                     return false;
                 }
 
@@ -401,17 +430,16 @@ namespace Nadir::src::sync::primitive {
                     deadlineTime.tv_nsec -= 1000000000L;
                 }
 
-                pthread_mutex_t* const mutex = (pthread_mutex_t*) inSelf->storage;
-                pthread_cond_t* const cond = (pthread_cond_t*) (inSelf->storage + sizeof(pthread_mutex_t));
-
-                pthread_mutex_lock(mutex);
-
-                if (Atomic32_get(&inSelf->count, Atomic_MemoryOrder::ACQUIRE) == 0) {
-                    pthread_cond_timedwait(cond, mutex, &deadlineTime);
-                }
-
-                pthread_mutex_unlock(mutex);
+                Atomic32_add(&inSelf->waiters, 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
+                pthread_cond_timedwait(cond, mutex, &deadlineTime);
+                Atomic32_sub(&inSelf->waiters, 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
             }
+
+            Atomic32_sub(&inSelf->count, 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
+
+            pthread_mutex_unlock(mutex);
+
+            return true;
         #endif
     }
     auto Permit_takeuntil(struct Permit* const inSelf, const struct chrono::primitive::MonotonicInstant inDeadline) -> bool {
