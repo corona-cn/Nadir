@@ -1,9 +1,9 @@
-#include "../include/nadir/sync/primitive/lock/BlockingLock.hpp"
-#include "../include/nadir/sync/primitive/Atomic.hpp"
-#include "../include/nadir/chrono/primitive/Duration.hpp"
-#include "../include/nadir/exec/primitive/thread/Thread.hpp"
-#include "../include/nadir/exec/primitive/thread/CurrentThread.hpp"
-#include "../common/CommonLogger.hpp"
+#include "../../../../../include/nadir/sync/primitive/lock/BlockingLock.hpp"
+#include "../../../../../include/nadir/sync/primitive/Atomic.hpp"
+#include "../../../../../include/nadir/chrono/primitive/Duration.hpp"
+#include "../../../../../include/nadir/exec/primitive/thread/Thread.hpp"
+#include "../../../../../include/nadir/exec/primitive/thread/CurrentThread.hpp"
+#include "../../../../../common/CommonLogger.hpp"
 
 #include <stdlib.h>
 
@@ -56,11 +56,13 @@ namespace Nadir::test::sync::primitive::lock {
             }
             auto testLock() -> void {
                 LOGGER_INDENT_BLOCK("lock") {
-                    LOGGER_INDENT_BLOCK("未持有时立即返回") {
+                    LOGGER_INDENT_BLOCK("获取成功后处于持有态") {
                         include::sync::primitive::lock::BlockingLock lock;
 
-                        if (!lock.lock()) {
-                            LOGGER_LOG("❌ 未持有时 lock 返回 false");
+                        lock.lock();
+
+                        if (lock.trylock()) {
+                            LOGGER_LOG("❌ lock 之后 trylock 仍成功，说明未真正持有");
                             abort();
                         }
                         lock.unlock();
@@ -109,12 +111,10 @@ namespace Nadir::test::sync::primitive::lock {
                         include::sync::primitive::lock::BlockingLock lock;
 
                         lock.lock();
-                        if (!lock.unlock()) {
-                            LOGGER_LOG("❌ unlock 返回 false");
-                            abort();
-                        }
-                        if (!lock.lock()) {
-                            LOGGER_LOG("❌ 释放后再次 lock 返回 false");
+                        lock.unlock();
+
+                        if (!lock.trylock()) {
+                            LOGGER_LOG("❌ 释放后 trylock 返回 false");
                             abort();
                         }
                         lock.unlock();

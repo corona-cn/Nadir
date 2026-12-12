@@ -1,4 +1,5 @@
 #pragma once
+#include "../../../../common/CommonPrimitive.hpp"
 #include "../../../../src/nadir/sync/primitive/Permit.hpp"
 #include "../../chrono/primitive/Duration.hpp"
 #include "../../chrono/primitive/MonotonicInstant.hpp"
@@ -10,6 +11,7 @@ namespace Nadir::include::sync::primitive {
         public:
             Permit(const u32 inCapacity, const u32 inAvailable) {
                 memset(&this->storage, 0, sizeof(this->storage));
+
                 src::sync::primitive::Permit_init(&this->storage, inCapacity, inAvailable);
             }
             ~Permit() {

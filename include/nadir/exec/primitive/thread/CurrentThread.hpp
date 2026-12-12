@@ -1,5 +1,6 @@
 #pragma once
 #include "../../../../../common/CommonMacro.hpp"
+#include "../../../../../common/CommonPrimitive.hpp"
 #include "../../../../../src/nadir/exec/primitive/thread/CurrentThread.hpp"
 #include "../../../chrono/primitive/Duration.hpp"
 

@@ -8,6 +8,7 @@ namespace Nadir::include::sync::pattern::once {
         public:
             OnceCell() {
                 memset(&this->storage, 0, sizeof(this->storage));
+
                 src::sync::pattern::once::OnceCell_init(&this->storage);
             }
             ~OnceCell() {

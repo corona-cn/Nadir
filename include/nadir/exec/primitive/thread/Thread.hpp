@@ -1,8 +1,6 @@
 #pragma once
 #include "../../../../../src/nadir/exec/primitive/thread/Thread.hpp"
 
-#include <assert.h>
-#include <stdlib.h>
 #include <string.h>
 
 namespace Nadir::include::exec::primitive::thread {
@@ -10,16 +8,11 @@ namespace Nadir::include::exec::primitive::thread {
         public:
             Thread() {
                 memset(&this->storage, 0, sizeof(this->storage));
-                if (!src::exec::primitive::thread::Thread_init(&this->storage)) {
-                    assert(false);
-                    abort();
-                }
+
+                src::exec::primitive::thread::Thread_init(&this->storage);
             }
             ~Thread() {
-                if (!src::exec::primitive::thread::Thread_destroy(&this->storage)) {
-                    assert(false);
-                    abort();
-                }
+                src::exec::primitive::thread::Thread_destroy(&this->storage);
             }
             Thread(const Thread&) = delete;
             Thread(Thread&&) = delete;
@@ -30,12 +23,13 @@ namespace Nadir::include::exec::primitive::thread {
             auto start(const src::exec::primitive::thread::Thread::ThreadEnterCallback inThreadEnterCallback, void* const inExternal) -> bool {
                 return src::exec::primitive::thread::Thread_start(&this->storage, inThreadEnterCallback, inExternal);
             }
-            auto join() -> bool {
-                return src::exec::primitive::thread::Thread_join(&this->storage);
+            auto join() -> void {
+                src::exec::primitive::thread::Thread_join(&this->storage);
             }
-            auto detach() -> bool {
-                return src::exec::primitive::thread::Thread_detach(&this->storage);
+            auto detach() -> void {
+                src::exec::primitive::thread::Thread_detach(&this->storage);
             }
+
             auto valid() const -> bool {
                 return src::exec::primitive::thread::Thread_valid(&this->storage);
             }

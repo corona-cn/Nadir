@@ -10,8 +10,8 @@ namespace Nadir::src::sync::primitive {
         alignas(4) u32 epoch;
     };
 
-    auto Screener_init(struct Screener* inSelf) -> bool;
-    auto Screener_destroy(struct Screener* inSelf) -> bool;
+    auto Screener_init(struct Screener* inSelf) -> void;
+    auto Screener_destroy(struct Screener* inSelf) -> void;
 
     auto Screener_screen(struct Screener* inSelf, const bool* inPassCondition) -> void;
     auto Screener_screenfor(struct Screener* inSelf, const bool* inPassCondition, const struct chrono::primitive::Duration inTimeout) -> bool;

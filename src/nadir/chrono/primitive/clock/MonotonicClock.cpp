@@ -1,4 +1,5 @@
 #include "MonotonicClock.hpp"
+#include "../../../../../common/CommonMacro.hpp"
 
 #ifdef _WIN32
     #include <windows.h>
@@ -19,13 +20,19 @@ namespace Nadir::src::chrono::primitive::clock {
                 auto queryFrequency() -> u64 {
                     static const u64 frequency = []() -> u64 {
                         LARGE_INTEGER value;
-                        QueryPerformanceFrequency(&value);
+                        const BOOL result = QueryPerformanceFrequency(&value);
+                        MACRO_ENFORCE(result != 0);
+
                         return (u64) value.QuadPart;
                     }();
+
+                    MACRO_ENFORCE(frequency > 0);
 
                     return frequency;
                 }
                 auto convertTicksToNanoseconds(const u64 inTicks, const u64 inFrequency) -> u64 {
+                    MACRO_ENFORCE(inFrequency > 0);
+
                     return ((inTicks / inFrequency) * NANOSECONDS_PER_SECOND) + (((inTicks % inFrequency) * NANOSECONDS_PER_SECOND) / inFrequency);
                 }
             #endif
@@ -35,12 +42,14 @@ namespace Nadir::src::chrono::primitive::clock {
     auto MonotonicClock_nowns() -> u64 {
         #ifdef _WIN32
             LARGE_INTEGER counter;
-            QueryPerformanceCounter(&counter);
+            const BOOL result = QueryPerformanceCounter(&counter);
+            MACRO_ENFORCE(result != 0);
 
             return Internal::convertTicksToNanoseconds((u64) counter.QuadPart, Internal::queryFrequency());
         #else
             struct timespec ts;
-            clock_gettime(CLOCK_MONOTONIC, &ts);
+            const int result = clock_gettime(CLOCK_MONOTONIC, &ts);
+            MACRO_ENFORCE(result == 0);
 
             return (((u64) ts.tv_sec) * Internal::NANOSECONDS_PER_SECOND) + ((u64) ts.tv_nsec);
         #endif
@@ -57,7 +66,8 @@ namespace Nadir::src::chrono::primitive::clock {
             return Internal::NANOSECONDS_PER_SECOND / Internal::queryFrequency();
         #else
             struct timespec resolution;
-            clock_getres(CLOCK_MONOTONIC, &resolution);
+            const int result = clock_getres(CLOCK_MONOTONIC, &resolution);
+            MACRO_ENFORCE(result == 0);
 
             return (((u64) resolution.tv_sec) * Internal::NANOSECONDS_PER_SECOND) + ((u64) resolution.tv_nsec);
         #endif

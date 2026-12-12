@@ -15,11 +15,13 @@ namespace Nadir::src::sync::pattern::once {
         bool sealed;
         alignas(4) u32 state;
 
+        alignas(8) u64 waiterCount;
+
         struct primitive::Screener screener;
     };
 
-    auto OnceCell_init(struct OnceCell* inSelf) -> bool;
-    auto OnceCell_destroy(struct OnceCell* inSelf) -> bool;
+    auto OnceCell_init(struct OnceCell* inSelf) -> void;
+    auto OnceCell_destroy(struct OnceCell* inSelf) -> void;
 
     auto OnceCell_occupy(struct OnceCell* inSelf) -> bool;
     auto OnceCell_seal(struct OnceCell* inSelf) -> bool;

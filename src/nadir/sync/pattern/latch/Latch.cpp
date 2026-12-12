@@ -3,56 +3,38 @@
 #include "../../primitive/Screener.hpp"
 #include "../../../chrono/primitive/Duration.hpp"
 #include "../../../chrono/primitive/MonotonicInstant.hpp"
-#include "../../../exec/primitive/thread/CurrentThread.hpp"
-
-#include <assert.h>
+#include "../../../../../common/CommonMacro.hpp"
 
 namespace Nadir::src::sync::pattern::latch {
-    auto Latch_init(struct Latch* const inSelf, const u32 inCount) -> bool {
-        if (!inSelf || inSelf->valid) {
-            return false;
-        }
+    auto Latch_init(struct Latch* const inSelf, const u32 inCount) -> void {
+        MACRO_ENFORCE(inSelf);
+        MACRO_ENFORCE(!inSelf->valid);
 
-        inSelf->valid = false;
         inSelf->remainingCount = inCount;
         inSelf->opened = inCount == 0;
         inSelf->waiterCount = 0;
-        primitive::Screener_init(&inSelf->screener);
-        inSelf->valid = true;
 
-        return true;
+        primitive::Screener_init(&inSelf->screener);
+
+        inSelf->valid = true;
     }
-    auto Latch_destroy(struct Latch* const inSelf) -> bool {
-        if (!inSelf || !inSelf->valid) {
-            return false;
-        }
+    auto Latch_destroy(struct Latch* const inSelf) -> void {
+        MACRO_ENFORCE(inSelf);
+        MACRO_ENFORCE(inSelf->valid);
+        MACRO_ENFORCE(primitive::Atomic64_get(&inSelf->waiterCount, primitive::Atomic_MemoryOrder::ACQUIRE) == 0);
 
         inSelf->valid = false;
 
-        primitive::AtomicBool_set(&inSelf->opened, true, primitive::Atomic_MemoryOrder::RELEASE);
-        primitive::Screener_rescreen(&inSelf->screener);
-
-        while (primitive::Atomic64_get(&inSelf->waiterCount, primitive::Atomic_MemoryOrder::ACQUIRE) > 0) {
-            exec::primitive::thread::CurrentThread_yield();
-        }
-
         primitive::Screener_destroy(&inSelf->screener);
-
-        return true;
     }
 
     auto Latch_countdown(struct Latch* const inSelf) -> void {
-        assert(inSelf && inSelf->valid);
-        if (!inSelf || !inSelf->valid) {
-            return;
-        }
+        MACRO_ENFORCE(inSelf);
+        MACRO_ENFORCE(inSelf->valid);
 
         while (true) {
             const u32 current = primitive::Atomic32_get(&inSelf->remainingCount, primitive::Atomic_MemoryOrder::RELAXED);
-            assert(current > 0);
-            if (current == 0) {
-                return;
-            }
+            MACRO_ENFORCE(current > 0);
 
             if (primitive::Atomic32_tryset(&inSelf->remainingCount, current - 1, current, primitive::Atomic_MemoryOrder::ACQUIRE_RELEASE)) {
                 if (current == 1) {
@@ -65,10 +47,8 @@ namespace Nadir::src::sync::pattern::latch {
         }
     }
     auto Latch_wait(struct Latch* const inSelf) -> void {
-        assert(inSelf && inSelf->valid);
-        if (!inSelf || !inSelf->valid) {
-            return;
-        }
+        MACRO_ENFORCE(inSelf);
+        MACRO_ENFORCE(inSelf->valid);
 
         if (primitive::AtomicBool_get(&inSelf->opened, primitive::Atomic_MemoryOrder::ACQUIRE)) {
             return;
@@ -80,19 +60,15 @@ namespace Nadir::src::sync::pattern::latch {
 
         primitive::Atomic64_sub(&inSelf->waiterCount, 1, primitive::Atomic_MemoryOrder::ACQUIRE_RELEASE);
     }
-    auto Latch_trywait(struct Latch* const inSelf) -> bool {
-        assert(inSelf && inSelf->valid);
-        if (!inSelf || !inSelf->valid) {
-            return false;
-        }
+    auto Latch_trywait(const struct Latch* const inSelf) -> bool {
+        MACRO_ENFORCE(inSelf);
+        MACRO_ENFORCE(inSelf->valid);
 
         return primitive::AtomicBool_get(&inSelf->opened, primitive::Atomic_MemoryOrder::ACQUIRE);
     }
     auto Latch_waitfor(struct Latch* const inSelf, const struct chrono::primitive::Duration inTimeout) -> bool {
-        assert(inSelf && inSelf->valid);
-        if (!inSelf || !inSelf->valid) {
-            return false;
-        }
+        MACRO_ENFORCE(inSelf);
+        MACRO_ENFORCE(inSelf->valid);
 
         if (primitive::AtomicBool_get(&inSelf->opened, primitive::Atomic_MemoryOrder::ACQUIRE)) {
             return true;
@@ -107,10 +83,8 @@ namespace Nadir::src::sync::pattern::latch {
         return opened;
     }
     auto Latch_waituntil(struct Latch* const inSelf, const struct chrono::primitive::MonotonicInstant inDeadline) -> bool {
-        assert(inSelf && inSelf->valid);
-        if (!inSelf || !inSelf->valid) {
-            return false;
-        }
+        MACRO_ENFORCE(inSelf);
+        MACRO_ENFORCE(inSelf->valid);
 
         if (primitive::AtomicBool_get(&inSelf->opened, primitive::Atomic_MemoryOrder::ACQUIRE)) {
             return true;

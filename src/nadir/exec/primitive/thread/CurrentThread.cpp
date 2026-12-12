@@ -1,8 +1,7 @@
 #include "CurrentThread.hpp"
+#include "../../../../../common/CommonMacro.hpp"
 
-#include <assert.h>
 #include <errno.h>
-#include <stdlib.h>
 #include <string.h>
 
 #ifdef _WIN32
@@ -18,10 +17,7 @@ namespace Nadir::src::exec::primitive::thread {
         #ifdef _WIN32
             return (u64) GetCurrentThreadId();
         #else
-            if (sizeof(pthread_t) > sizeof(u64)) {
-                assert(false);
-                abort();
-            }
+            MACRO_ENFORCE(sizeof(pthread_t) <= sizeof(u64));
 
             const pthread_t self = pthread_self();
             u64 id = 0;
@@ -38,10 +34,7 @@ namespace Nadir::src::exec::primitive::thread {
         #endif
     }
     auto CurrentThread_sleep(const struct chrono::primitive::Duration inDuration) -> void {
-        if (inDuration.nanoseconds < 0) {
-            assert(false);
-            abort();
-        }
+        MACRO_ENFORCE(inDuration.nanoseconds >= 0);
 
         i64 remaining = inDuration.nanoseconds;
         while (remaining > 0) {
@@ -55,10 +48,7 @@ namespace Nadir::src::exec::primitive::thread {
                 ts.tv_nsec = (long) (chunk % 1000000000);
 
                 while (nanosleep(&ts, &ts) != 0) {
-                    if (errno != EINTR) {
-                        assert(false);
-                        abort();
-                    }
+                    MACRO_ENFORCE(errno == EINTR);
                 }
             #endif
 

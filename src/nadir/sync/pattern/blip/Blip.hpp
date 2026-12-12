@@ -16,8 +16,8 @@ namespace Nadir::src::sync::pattern::blip {
         struct primitive::Screener screener;
     };
 
-    auto Blip_init(struct Blip* inSelf) -> bool;
-    auto Blip_destroy(struct Blip* inSelf) -> bool;
+    auto Blip_init(struct Blip* inSelf) -> void;
+    auto Blip_destroy(struct Blip* inSelf) -> void;
 
     auto Blip_raise(struct Blip* inSelf) -> bool;
     auto Blip_clear(struct Blip* inSelf) -> bool;

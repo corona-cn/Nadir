@@ -1,5 +1,6 @@
 #pragma once
 #include "../../../../../common/CommonMacro.hpp"
+#include "../../../../../common/CommonPrimitive.hpp"
 #include "../../../../../src/nadir/exec/primitive/machine/Machine.hpp"
 
 namespace Nadir::include::exec::primitive::machine {

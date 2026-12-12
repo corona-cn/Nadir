@@ -1,10 +1,10 @@
-#include "../include/nadir/sync/primitive/Screener.hpp"
-#include "../include/nadir/sync/primitive/Atomic.hpp"
-#include "../include/nadir/chrono/primitive/Duration.hpp"
-#include "../include/nadir/chrono/primitive/MonotonicInstant.hpp"
-#include "../include/nadir/exec/primitive/thread/Thread.hpp"
-#include "../include/nadir/exec/primitive/thread/CurrentThread.hpp"
-#include "../common/CommonLogger.hpp"
+#include "../../../../include/nadir/sync/primitive/Screener.hpp"
+#include "../../../../include/nadir/sync/primitive/Atomic.hpp"
+#include "../../../../include/nadir/chrono/primitive/Duration.hpp"
+#include "../../../../include/nadir/chrono/primitive/MonotonicInstant.hpp"
+#include "../../../../include/nadir/exec/primitive/thread/Thread.hpp"
+#include "../../../../include/nadir/exec/primitive/thread/CurrentThread.hpp"
+#include "../../../../common/CommonLogger.hpp"
 
 #include <stdlib.h>
 

@@ -1,9 +1,9 @@
-#include "../include/nadir/sync/primitive/lock/ReadWriteLock.hpp"
-#include "../include/nadir/sync/primitive/Atomic.hpp"
-#include "../include/nadir/chrono/primitive/Duration.hpp"
-#include "../include/nadir/exec/primitive/thread/Thread.hpp"
-#include "../include/nadir/exec/primitive/thread/CurrentThread.hpp"
-#include "../common/CommonLogger.hpp"
+#include "../../../../../include/nadir/sync/primitive/lock/ReadWriteLock.hpp"
+#include "../../../../../include/nadir/sync/primitive/Atomic.hpp"
+#include "../../../../../include/nadir/chrono/primitive/Duration.hpp"
+#include "../../../../../include/nadir/exec/primitive/thread/Thread.hpp"
+#include "../../../../../include/nadir/exec/primitive/thread/CurrentThread.hpp"
+#include "../../../../../common/CommonLogger.hpp"
 
 #include <stdlib.h>
 
@@ -24,6 +24,23 @@ namespace Nadir::test::sync::primitive::lock {
                     context->lock->writelock();
                     include::sync::primitive::AtomicBool::set(&context->acquired, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
                     context->lock->writeunlock();
+                }
+            }
+
+            namespace {
+                struct ReadBlockContext {
+                    include::sync::primitive::lock::ReadWriteLock* lock;
+                    bool entered;
+                    bool acquired;
+                };
+
+                auto readBlockThread(void* inExternal) -> void {
+                    auto* const context = (ReadBlockContext*) inExternal;
+
+                    include::sync::primitive::AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    context->lock->readlock();
+                    include::sync::primitive::AtomicBool::set(&context->acquired, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    context->lock->readunlock();
                 }
             }
 
@@ -80,11 +97,13 @@ namespace Nadir::test::sync::primitive::lock {
             }
             auto testReadLock() -> void {
                 LOGGER_INDENT_BLOCK("readlock") {
-                    LOGGER_INDENT_BLOCK("未持有时立即返回") {
+                    LOGGER_INDENT_BLOCK("获取成功后处于持有态") {
                         include::sync::primitive::lock::ReadWriteLock lock;
 
-                        if (!lock.readlock()) {
-                            LOGGER_LOG("❌ 未持有时 readlock 返回 false");
+                        lock.readlock();
+
+                        if (lock.trywritelock()) {
+                            LOGGER_LOG("❌ 持有读锁时 trywritelock 成功");
                             abort();
                         }
                         lock.readunlock();
@@ -107,6 +126,41 @@ namespace Nadir::test::sync::primitive::lock {
                         }
 
                         lock.readunlock();
+                        LOGGER_LOG("✔ 已通过");
+                    }
+
+                    LOGGER_INDENT_BLOCK("写者持有时读者阻塞") {
+                        include::sync::primitive::lock::ReadWriteLock lock;
+                        ReadBlockContext context = { &lock, false, false };
+
+                        lock.writelock();
+                        LOGGER_LOG("主线程已持有写锁");
+
+                        include::exec::primitive::thread::Thread worker;
+                        worker.start(&readBlockThread, &context);
+
+                        while (!include::sync::primitive::AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                            include::exec::primitive::thread::CurrentThread::yield();
+                        }
+                        LOGGER_LOG("worker 已调用 readlock");
+
+                        include::exec::primitive::thread::CurrentThread::sleep(include::chrono::primitive::Duration::fromms(10));
+
+                        if (include::sync::primitive::AtomicBool::get(&context.acquired, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                            LOGGER_LOG("❌ 主线程仍持有写锁时 worker 却已获得读锁");
+                            abort();
+                        }
+                        LOGGER_LOG("worker 仍在阻塞");
+
+                        lock.writeunlock();
+                        LOGGER_LOG("主线程已释放写锁");
+
+                        worker.join();
+
+                        if (!include::sync::primitive::AtomicBool::get(&context.acquired, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                            LOGGER_LOG("❌ 释放后 worker 仍未获得读锁");
+                            abort();
+                        }
                         LOGGER_LOG("✔ 已通过");
                     }
                 }
@@ -152,14 +206,51 @@ namespace Nadir::test::sync::primitive::lock {
             }
             auto testWriteLock() -> void {
                 LOGGER_INDENT_BLOCK("writelock") {
-                    LOGGER_INDENT_BLOCK("未持有时立即返回") {
+                    LOGGER_INDENT_BLOCK("获取成功后处于持有态") {
                         include::sync::primitive::lock::ReadWriteLock lock;
 
-                        if (!lock.writelock()) {
-                            LOGGER_LOG("❌ 未持有时 writelock 返回 false");
+                        lock.writelock();
+
+                        if (lock.trywritelock()) {
+                            LOGGER_LOG("❌ 持有写锁时 trywritelock 成功");
                             abort();
                         }
                         lock.writeunlock();
+                        LOGGER_LOG("✔ 已通过");
+                    }
+
+                    LOGGER_INDENT_BLOCK("读者持有时写者阻塞") {
+                        include::sync::primitive::lock::ReadWriteLock lock;
+                        WriteBlockContext context = { &lock, false, false };
+
+                        lock.readlock();
+                        LOGGER_LOG("主线程已持有读锁");
+
+                        include::exec::primitive::thread::Thread worker;
+                        worker.start(&writeBlockThread, &context);
+
+                        while (!include::sync::primitive::AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                            include::exec::primitive::thread::CurrentThread::yield();
+                        }
+                        LOGGER_LOG("worker 已调用 writelock");
+
+                        include::exec::primitive::thread::CurrentThread::sleep(include::chrono::primitive::Duration::fromms(10));
+
+                        if (include::sync::primitive::AtomicBool::get(&context.acquired, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                            LOGGER_LOG("❌ 主线程仍持有读锁时 worker 却已获得写锁");
+                            abort();
+                        }
+                        LOGGER_LOG("worker 仍在阻塞");
+
+                        lock.readunlock();
+                        LOGGER_LOG("主线程已释放读锁");
+
+                        worker.join();
+
+                        if (!include::sync::primitive::AtomicBool::get(&context.acquired, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                            LOGGER_LOG("❌ 释放后 worker 仍未获得写锁");
+                            abort();
+                        }
                         LOGGER_LOG("✔ 已通过");
                     }
 

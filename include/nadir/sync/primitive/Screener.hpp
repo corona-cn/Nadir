@@ -10,6 +10,7 @@ namespace Nadir::include::sync::primitive {
         public:
             Screener() {
                 memset(&this->storage, 0, sizeof(this->storage));
+
                 src::sync::primitive::Screener_init(&this->storage);
             }
             ~Screener() {

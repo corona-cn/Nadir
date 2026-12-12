@@ -1,4 +1,5 @@
 #pragma once
+#include "../../../../../common/CommonPrimitive.hpp"
 #include "../../../../../src/nadir/sync/pattern/latch/Latch.hpp"
 #include "../../../chrono/primitive/Duration.hpp"
 #include "../../../chrono/primitive/MonotonicInstant.hpp"
@@ -10,6 +11,7 @@ namespace Nadir::include::sync::pattern::latch {
         public:
             explicit Latch(const u32 inCount) {
                 memset(&this->storage, 0, sizeof(this->storage));
+
                 src::sync::pattern::latch::Latch_init(&this->storage, inCount);
             }
             ~Latch() {
@@ -27,7 +29,7 @@ namespace Nadir::include::sync::pattern::latch {
             auto wait() -> void {
                 src::sync::pattern::latch::Latch_wait(&this->storage);
             }
-            auto trywait() -> bool {
+            auto trywait() const -> bool {
                 return src::sync::pattern::latch::Latch_trywait(&this->storage);
             }
             auto waitfor(const chrono::primitive::Duration& inTimeout) -> bool {

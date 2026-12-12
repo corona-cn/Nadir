@@ -1,10 +1,14 @@
 #pragma once
 #include "../../../../../src/nadir/sync/primitive/lock/BlockingLock.hpp"
 
+#include <string.h>
+
 namespace Nadir::include::sync::primitive::lock {
     class BlockingLock {
         public:
             BlockingLock() {
+                memset(&this->storage, 0, sizeof(this->storage));
+
                 src::sync::primitive::lock::BlockingLock_init(&this->storage);
             }
             ~BlockingLock() {
@@ -16,11 +20,11 @@ namespace Nadir::include::sync::primitive::lock {
             BlockingLock& operator = (BlockingLock&&) = delete;
 
 
-            auto lock() -> bool {
-                return src::sync::primitive::lock::BlockingLock_lock(&this->storage);
+            auto lock() -> void {
+                src::sync::primitive::lock::BlockingLock_lock(&this->storage);
             }
-            auto unlock() -> bool {
-                return src::sync::primitive::lock::BlockingLock_unlock(&this->storage);
+            auto unlock() -> void {
+                src::sync::primitive::lock::BlockingLock_unlock(&this->storage);
             }
             auto trylock() -> bool {
                 return src::sync::primitive::lock::BlockingLock_trylock(&this->storage);

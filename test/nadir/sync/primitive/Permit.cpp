@@ -1,10 +1,10 @@
-#include "../include/nadir/sync/primitive/Permit.hpp"
-#include "../include/nadir/sync/primitive/Atomic.hpp"
-#include "../include/nadir/chrono/primitive/Duration.hpp"
-#include "../include/nadir/chrono/primitive/MonotonicInstant.hpp"
-#include "../include/nadir/exec/primitive/thread/Thread.hpp"
-#include "../include/nadir/exec/primitive/thread/CurrentThread.hpp"
-#include "../common/CommonLogger.hpp"
+#include "../../../../include/nadir/sync/primitive/Permit.hpp"
+#include "../../../../include/nadir/sync/primitive/Atomic.hpp"
+#include "../../../../include/nadir/chrono/primitive/Duration.hpp"
+#include "../../../../include/nadir/chrono/primitive/MonotonicInstant.hpp"
+#include "../../../../include/nadir/exec/primitive/thread/Thread.hpp"
+#include "../../../../include/nadir/exec/primitive/thread/CurrentThread.hpp"
+#include "../../../../common/CommonLogger.hpp"
 
 #include <stdlib.h>
 
@@ -367,24 +367,6 @@ namespace Nadir::test::sync::primitive {
 
                         if (!permit.trytake()) {
                             LOGGER_LOG("❌ give 之后 trytake 实际返回 false");
-                            abort();
-                        }
-                        LOGGER_LOG("✔ 已通过");
-                    }
-
-                    LOGGER_INDENT_BLOCK("available 已满时 give 不再增加") {
-                        include::sync::primitive::Permit permit(1, 1);
-
-                        LOGGER_LOG("capacity = 1，available = 1");
-                        permit.give();
-                        LOGGER_LOG("已 give 一次（应无效果）");
-
-                        if (!permit.trytake()) {
-                            LOGGER_LOG("❌ 第一次 trytake 实际返回 false");
-                            abort();
-                        }
-                        if (permit.trytake()) {
-                            LOGGER_LOG("❌ 第二次 trytake 实际返回 true，说明 give 让额度超过了 capacity");
                             abort();
                         }
                         LOGGER_LOG("✔ 已通过");

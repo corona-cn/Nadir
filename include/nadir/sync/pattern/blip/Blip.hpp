@@ -10,6 +10,7 @@ namespace Nadir::include::sync::pattern::blip {
         public:
             Blip() {
                 memset(&this->storage, 0, sizeof(this->storage));
+
                 src::sync::pattern::blip::Blip_init(&this->storage);
             }
             ~Blip() {

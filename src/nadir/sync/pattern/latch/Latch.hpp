@@ -16,12 +16,12 @@ namespace Nadir::src::sync::pattern::latch {
         struct primitive::Screener screener;
     };
 
-    auto Latch_init(struct Latch* inSelf, const u32 inCount) -> bool;
-    auto Latch_destroy(struct Latch* inSelf) -> bool;
+    auto Latch_init(struct Latch* inSelf, const u32 inCount) -> void;
+    auto Latch_destroy(struct Latch* inSelf) -> void;
 
     auto Latch_countdown(struct Latch* inSelf) -> void;
     auto Latch_wait(struct Latch* inSelf) -> void;
-    auto Latch_trywait(struct Latch* inSelf) -> bool;
+    auto Latch_trywait(const struct Latch* inSelf) -> bool;
     auto Latch_waitfor(struct Latch* inSelf, const struct chrono::primitive::Duration inTimeout) -> bool;
     auto Latch_waituntil(struct Latch* inSelf, const struct chrono::primitive::MonotonicInstant inDeadline) -> bool;
 }

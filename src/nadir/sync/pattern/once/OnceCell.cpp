@@ -1,52 +1,56 @@
 #include "OnceCell.hpp"
 #include "../../primitive/Atomic.hpp"
-
-#include <assert.h>
-#include <stdlib.h>
+#include "../../../exec/primitive/thread/CurrentThread.hpp"
+#include "../../../../../common/CommonMacro.hpp"
 
 namespace Nadir::src::sync::pattern::once {
-    auto OnceCell_init(struct OnceCell* const inSelf) -> bool {
-        if (!inSelf || inSelf->valid) {
-            return false;
-        }
+    auto OnceCell_init(struct OnceCell* const inSelf) -> void {
+        MACRO_ENFORCE(inSelf);
+        MACRO_ENFORCE(!inSelf->valid);
 
         inSelf->state = (u32) OnceCell::State::VACANT;
         inSelf->sealed = false;
-        inSelf->valid = true;
+        inSelf->waiterCount = 0;
+
         primitive::Screener_init(&inSelf->screener);
 
-        return true;
+        inSelf->valid = true;
     }
-    auto OnceCell_destroy(struct OnceCell* const inSelf) -> bool {
-        if (!inSelf || !inSelf->valid) {
-            return false;
+    auto OnceCell_destroy(struct OnceCell* const inSelf) -> void {
+        MACRO_ENFORCE(inSelf);
+        MACRO_ENFORCE(inSelf->valid);
+
+        inSelf->valid = false;
+
+        primitive::AtomicBool_set(&inSelf->sealed, true, primitive::Atomic_MemoryOrder::RELEASE);
+        primitive::Screener_rescreen(&inSelf->screener);
+
+        while (primitive::Atomic64_get(&inSelf->waiterCount, primitive::Atomic_MemoryOrder::ACQUIRE) > 0) {
+            exec::primitive::thread::CurrentThread_yield();
         }
 
         primitive::Screener_destroy(&inSelf->screener);
-        inSelf->valid = false;
-
-        return true;
     }
 
     auto OnceCell_occupy(struct OnceCell* const inSelf) -> bool {
-        assert(inSelf && inSelf->valid);
-        if (!inSelf || !inSelf->valid) {
-            return false;
-        }
+        MACRO_ENFORCE(inSelf);
+        MACRO_ENFORCE(inSelf->valid);
 
         if (primitive::Atomic32_tryset(&inSelf->state, (u32) OnceCell::State::OCCUPIED, (u32) OnceCell::State::VACANT, primitive::Atomic_MemoryOrder::ACQUIRE)) {
             return true;
         }
 
+        primitive::Atomic64_add(&inSelf->waiterCount, 1, primitive::Atomic_MemoryOrder::ACQUIRE_RELEASE);
+
         primitive::Screener_screen(&inSelf->screener, &inSelf->sealed);
+
+        primitive::Atomic64_sub(&inSelf->waiterCount, 1, primitive::Atomic_MemoryOrder::ACQUIRE_RELEASE);
 
         return false;
     }
     auto OnceCell_seal(struct OnceCell* const inSelf) -> bool {
-        assert(inSelf && inSelf->valid);
-        if (!inSelf || !inSelf->valid) {
-            return false;
-        }
+        MACRO_ENFORCE(inSelf);
+        MACRO_ENFORCE(inSelf->valid);
 
         if (!primitive::Atomic32_tryset(&inSelf->state, (u32) OnceCell::State::SEALED, (u32) OnceCell::State::OCCUPIED, primitive::Atomic_MemoryOrder::RELEASE)) {
             return false;
@@ -59,10 +63,8 @@ namespace Nadir::src::sync::pattern::once {
     }
 
     auto OnceCell_state(const struct OnceCell* const inSelf) -> enum OnceCell::State {
-        assert(inSelf && inSelf->valid);
-        if (!inSelf || !inSelf->valid) {
-            abort();
-        }
+        MACRO_ENFORCE(inSelf);
+        MACRO_ENFORCE(inSelf->valid);
 
         const u32 value = primitive::Atomic32_get(&inSelf->state, primitive::Atomic_MemoryOrder::ACQUIRE);
 
@@ -73,6 +75,8 @@ namespace Nadir::src::sync::pattern::once {
         if (value == (u32) OnceCell::State::OCCUPIED) {
             return OnceCell::State::OCCUPIED;
         }
+
+        MACRO_ENFORCE(value == (u32) OnceCell::State::VACANT);
 
         return OnceCell::State::VACANT;
     }

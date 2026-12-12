@@ -1,7 +1,6 @@
 #include "SpinLock.hpp"
 #include "../Atomic.hpp"
-
-#include <assert.h>
+#include "../../../../../common/CommonMacro.hpp"
 
 #ifdef _WIN32
     #include <windows.h>
@@ -52,42 +51,34 @@ namespace Nadir::src::sync::primitive::lock {
         }
     }
 
-    auto SpinLock_init(struct SpinLock* const inSelf) -> bool {
-        if (!inSelf) {
-            return false;
-        }
+    auto SpinLock_init(struct SpinLock* const inSelf) -> void {
+        MACRO_ENFORCE(inSelf);
+        MACRO_ENFORCE(!inSelf->valid);
 
         inSelf->state = 0;
         inSelf->valid = true;
-
-        return true;
     }
-    auto SpinLock_destroy(struct SpinLock* const inSelf) -> bool {
-        if (!inSelf || !inSelf->valid) {
-            return false;
-        }
+    auto SpinLock_destroy(struct SpinLock* const inSelf) -> void {
+        MACRO_ENFORCE(inSelf);
+        MACRO_ENFORCE(inSelf->valid);
+        MACRO_ENFORCE(primitive::Atomic32_get(&inSelf->state, primitive::Atomic_MemoryOrder::RELAXED) == 0);
 
-        assert(primitive::Atomic32_get(&inSelf->state, primitive::Atomic_MemoryOrder::RELAXED) == 0);
         inSelf->valid = false;
-
-        return true;
     }
 
-    auto SpinLock_lock(struct SpinLock* const inSelf) -> bool {
-        assert(inSelf && inSelf->valid);
-        if (!inSelf || !inSelf->valid) {
-            return false;
-        }
+    auto SpinLock_lock(struct SpinLock* const inSelf) -> void {
+        MACRO_ENFORCE(inSelf);
+        MACRO_ENFORCE(inSelf->valid);
 
         if (primitive::Atomic32_tryset(&inSelf->state, 1, 0, primitive::Atomic_MemoryOrder::ACQUIRE)) {
-            return true;
+            return;
         }
 
         u32 spinCount = 0;
         while (true) {
             if (primitive::Atomic32_get(&inSelf->state, primitive::Atomic_MemoryOrder::RELAXED) == 0) {
                 if (primitive::Atomic32_tryset(&inSelf->state, 1, 0, primitive::Atomic_MemoryOrder::ACQUIRE)) {
-                    return true;
+                    return;
                 }
             }
 
@@ -100,22 +91,16 @@ namespace Nadir::src::sync::primitive::lock {
             }
         }
     }
-    auto SpinLock_unlock(struct SpinLock* const inSelf) -> bool {
-        assert(inSelf && inSelf->valid);
-        if (!inSelf || !inSelf->valid) {
-            return false;
-        }
+    auto SpinLock_unlock(struct SpinLock* const inSelf) -> void {
+        MACRO_ENFORCE(inSelf);
+        MACRO_ENFORCE(inSelf->valid);
+        MACRO_ENFORCE(primitive::Atomic32_get(&inSelf->state, primitive::Atomic_MemoryOrder::RELAXED) == 1);
 
-        assert(primitive::Atomic32_get(&inSelf->state, primitive::Atomic_MemoryOrder::RELAXED) == 1);
         primitive::Atomic32_set(&inSelf->state, 0, primitive::Atomic_MemoryOrder::RELEASE);
-
-        return true;
     }
     auto SpinLock_trylock(struct SpinLock* const inSelf) -> bool {
-        assert(inSelf && inSelf->valid);
-        if (!inSelf || !inSelf->valid) {
-            return false;
-        }
+        MACRO_ENFORCE(inSelf);
+        MACRO_ENFORCE(inSelf->valid);
 
         return primitive::Atomic32_tryset(&inSelf->state, 1, 0, primitive::Atomic_MemoryOrder::ACQUIRE);
     }

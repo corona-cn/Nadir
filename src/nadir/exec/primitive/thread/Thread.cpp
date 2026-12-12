@@ -1,6 +1,6 @@
 #include "Thread.hpp"
+#include "../../../../../common/CommonMacro.hpp"
 
-#include <assert.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -12,94 +12,94 @@
 #endif
 
 namespace Nadir::src::exec::primitive::thread {
-    auto Thread_init(struct Thread* const inSelf) -> bool {
-        if (!inSelf || inSelf->valid) {
-            return false;
+    namespace {
+        namespace Internal {
+            namespace {
+                struct ThreadEntry {
+                    Thread::ThreadEnterCallback threadEnterCallback;
+                    void* external;
+                };
+            }
         }
+    }
+
+    auto Thread_init(struct Thread* const inSelf) -> void {
+        MACRO_ENFORCE(inSelf);
+        MACRO_ENFORCE(!inSelf->valid);
 
         memset(inSelf->storage, 0, sizeof(inSelf->storage));
         inSelf->valid = true;
         inSelf->started = false;
-        inSelf->threadEnterCallback = nullptr;
-        inSelf->external = nullptr;
-
-        return true;
     }
-    auto Thread_destroy(struct Thread* const inSelf) -> bool {
-        if (!inSelf || !inSelf->valid) {
-            return false;
-        }
+    auto Thread_destroy(struct Thread* const inSelf) -> void {
+        MACRO_ENFORCE(inSelf);
+        MACRO_ENFORCE(inSelf->valid);
 
         if (inSelf->started) {
             #ifdef _WIN32
                 const HANDLE* const handle = (HANDLE*) inSelf->storage;
-                if (!CloseHandle(*handle)) {
-                    assert(false);
-                    abort();
-                }
+                const BOOL closed = CloseHandle(*handle);
+                MACRO_ENFORCE(closed != 0);
             #else
                 pthread_t* const threadId = (pthread_t*) inSelf->storage;
-                if (pthread_detach(*threadId) != 0) {
-                    assert(false);
-                    abort();
-                }
+                const int detached = pthread_detach(*threadId);
+                MACRO_ENFORCE(detached == 0);
             #endif
 
             inSelf->started = false;
         }
 
         inSelf->valid = false;
-
-        return true;
     }
 
     auto Thread_start(struct Thread* const inSelf, const Thread::ThreadEnterCallback inThreadEnterCallback, void* const inExternal) -> bool {
-        if (!inSelf || !inSelf->valid || inSelf->started || !inThreadEnterCallback) {
+        MACRO_ENFORCE(inSelf);
+        MACRO_ENFORCE(inSelf->valid);
+        MACRO_ENFORCE(!inSelf->started);
+        MACRO_ENFORCE(inThreadEnterCallback);
+
+        auto* const entry = (struct Internal::ThreadEntry*) malloc(sizeof(struct Internal::ThreadEntry));
+        if (!entry) {
             return false;
         }
 
-        auto* const threadCopy = (struct Thread*) malloc(sizeof(struct Thread));
-        if (!threadCopy) {
-            return false;
-        }
-
-        threadCopy->threadEnterCallback = inThreadEnterCallback;
-        threadCopy->external = inExternal;
+        entry->threadEnterCallback = inThreadEnterCallback;
+        entry->external = inExternal;
 
         #ifdef _WIN32
-            const auto threadEnterHandler = +[](void* const inThread) -> unsigned {
-                auto* const thread = (struct Thread*) inThread;
-                const auto threadEnterCallback = thread->threadEnterCallback;
-                void* const external = thread->external;
+            const auto threadEnterHandler = +[](void* const inEntry) -> unsigned {
+                auto* const exEntry = (struct Internal::ThreadEntry*) inEntry;
+                const auto threadEnterCallback = exEntry->threadEnterCallback;
+                void* const external = exEntry->external;
 
-                free(thread);
+                free(exEntry);
 
                 threadEnterCallback(external);
 
                 return 0;
             };
-            const auto handle = _beginthreadex(nullptr, 0, threadEnterHandler, threadCopy, 0, nullptr);
+            const auto handle = _beginthreadex(nullptr, 0, threadEnterHandler, entry, 0, nullptr);
             if (!handle) {
-                free(threadCopy);
+                free(entry);
                 return false;
             }
 
             *((HANDLE*) inSelf->storage) = (HANDLE) handle;
         #else
-            const auto threadEnterHandler = +[](void* const inThread) -> void* {
-                auto* const thread = (struct Thread*) inThread;
-                const auto threadEnterCallback = thread->threadEnterCallback;
-                void* const external = thread->external;
+            const auto threadEnterHandler = +[](void* const inEntry) -> void* {
+                auto* const exEntry = (struct Internal::ThreadEntry*) inEntry;
+                const auto threadEnterCallback = exEntry->threadEnterCallback;
+                void* const external = exEntry->external;
 
-                free(thread);
+                free(exEntry);
 
                 threadEnterCallback(external);
 
                 return nullptr;
             };
             pthread_t threadId;
-            if (pthread_create(&threadId, nullptr, threadEnterHandler, threadCopy) != 0) {
-                free(threadCopy);
+            if (pthread_create(&threadId, nullptr, threadEnterHandler, entry) != 0) {
+                free(entry);
                 return false;
             }
 
@@ -110,68 +110,58 @@ namespace Nadir::src::exec::primitive::thread {
 
         return true;
     }
-    auto Thread_join(struct Thread* const inSelf) -> bool {
-        if (!inSelf || !inSelf->valid || !inSelf->started) {
-            return false;
-        }
+    auto Thread_join(struct Thread* const inSelf) -> void {
+        MACRO_ENFORCE(inSelf);
+        MACRO_ENFORCE(inSelf->valid);
+        MACRO_ENFORCE(inSelf->started);
 
         #ifdef _WIN32
             const HANDLE* const handle = (HANDLE*) inSelf->storage;
-            if (WaitForSingleObject(*handle, INFINITE) != WAIT_OBJECT_0) {
-                assert(false);
-                abort();
-            }
-            if (!CloseHandle(*handle)) {
-                assert(false);
-                abort();
-            }
+            const DWORD waitResult = WaitForSingleObject(*handle, INFINITE);
+            const BOOL closed = CloseHandle(*handle);
+
+            MACRO_ENFORCE(waitResult == WAIT_OBJECT_0);
+            MACRO_ENFORCE(closed != 0);
+
+            inSelf->started = false;
         #else
             pthread_t* const threadId = (pthread_t*) inSelf->storage;
-            if (pthread_join(*threadId, nullptr) != 0) {
-                assert(false);
-                abort();
-            }
+            const int joined = pthread_join(*threadId, nullptr);
+
+            MACRO_ENFORCE(joined == 0);
+
+            inSelf->started = false;
         #endif
-
-        inSelf->started = false;
-
-        return true;
     }
-    auto Thread_detach(struct Thread* const inSelf) -> bool {
-        if (!inSelf || !inSelf->valid || !inSelf->started) {
-            return false;
-        }
+    auto Thread_detach(struct Thread* const inSelf) -> void {
+        MACRO_ENFORCE(inSelf);
+        MACRO_ENFORCE(inSelf->valid);
+        MACRO_ENFORCE(inSelf->started);
 
         #ifdef _WIN32
             const HANDLE* const handle = (HANDLE*) inSelf->storage;
-            if (!CloseHandle(*handle)) {
-                assert(false);
-                abort();
-            }
+            const BOOL closed = CloseHandle(*handle);
+
+            MACRO_ENFORCE(closed != 0);
+
+            inSelf->started = false;
         #else
             pthread_t* const threadId = (pthread_t*) inSelf->storage;
-            if (pthread_detach(*threadId) != 0) {
-                assert(false);
-                abort();
-            }
+            const int detached = pthread_detach(*threadId);
+
+            MACRO_ENFORCE(detached == 0);
+
+            inSelf->started = false;
         #endif
-
-        inSelf->started = false;
-
-        return true;
     }
 
     auto Thread_valid(const struct Thread* const inSelf) -> bool {
-        if (!inSelf) {
-            return false;
-        }
+        MACRO_ENFORCE(inSelf);
 
         return inSelf->valid;
     }
     auto Thread_started(const struct Thread* const inSelf) -> bool {
-        if (!inSelf) {
-            return false;
-        }
+        MACRO_ENFORCE(inSelf);
 
         return inSelf->started;
     }

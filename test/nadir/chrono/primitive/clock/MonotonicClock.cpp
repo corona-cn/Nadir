@@ -86,6 +86,37 @@ namespace Nadir::test::chrono::primitive::clock {
                     }
                 }
             }
+            auto testUnitConsistency() -> void {
+                LOGGER_INDENT_BLOCK("单位一致") {
+                    LOGGER_INDENT_BLOCK("nowus 与 nowns 指向同一读数") {
+                        const u64 before = include::chrono::primitive::clock::MonotonicClock::nowns();
+                        const u64 us = include::chrono::primitive::clock::MonotonicClock::nowus();
+                        const u64 after = include::chrono::primitive::clock::MonotonicClock::nowns();
+
+                        LOGGER_LOG("before = %llu，nowus = %llu，after = %llu", before, us, after);
+
+                        if (us < before / 1000ULL || us > after / 1000ULL) {
+                            LOGGER_LOG("❌ nowus = %llu，不在 [%llu, %llu] 内", us, before / 1000ULL, after / 1000ULL);
+                            abort();
+                        }
+                        LOGGER_LOG("✔ 已通过");
+                    }
+
+                    LOGGER_INDENT_BLOCK("nowms 与 nowns 指向同一读数") {
+                        const u64 before = include::chrono::primitive::clock::MonotonicClock::nowns();
+                        const u64 ms = include::chrono::primitive::clock::MonotonicClock::nowms();
+                        const u64 after = include::chrono::primitive::clock::MonotonicClock::nowns();
+
+                        LOGGER_LOG("before = %llu，nowms = %llu，after = %llu", before, ms, after);
+
+                        if (ms < before / 1000000ULL || ms > after / 1000000ULL) {
+                            LOGGER_LOG("❌ nowms = %llu，不在 [%llu, %llu] 内", ms, before / 1000000ULL, after / 1000000ULL);
+                            abort();
+                        }
+                        LOGGER_LOG("✔ 已通过");
+                    }
+                }
+            }
             auto testResolution() -> void {
                 LOGGER_INDENT_BLOCK("resolutionns") {
                     LOGGER_INDENT_BLOCK("大于零") {
@@ -110,6 +141,7 @@ namespace Nadir::test::chrono::primitive::clock {
             Internal::testNowNs();
             Internal::testNowUs();
             Internal::testNowMs();
+            Internal::testUnitConsistency();
             Internal::testResolution();
         }
     }

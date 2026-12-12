@@ -1,5 +1,5 @@
-#include "../include/nadir/sync/primitive/Atomic.hpp"
-#include "../common/CommonLogger.hpp"
+#include "../../../../include/nadir/sync/primitive/Atomic.hpp"
+#include "../../../../common/CommonLogger.hpp"
 
 #include <stdlib.h>
 

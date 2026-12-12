@@ -1,9 +1,17 @@
 #include "ReadWriteLock.hpp"
 #include "../Atomic.hpp"
-
-#include <assert.h>
+#include "../../../../../common/CommonMacro.hpp"
 
 #ifdef _WIN32
+    #if defined(_WIN32_WINNT) && (_WIN32_WINNT < 0x0600)
+        #error "_WIN32_WINNT must be 0x0600 or later (Windows Vista or later)."
+    #endif
+
+    #ifndef _WIN32_WINNT
+        #define _WIN32_WINNT \
+            0x0600
+    #endif
+
     #include <windows.h>
 #else
     #if !defined(__wasm__)
@@ -15,72 +23,62 @@ namespace Nadir::src::sync::primitive::lock {
     namespace {
         namespace Internal {
             namespace {
-                constexpr u32 READ_WRITE_LOCK_WRITER_BIT = 0x80000000u;
-                constexpr u32 READ_WRITE_LOCK_READER_MASK = 0x7FFFFFFFu;
-                constexpr u32 READ_WRITE_LOCK_SPIN_LIMIT = 64;
+                #if defined(__wasm__)
+                    constexpr u32 READ_WRITE_LOCK_WRITER_BIT = 0x80000000u;
+                    constexpr u32 READ_WRITE_LOCK_READER_MASK = 0x7FFFFFFFu;
+                    constexpr u32 READ_WRITE_LOCK_SPIN_LIMIT = 64;
+                #endif
             }
         }
     }
 
-    auto ReadWriteLock_init(struct ReadWriteLock* const inSelf) -> bool {
-        if (!inSelf) {
-            return false;
-        }
+    auto ReadWriteLock_init(struct ReadWriteLock* const inSelf) -> void {
+        MACRO_ENFORCE(inSelf);
+        MACRO_ENFORCE(!inSelf->valid);
 
         #ifdef _WIN32
-            InitializeSRWLock((SRWLOCK*) inSelf->storage);
-            inSelf->valid = true;
+            MACRO_ENFORCE(sizeof(SRWLOCK) <= sizeof(inSelf->storage));
 
-            return true;
+            InitializeSRWLock((SRWLOCK*) inSelf->storage);
+
+            inSelf->valid = true;
         #elif defined(__wasm__)
             *((u32*) inSelf->storage) = 0;
-            inSelf->valid = true;
 
-            return true;
+            inSelf->valid = true;
         #else
-            if (pthread_rwlock_init((pthread_rwlock_t*) inSelf->storage, nullptr) != 0) {
-                return false;
-            }
+            MACRO_ENFORCE(sizeof(pthread_rwlock_t) <= sizeof(inSelf->storage));
+
+            const int initialized = pthread_rwlock_init((pthread_rwlock_t*) inSelf->storage, nullptr);
+            MACRO_ENFORCE(initialized == 0);
 
             inSelf->valid = true;
-
-            return true;
         #endif
     }
-    auto ReadWriteLock_destroy(struct ReadWriteLock* const inSelf) -> bool {
-        if (!inSelf || !inSelf->valid) {
-            return false;
-        }
+    auto ReadWriteLock_destroy(struct ReadWriteLock* const inSelf) -> void {
+        MACRO_ENFORCE(inSelf);
+        MACRO_ENFORCE(inSelf->valid);
 
         #ifdef _WIN32
             inSelf->valid = false;
-
-            return true;
         #elif defined(__wasm__)
-            inSelf->valid = false;
+            MACRO_ENFORCE(primitive::Atomic32_get((u32*) inSelf->storage, primitive::Atomic_MemoryOrder::RELAXED) == 0);
 
-            return true;
+            inSelf->valid = false;
         #else
-            if (pthread_rwlock_destroy((pthread_rwlock_t*) inSelf->storage) != 0) {
-                return false;
-            }
+            const int destroyed = pthread_rwlock_destroy((pthread_rwlock_t*) inSelf->storage);
+            MACRO_ENFORCE(destroyed == 0);
 
             inSelf->valid = false;
-
-            return true;
         #endif
     }
 
-    auto ReadWriteLock_readlock(struct ReadWriteLock* const inSelf) -> bool {
-        assert(inSelf && inSelf->valid);
-        if (!inSelf || !inSelf->valid) {
-            return false;
-        }
+    auto ReadWriteLock_readlock(struct ReadWriteLock* const inSelf) -> void {
+        MACRO_ENFORCE(inSelf);
+        MACRO_ENFORCE(inSelf->valid);
 
         #ifdef _WIN32
             AcquireSRWLockShared((SRWLOCK*) inSelf->storage);
-
-            return true;
         #elif defined(__wasm__)
             auto* const state = (u32*) inSelf->storage;
 
@@ -90,7 +88,7 @@ namespace Nadir::src::sync::primitive::lock {
                 if ((current & Internal::READ_WRITE_LOCK_WRITER_BIT) == 0) {
                     if ((current & Internal::READ_WRITE_LOCK_READER_MASK) != Internal::READ_WRITE_LOCK_READER_MASK) {
                         if (primitive::Atomic32_tryset(state, current + 1, current, primitive::Atomic_MemoryOrder::ACQUIRE)) {
-                            return true;
+                            return;
                         }
                     }
                 }
@@ -99,49 +97,46 @@ namespace Nadir::src::sync::primitive::lock {
                     spinCount++;
                 } else {
                     #if defined(__wasm_atomics__) || defined(__EMSCRIPTEN_PTHREADS__)
-                        if ((current & Internal::READ_WRITE_LOCK_WRITER_BIT) != 0) {
+                        if ((current & Internal::READ_WRITE_LOCK_WRITER_BIT) != 0 || (current & Internal::READ_WRITE_LOCK_READER_MASK) == Internal::READ_WRITE_LOCK_READER_MASK) {
                             __builtin_wasm_memory_atomic_wait32((int*) state, (int) current, -1);
                         }
                     #endif
                 }
             }
         #else
-            return pthread_rwlock_rdlock((pthread_rwlock_t*) inSelf->storage) == 0;
+            const int locked = pthread_rwlock_rdlock((pthread_rwlock_t*) inSelf->storage);
+            MACRO_ENFORCE(locked == 0);
         #endif
     }
-    auto ReadWriteLock_readunlock(struct ReadWriteLock* const inSelf) -> bool {
-        assert(inSelf && inSelf->valid);
-        if (!inSelf || !inSelf->valid) {
-            return false;
-        }
+    auto ReadWriteLock_readunlock(struct ReadWriteLock* const inSelf) -> void {
+        MACRO_ENFORCE(inSelf);
+        MACRO_ENFORCE(inSelf->valid);
 
         #ifdef _WIN32
             ReleaseSRWLockShared((SRWLOCK*) inSelf->storage);
-
-            return true;
         #elif defined(__wasm__)
             auto* const state = (u32*) inSelf->storage;
             while (true) {
                 const u32 current = primitive::Atomic32_get(state, primitive::Atomic_MemoryOrder::RELAXED);
-                if (primitive::Atomic32_tryset(state, current - 1, current, primitive::Atomic_MemoryOrder::RELEASE)) {
-                    if (current == 1) {
-                        #if defined(__wasm_atomics__) || defined(__EMSCRIPTEN_PTHREADS__)
-                            __builtin_wasm_memory_atomic_notify((int*) state, 0x7FFFFFFF);
-                        #endif
-                    }
+                MACRO_ENFORCE((current & Internal::READ_WRITE_LOCK_WRITER_BIT) == 0);
+                MACRO_ENFORCE((current & Internal::READ_WRITE_LOCK_READER_MASK) > 0);
 
-                    return true;
+                if (primitive::Atomic32_tryset(state, current - 1, current, primitive::Atomic_MemoryOrder::RELEASE)) {
+                    #if defined(__wasm_atomics__) || defined(__EMSCRIPTEN_PTHREADS__)
+                        __builtin_wasm_memory_atomic_notify((int*) state, 0x7FFFFFFF);
+                    #endif
+
+                    return;
                 }
             }
         #else
-            return pthread_rwlock_unlock((pthread_rwlock_t*) inSelf->storage) == 0;
+            const int unlocked = pthread_rwlock_unlock((pthread_rwlock_t*) inSelf->storage);
+            MACRO_ENFORCE(unlocked == 0);
         #endif
     }
     auto ReadWriteLock_tryreadlock(struct ReadWriteLock* const inSelf) -> bool {
-        assert(inSelf && inSelf->valid);
-        if (!inSelf || !inSelf->valid) {
-            return false;
-        }
+        MACRO_ENFORCE(inSelf);
+        MACRO_ENFORCE(inSelf->valid);
 
         #ifdef _WIN32
             return TryAcquireSRWLockShared((SRWLOCK*) inSelf->storage) != 0;
@@ -163,23 +158,19 @@ namespace Nadir::src::sync::primitive::lock {
         #endif
     }
 
-    auto ReadWriteLock_writelock(struct ReadWriteLock* const inSelf) -> bool {
-        assert(inSelf && inSelf->valid);
-        if (!inSelf || !inSelf->valid) {
-            return false;
-        }
+    auto ReadWriteLock_writelock(struct ReadWriteLock* const inSelf) -> void {
+        MACRO_ENFORCE(inSelf);
+        MACRO_ENFORCE(inSelf->valid);
 
         #ifdef _WIN32
             AcquireSRWLockExclusive((SRWLOCK*) inSelf->storage);
-
-            return true;
         #elif defined(__wasm__)
             auto* const state = (u32*) inSelf->storage;
 
             u32 spinCount = 0;
             while (true) {
                 if (primitive::Atomic32_tryset(state, Internal::READ_WRITE_LOCK_WRITER_BIT, 0, primitive::Atomic_MemoryOrder::ACQUIRE)) {
-                    return true;
+                    return;
                 }
 
                 if (spinCount < Internal::READ_WRITE_LOCK_SPIN_LIMIT) {
@@ -194,37 +185,33 @@ namespace Nadir::src::sync::primitive::lock {
                 }
             }
         #else
-            return pthread_rwlock_wrlock((pthread_rwlock_t*) inSelf->storage) == 0;
+            const int locked = pthread_rwlock_wrlock((pthread_rwlock_t*) inSelf->storage);
+            MACRO_ENFORCE(locked == 0);
         #endif
     }
-    auto ReadWriteLock_writeunlock(struct ReadWriteLock* const inSelf) -> bool {
-        assert(inSelf && inSelf->valid);
-        if (!inSelf || !inSelf->valid) {
-            return false;
-        }
+    auto ReadWriteLock_writeunlock(struct ReadWriteLock* const inSelf) -> void {
+        MACRO_ENFORCE(inSelf);
+        MACRO_ENFORCE(inSelf->valid);
 
         #ifdef _WIN32
             ReleaseSRWLockExclusive((SRWLOCK*) inSelf->storage);
-
-            return true;
         #elif defined(__wasm__)
             auto* const state = (u32*) inSelf->storage;
+            MACRO_ENFORCE(primitive::Atomic32_get(state, primitive::Atomic_MemoryOrder::RELAXED) == Internal::READ_WRITE_LOCK_WRITER_BIT);
+
             primitive::Atomic32_set(state, 0, primitive::Atomic_MemoryOrder::RELEASE);
 
             #if defined(__wasm_atomics__) || defined(__EMSCRIPTEN_PTHREADS__)
                 __builtin_wasm_memory_atomic_notify((int*) state, 0x7FFFFFFF);
             #endif
-
-            return true;
         #else
-            return pthread_rwlock_unlock((pthread_rwlock_t*) inSelf->storage) == 0;
+            const int unlocked = pthread_rwlock_unlock((pthread_rwlock_t*) inSelf->storage);
+            MACRO_ENFORCE(unlocked == 0);
         #endif
     }
     auto ReadWriteLock_trywritelock(struct ReadWriteLock* const inSelf) -> bool {
-        assert(inSelf && inSelf->valid);
-        if (!inSelf || !inSelf->valid) {
-            return false;
-        }
+        MACRO_ENFORCE(inSelf);
+        MACRO_ENFORCE(inSelf->valid);
 
         #ifdef _WIN32
             return TryAcquireSRWLockExclusive((SRWLOCK*) inSelf->storage) != 0;

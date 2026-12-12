@@ -83,6 +83,62 @@ namespace Nadir::test::chrono::primitive {
                         }
                         LOGGER_LOG("✔ 已通过");
                     }
+
+                    LOGGER_INDENT_BLOCK("tous 负值向零截断") {
+                        if (include::chrono::primitive::Duration(-1000).tous() != -1) {
+                            LOGGER_LOG("❌ Duration(-1000).tous() 返回 %lld，期望 -1", include::chrono::primitive::Duration(-1000).tous());
+                            abort();
+                        }
+                        if (include::chrono::primitive::Duration(-2500).tous() != -2) {
+                            LOGGER_LOG("❌ Duration(-2500).tous() 返回 %lld，期望 -2", include::chrono::primitive::Duration(-2500).tous());
+                            abort();
+                        }
+                        if (include::chrono::primitive::Duration(-999).tous() != 0) {
+                            LOGGER_LOG("❌ Duration(-999).tous() 返回 %lld，期望 0", include::chrono::primitive::Duration(-999).tous());
+                            abort();
+                        }
+                        LOGGER_LOG("✔ 已通过");
+                    }
+
+                    LOGGER_INDENT_BLOCK("toms 负值向零截断") {
+                        if (include::chrono::primitive::Duration(-1000000).toms() != -1) {
+                            LOGGER_LOG("❌ Duration(-1000000).toms() 返回 %lld，期望 -1", include::chrono::primitive::Duration(-1000000).toms());
+                            abort();
+                        }
+                        if (include::chrono::primitive::Duration(-2500000).toms() != -2) {
+                            LOGGER_LOG("❌ Duration(-2500000).toms() 返回 %lld，期望 -2", include::chrono::primitive::Duration(-2500000).toms());
+                            abort();
+                        }
+                        if (include::chrono::primitive::Duration(-999999).toms() != 0) {
+                            LOGGER_LOG("❌ Duration(-999999).toms() 返回 %lld，期望 0", include::chrono::primitive::Duration(-999999).toms());
+                            abort();
+                        }
+                        LOGGER_LOG("✔ 已通过");
+                    }
+
+                    LOGGER_INDENT_BLOCK("fromus 与 tous 互逆") {
+                        if (include::chrono::primitive::Duration::fromus(7).tous() != 7) {
+                            LOGGER_LOG("❌ fromus(7).tous() 不为 7");
+                            abort();
+                        }
+                        if (include::chrono::primitive::Duration::fromus(-7).tous() != -7) {
+                            LOGGER_LOG("❌ fromus(-7).tous() 不为 -7");
+                            abort();
+                        }
+                        LOGGER_LOG("✔ 已通过");
+                    }
+
+                    LOGGER_INDENT_BLOCK("fromms 与 toms 互逆") {
+                        if (include::chrono::primitive::Duration::fromms(7).toms() != 7) {
+                            LOGGER_LOG("❌ fromms(7).toms() 不为 7");
+                            abort();
+                        }
+                        if (include::chrono::primitive::Duration::fromms(-7).toms() != -7) {
+                            LOGGER_LOG("❌ fromms(-7).toms() 不为 -7");
+                            abort();
+                        }
+                        LOGGER_LOG("✔ 已通过");
+                    }
                 }
             }
             auto testArithmetic() -> void {
@@ -112,6 +168,27 @@ namespace Nadir::test::chrono::primitive {
 
                         if (duration.tons() != -5000) {
                             LOGGER_LOG("❌ neg 结果 %lld，期望 -5000", duration.tons());
+                            abort();
+                        }
+                        LOGGER_LOG("✔ 已通过");
+                    }
+
+                    LOGGER_INDENT_BLOCK("add 与 sub 互逆") {
+                        const include::chrono::primitive::Duration original(7000);
+                        const include::chrono::primitive::Duration delta(2500);
+
+                        if (!original.add(delta).sub(delta).equal(original)) {
+                            LOGGER_LOG("❌ (a + b) - b 不等于 a");
+                            abort();
+                        }
+                        LOGGER_LOG("✔ 已通过");
+                    }
+
+                    LOGGER_INDENT_BLOCK("neg 两次回到原值") {
+                        const include::chrono::primitive::Duration original(-7000);
+
+                        if (!original.neg().neg().equal(original)) {
+                            LOGGER_LOG("❌ -(-a) 不等于 a");
                             abort();
                         }
                         LOGGER_LOG("✔ 已通过");
@@ -151,6 +228,17 @@ namespace Nadir::test::chrono::primitive {
                         }
                         if (include::chrono::primitive::Duration(100).greater(include::chrono::primitive::Duration(200))) {
                             LOGGER_LOG("❌ 100 greater 200 返回 true");
+                            abort();
+                        }
+                        LOGGER_LOG("✔ 已通过");
+                    }
+
+                    LOGGER_INDENT_BLOCK("顺序与差一致") {
+                        const include::chrono::primitive::Duration left(1000);
+                        const include::chrono::primitive::Duration right(3000);
+
+                        if (left.less(right) != right.sub(left).greater(include::chrono::primitive::Duration(0))) {
+                            LOGGER_LOG("❌ a < b 与 b - a > 0 不一致");
                             abort();
                         }
                         LOGGER_LOG("✔ 已通过");

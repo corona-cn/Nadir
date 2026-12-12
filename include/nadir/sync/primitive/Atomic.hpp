@@ -1,4 +1,5 @@
 #pragma once
+#include "../../../../common/CommonPrimitive.hpp"
 #include "../../../../src/nadir/sync/primitive/Atomic.hpp"
 
 namespace Nadir::include::sync::primitive {

@@ -57,6 +57,17 @@ namespace Nadir::test::chrono::primitive {
                         }
                         LOGGER_LOG("✔ 已通过");
                     }
+
+                    LOGGER_INDENT_BLOCK("add 与 sub 互逆") {
+                        const include::chrono::primitive::MonotonicInstant original(7000);
+                        const include::chrono::primitive::Duration delta(2500);
+
+                        if (!original.add(delta).sub(delta).equal(original)) {
+                            LOGGER_LOG("❌ (i + d) - d 不等于 i");
+                            abort();
+                        }
+                        LOGGER_LOG("✔ 已通过");
+                    }
                 }
             }
             auto testDiff() -> void {
@@ -76,6 +87,27 @@ namespace Nadir::test::chrono::primitive {
 
                         if (duration.tons() != -2000) {
                             LOGGER_LOG("❌ diff 结果 %lld，期望 -2000", duration.tons());
+                            abort();
+                        }
+                        LOGGER_LOG("✔ 已通过");
+                    }
+
+                    LOGGER_INDENT_BLOCK("自减为零") {
+                        const include::chrono::primitive::MonotonicInstant instant(3000);
+
+                        if (!instant.diff(instant).equal(include::chrono::primitive::Duration(0))) {
+                            LOGGER_LOG("❌ i.diff(i) 不为零");
+                            abort();
+                        }
+                        LOGGER_LOG("✔ 已通过");
+                    }
+
+                    LOGGER_INDENT_BLOCK("反对称") {
+                        const include::chrono::primitive::MonotonicInstant left(3000);
+                        const include::chrono::primitive::MonotonicInstant right(1000);
+
+                        if (!left.diff(right).equal(right.diff(left).neg())) {
+                            LOGGER_LOG("❌ i.diff(j) 不等于 -j.diff(i)");
                             abort();
                         }
                         LOGGER_LOG("✔ 已通过");
@@ -103,6 +135,17 @@ namespace Nadir::test::chrono::primitive {
                     LOGGER_INDENT_BLOCK("greater") {
                         if (!include::chrono::primitive::MonotonicInstant(200).greater(include::chrono::primitive::MonotonicInstant(100))) {
                             LOGGER_LOG("❌ greater 返回 false");
+                            abort();
+                        }
+                        LOGGER_LOG("✔ 已通过");
+                    }
+
+                    LOGGER_INDENT_BLOCK("顺序与 diff 符号一致") {
+                        const include::chrono::primitive::MonotonicInstant left(100);
+                        const include::chrono::primitive::MonotonicInstant right(200);
+
+                        if (left.less(right) != left.diff(right).less(include::chrono::primitive::Duration(0))) {
+                            LOGGER_LOG("❌ i < j 与 i.diff(j) < 0 不一致");
                             abort();
                         }
                         LOGGER_LOG("✔ 已通过");

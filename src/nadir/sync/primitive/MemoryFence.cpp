@@ -15,6 +15,8 @@ namespace Nadir::src::sync::primitive {
             #elif defined(_M_ARM)
                 _ReadWriteBarrier();
                 __dmb(_ARM_BARRIER_ISH);
+            #else
+                #error "MemoryFence is not implemented for this MSVC architecture."
             #endif
         #else
             __atomic_thread_fence(__ATOMIC_ACQUIRE);
@@ -30,6 +32,8 @@ namespace Nadir::src::sync::primitive {
             #elif defined(_M_ARM)
                 _ReadWriteBarrier();
                 __dmb(_ARM_BARRIER_ISH);
+            #else
+                #error "MemoryFence is not implemented for this MSVC architecture."
             #endif
         #else
             __atomic_thread_fence(__ATOMIC_RELEASE);
@@ -45,6 +49,8 @@ namespace Nadir::src::sync::primitive {
             #elif defined(_M_ARM)
                 _ReadWriteBarrier();
                 __dmb(_ARM_BARRIER_ISH);
+            #else
+                #error "MemoryFence is not implemented for this MSVC architecture."
             #endif
         #else
             __atomic_thread_fence(__ATOMIC_ACQ_REL);
@@ -61,6 +67,8 @@ namespace Nadir::src::sync::primitive {
             #elif defined(_M_ARM)
                 _ReadWriteBarrier();
                 __dmb(_ARM_BARRIER_ISH);
+            #else
+                #error "MemoryFence is not implemented for this MSVC architecture."
             #endif
         #else
             __atomic_thread_fence(__ATOMIC_SEQ_CST);

@@ -114,6 +114,7 @@ if(PROJECT_IS_TOP_LEVEL)
 		include/nadir/chrono/primitive/RealtimeInstant.hpp
 		include/nadir/sync/primitive/Permit.hpp
 		include/nadir/sync/pattern/latch/Latch.hpp
+		include/nadir/exec/primitive/machine/Machine.hpp
 		test/nadir/sync/primitive/Screener.cpp
 		test/nadir/sync/primitive/Permit.cpp
 		test/nadir/sync/primitive/Muster.cpp
@@ -132,7 +133,6 @@ if(PROJECT_IS_TOP_LEVEL)
 		test/nadir/chrono/primitive/RealtimeInstant.cpp
 		test/nadir/chrono/primitive/clock/MonotonicClock.cpp
 		test/nadir/chrono/primitive/clock/RealtimeClock.cpp
-		include/nadir/exec/primitive/machine/Machine.hpp
 		test/nadir/exec/primitive/machine/Machine.cpp
 	)
 endif()

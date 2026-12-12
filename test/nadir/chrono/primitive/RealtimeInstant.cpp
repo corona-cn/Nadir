@@ -22,14 +22,13 @@ namespace Nadir::test::chrono::primitive {
             }
             auto testNow() -> void {
                 LOGGER_INDENT_BLOCK("now") {
-                    LOGGER_INDENT_BLOCK("两次调用单调不减") {
-                        const include::chrono::primitive::RealtimeInstant first = include::chrono::primitive::RealtimeInstant::now();
-                        const include::chrono::primitive::RealtimeInstant second = include::chrono::primitive::RealtimeInstant::now();
+                    LOGGER_INDENT_BLOCK("落在合理的时间区间") {
+                        const include::chrono::primitive::RealtimeInstant instant = include::chrono::primitive::RealtimeInstant::now();
 
-                        LOGGER_LOG("first = %lld，second = %lld", first.tons(), second.tons());
+                        LOGGER_LOG("now = %lld", instant.tons());
 
-                        if (first > second) {
-                            LOGGER_LOG("❌ 两次 now 出现回退");
+                        if (instant.tons() < 1577836800000000000LL || instant.tons() > 4102444800000000000LL) {
+                            LOGGER_LOG("❌ now = %lld，不在 2020 到 2100 之间", instant.tons());
                             abort();
                         }
                         LOGGER_LOG("✔ 已通过");
@@ -57,6 +56,17 @@ namespace Nadir::test::chrono::primitive {
                         }
                         LOGGER_LOG("✔ 已通过");
                     }
+
+                    LOGGER_INDENT_BLOCK("add 与 sub 互逆") {
+                        const include::chrono::primitive::RealtimeInstant original(7000);
+                        const include::chrono::primitive::Duration delta(2500);
+
+                        if (!original.add(delta).sub(delta).equal(original)) {
+                            LOGGER_LOG("❌ (i + d) - d 不等于 i");
+                            abort();
+                        }
+                        LOGGER_LOG("✔ 已通过");
+                    }
                 }
             }
             auto testDiff() -> void {
@@ -76,6 +86,27 @@ namespace Nadir::test::chrono::primitive {
 
                         if (duration.tons() != -2000) {
                             LOGGER_LOG("❌ diff 结果 %lld", duration.tons());
+                            abort();
+                        }
+                        LOGGER_LOG("✔ 已通过");
+                    }
+
+                    LOGGER_INDENT_BLOCK("自减为零") {
+                        const include::chrono::primitive::RealtimeInstant instant(3000);
+
+                        if (!instant.diff(instant).equal(include::chrono::primitive::Duration(0))) {
+                            LOGGER_LOG("❌ i.diff(i) 不为零");
+                            abort();
+                        }
+                        LOGGER_LOG("✔ 已通过");
+                    }
+
+                    LOGGER_INDENT_BLOCK("反对称") {
+                        const include::chrono::primitive::RealtimeInstant left(3000);
+                        const include::chrono::primitive::RealtimeInstant right(1000);
+
+                        if (!left.diff(right).equal(right.diff(left).neg())) {
+                            LOGGER_LOG("❌ i.diff(j) 不等于 -j.diff(i)");
                             abort();
                         }
                         LOGGER_LOG("✔ 已通过");
@@ -103,6 +134,17 @@ namespace Nadir::test::chrono::primitive {
                     LOGGER_INDENT_BLOCK("greater") {
                         if (!include::chrono::primitive::RealtimeInstant(200).greater(include::chrono::primitive::RealtimeInstant(100))) {
                             LOGGER_LOG("❌ greater 返回 false");
+                            abort();
+                        }
+                        LOGGER_LOG("✔ 已通过");
+                    }
+
+                    LOGGER_INDENT_BLOCK("顺序与 diff 符号一致") {
+                        const include::chrono::primitive::RealtimeInstant left(100);
+                        const include::chrono::primitive::RealtimeInstant right(200);
+
+                        if (left.less(right) != left.diff(right).less(include::chrono::primitive::Duration(0))) {
+                            LOGGER_LOG("❌ i < j 与 i.diff(j) < 0 不一致");
                             abort();
                         }
                         LOGGER_LOG("✔ 已通过");

@@ -1,4 +1,5 @@
 #pragma once
+#include "../../../../common/CommonPrimitive.hpp"
 #include "../../../../src/nadir/chrono/primitive/Duration.hpp"
 
 namespace Nadir::include::chrono::primitive {

@@ -1,4 +1,5 @@
 #pragma once
+#include "../../../../common/CommonPrimitive.hpp"
 #include "../../../../src/nadir/chrono/primitive/MonotonicInstant.hpp"
 #include "Duration.hpp"
 
