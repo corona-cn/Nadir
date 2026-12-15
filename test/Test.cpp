@@ -28,6 +28,8 @@ namespace Nadir::test::chrono::primitive { auto RealtimeInstant_test() -> void; 
 namespace Nadir::test::chrono::primitive::clock { auto MonotonicClock_test() -> void; }
 namespace Nadir::test::chrono::primitive::clock { auto RealtimeClock_test() -> void; }
 
+namespace Nadir::test::number::primitive::multiprecision { auto BigInt_test() -> void; }
+
 int main(void) {
     SetConsoleOutputCP(CP_UTF8);
     CommonLogger::setRoot(PROJECT_SOURCE_DIR);

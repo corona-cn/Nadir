@@ -75,7 +75,7 @@ namespace CommonLogger {
         }
 
         if (inIndented) {
-            for (u32 index = 0; index < indentLevel && used + 3 < sizeof(buffer); index++) {
+            for (u32 index = 0; index < indentLevel && used + 3 < sizeof(buffer); ++index) {
                 buffer[used++] = ' ';
                 buffer[used++] = ' ';
                 buffer[used++] = '|';

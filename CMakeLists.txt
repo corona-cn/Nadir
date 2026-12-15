@@ -84,6 +84,9 @@ add_library(Nadir STATIC
 	src/nadir/exec/primitive/machine/Machine.hpp
 	src/nadir/exec/primitive/machine/Machine.cpp
 	include/nadir/exec/primitive/machine/Machine.hpp
+	src/nadir/number/primitive/multiprecision/BigInt.hpp
+	src/nadir/number/primitive/multiprecision/BigInt.cpp
+	include/nadir/number/primitive/multiprecision/BigInt.hpp
 )
 target_include_directories(Nadir PUBLIC
 	${CMAKE_CURRENT_SOURCE_DIR}/include
@@ -134,6 +137,8 @@ if(PROJECT_IS_TOP_LEVEL)
 		test/nadir/chrono/primitive/clock/MonotonicClock.cpp
 		test/nadir/chrono/primitive/clock/RealtimeClock.cpp
 		test/nadir/exec/primitive/machine/Machine.cpp
+		include/nadir/number/primitive/multiprecision/BigInt.hpp
+		test/nadir/number/primitive/multiprecision/BigInt.cpp
 	)
 endif()
 
@@ -161,6 +166,7 @@ if(PROJECT_IS_TOP_LEVEL)
 		include/nadir/sync/primitive/Permit.hpp
 		include/nadir/sync/pattern/latch/Latch.hpp
 		include/nadir/exec/primitive/machine/Machine.hpp
+		include/nadir/number/primitive/multiprecision/BigInt.hpp
 	)
 endif()
 
