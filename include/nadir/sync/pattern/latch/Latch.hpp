@@ -42,3 +42,6 @@ namespace Nadir::include::sync::pattern::latch {
             struct src::sync::pattern::latch::Latch storage;
     };
 }
+
+
+using Latch = class Nadir::include::sync::pattern::latch::Latch;

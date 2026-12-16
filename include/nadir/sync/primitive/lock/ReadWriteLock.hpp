@@ -43,3 +43,6 @@ namespace Nadir::include::sync::primitive::lock {
             struct src::sync::primitive::lock::ReadWriteLock storage;
     };
 }
+
+
+using ReadWriteLock = class Nadir::include::sync::primitive::lock::ReadWriteLock;

@@ -33,3 +33,6 @@ namespace Nadir::include::sync::primitive::lock {
             struct src::sync::primitive::lock::BlockingLock storage;
     };
 }
+
+
+using BlockingLock = class Nadir::include::sync::primitive::lock::BlockingLock;

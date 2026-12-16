@@ -13,7 +13,7 @@ namespace Nadir::test::sync::pattern::once {
         namespace Internal {
             namespace {
                 struct OccupyContext {
-                    include::sync::pattern::once::OnceCell* cell;
+                    OnceCell* cell;
                     bool entered;
                     bool returned;
                     bool occupied;
@@ -22,16 +22,16 @@ namespace Nadir::test::sync::pattern::once {
                 auto occupyThread(void* inExternal) -> void {
                     auto* const context = (OccupyContext*) inExternal;
 
-                    include::sync::primitive::AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
                     context->occupied = context->cell->occupy();
-                    include::sync::primitive::AtomicBool::set(&context->returned, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->returned, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
                 }
             }
 
             namespace {
                 struct OccupySealContext {
-                    include::sync::pattern::once::OnceCell* cell;
-                    include::sync::primitive::Muster* muster;
+                    OnceCell* cell;
+                    Muster* muster;
                     bool occupied;
                 };
 
@@ -50,7 +50,7 @@ namespace Nadir::test::sync::pattern::once {
             auto testLifetime() -> void {
                 LOGGER_INDENT_BLOCK("生命周期") {
                     LOGGER_INDENT_BLOCK("构造后为 VACANT") {
-                        include::sync::pattern::once::OnceCell cell;
+                        OnceCell cell;
 
                         if (cell.state() != src::sync::pattern::once::OnceCell::State::VACANT) {
                             LOGGER_LOG("❌ 构造后 state 不是 VACANT");
@@ -60,7 +60,7 @@ namespace Nadir::test::sync::pattern::once {
                     }
 
                     LOGGER_INDENT_BLOCK("无等待者时析构") {
-                        include::sync::pattern::once::OnceCell cell;
+                        OnceCell cell;
 
                         LOGGER_LOG("✔ 已通过");
                     }
@@ -69,7 +69,7 @@ namespace Nadir::test::sync::pattern::once {
             auto testOccupy() -> void {
                 LOGGER_INDENT_BLOCK("occupy") {
                     LOGGER_INDENT_BLOCK("VACANT 时成功并转为 OCCUPIED") {
-                        include::sync::pattern::once::OnceCell cell;
+                        OnceCell cell;
 
                         if (!cell.occupy()) {
                             LOGGER_LOG("❌ VACANT 时 occupy 返回 false");
@@ -83,23 +83,23 @@ namespace Nadir::test::sync::pattern::once {
                     }
 
                     LOGGER_INDENT_BLOCK("已 OCCUPIED 时阻塞到 seal") {
-                        include::sync::pattern::once::OnceCell cell;
+                        OnceCell cell;
                         OccupyContext context = { &cell, false, false, false };
 
                         cell.occupy();
                         LOGGER_LOG("主线程已占用");
 
-                        include::exec::primitive::thread::Thread worker;
+                        Thread worker;
                         worker.start(&occupyThread, &context);
 
-                        while (!include::sync::primitive::AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             include::exec::primitive::thread::CurrentThread::yield();
                         }
                         LOGGER_LOG("worker 已进入 occupy");
 
-                        include::exec::primitive::thread::CurrentThread::sleep(include::chrono::primitive::Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(10));
 
-                        if (include::sync::primitive::AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        if (AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 已 OCCUPIED 时 worker 却已返回");
                             abort();
                         }
@@ -120,10 +120,10 @@ namespace Nadir::test::sync::pattern::once {
 
                     LOGGER_INDENT_BLOCK("两个线程竞争恰好一个成功") {
                         constexpr u32 count = 2;
-                        include::sync::pattern::once::OnceCell cell;
-                        include::sync::primitive::Muster muster(count);
+                        OnceCell cell;
+                        Muster muster(count);
                         OccupySealContext contexts[count];
-                        include::exec::primitive::thread::Thread workers[count];
+                        Thread workers[count];
 
                         LOGGER_LOG("%u 个线程同时 occupy", count);
 
@@ -158,7 +158,7 @@ namespace Nadir::test::sync::pattern::once {
                     }
 
                     LOGGER_INDENT_BLOCK("已 SEALED 时立即返回 false") {
-                        include::sync::pattern::once::OnceCell cell;
+                        OnceCell cell;
 
                         cell.occupy();
                         cell.seal();
@@ -175,7 +175,7 @@ namespace Nadir::test::sync::pattern::once {
             auto testSeal() -> void {
                 LOGGER_INDENT_BLOCK("seal") {
                     LOGGER_INDENT_BLOCK("OCCUPIED 时成功并转为 SEALED") {
-                        include::sync::pattern::once::OnceCell cell;
+                        OnceCell cell;
 
                         cell.occupy();
                         if (!cell.seal()) {
@@ -190,7 +190,7 @@ namespace Nadir::test::sync::pattern::once {
                     }
 
                     LOGGER_INDENT_BLOCK("VACANT 时返回 false") {
-                        include::sync::pattern::once::OnceCell cell;
+                        OnceCell cell;
 
                         if (cell.seal()) {
                             LOGGER_LOG("❌ VACANT 时 seal 返回 true");
@@ -204,7 +204,7 @@ namespace Nadir::test::sync::pattern::once {
                     }
 
                     LOGGER_INDENT_BLOCK("已 SEALED 时返回 false") {
-                        include::sync::pattern::once::OnceCell cell;
+                        OnceCell cell;
 
                         cell.occupy();
                         cell.seal();
@@ -220,7 +220,7 @@ namespace Nadir::test::sync::pattern::once {
             auto testState() -> void {
                 LOGGER_INDENT_BLOCK("state") {
                     LOGGER_INDENT_BLOCK("按 occupy 与 seal 依次推进") {
-                        include::sync::pattern::once::OnceCell cell;
+                        OnceCell cell;
 
                         if (cell.state() != src::sync::pattern::once::OnceCell::State::VACANT) {
                             LOGGER_LOG("❌ 初始 state 不是 VACANT");

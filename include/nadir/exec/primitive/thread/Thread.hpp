@@ -40,3 +40,6 @@ namespace Nadir::include::exec::primitive::thread {
             struct src::exec::primitive::thread::Thread storage;
     };
 }
+
+
+using Thread = class Nadir::include::exec::primitive::thread::Thread;

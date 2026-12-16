@@ -28,3 +28,6 @@ namespace Nadir::include::sync::primitive {
             struct src::sync::primitive::Muster storage;
     };
 }
+
+
+using Muster = class Nadir::include::sync::primitive::Muster;

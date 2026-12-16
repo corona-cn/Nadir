@@ -532,3 +532,12 @@ namespace Nadir::include::sync::primitive {
             bool storage;
     };
 }
+
+
+using Atomic8 = class Nadir::include::sync::primitive::Atomic8;
+using Atomic16 = class Nadir::include::sync::primitive::Atomic16;
+using Atomic32 = class Nadir::include::sync::primitive::Atomic32;
+using Atomic64 = class Nadir::include::sync::primitive::Atomic64;
+template <typename Type>
+using AtomicPtr = class Nadir::include::sync::primitive::AtomicPtr<Type>;
+using AtomicBool = class Nadir::include::sync::primitive::AtomicBool;

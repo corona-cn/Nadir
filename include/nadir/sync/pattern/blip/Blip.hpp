@@ -45,3 +45,6 @@ namespace Nadir::include::sync::pattern::blip {
             struct src::sync::pattern::blip::Blip storage;
     };
 }
+
+
+using Blip = class Nadir::include::sync::pattern::blip::Blip;

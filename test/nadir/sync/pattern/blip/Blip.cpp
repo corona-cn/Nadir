@@ -13,7 +13,7 @@ namespace Nadir::test::sync::pattern::blip {
         namespace Internal {
             namespace {
                 struct CatchContext {
-                    include::sync::pattern::blip::Blip* blip;
+                    Blip* blip;
                     bool entered;
                     bool returned;
                     bool caught;
@@ -22,16 +22,16 @@ namespace Nadir::test::sync::pattern::blip {
                 auto catchThread(void* inExternal) -> void {
                     auto* const context = (CatchContext*) inExternal;
 
-                    include::sync::primitive::AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
                     context->caught = context->blip->catchop();
-                    include::sync::primitive::AtomicBool::set(&context->returned, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->returned, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
                 }
             }
 
             namespace {
                 struct CatchForContext {
-                    include::sync::pattern::blip::Blip* blip;
-                    include::chrono::primitive::Duration timeout;
+                    Blip* blip;
+                    Duration timeout;
                     bool entered;
                     bool caught;
                 };
@@ -39,15 +39,15 @@ namespace Nadir::test::sync::pattern::blip {
                 auto catchForThread(void* inExternal) -> void {
                     auto* const context = (CatchForContext*) inExternal;
 
-                    include::sync::primitive::AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
                     context->caught = context->blip->catchfor(context->timeout);
                 }
             }
 
             namespace {
                 struct CatchUntilContext {
-                    include::sync::pattern::blip::Blip* blip;
-                    include::chrono::primitive::MonotonicInstant deadline;
+                    Blip* blip;
+                    MonotonicInstant deadline;
                     bool entered;
                     bool caught;
                 };
@@ -55,7 +55,7 @@ namespace Nadir::test::sync::pattern::blip {
                 auto catchUntilThread(void* inExternal) -> void {
                     auto* const context = (CatchUntilContext*) inExternal;
 
-                    include::sync::primitive::AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
                     context->caught = context->blip->catchuntil(context->deadline);
                 }
             }
@@ -63,7 +63,7 @@ namespace Nadir::test::sync::pattern::blip {
             auto testLifetime() -> void {
                 LOGGER_INDENT_BLOCK("生命周期") {
                     LOGGER_INDENT_BLOCK("构造后 pending 为 false") {
-                        include::sync::pattern::blip::Blip blip;
+                        Blip blip;
 
                         if (blip.peek()) {
                             LOGGER_LOG("❌ 构造后 peek 返回 true");
@@ -73,7 +73,7 @@ namespace Nadir::test::sync::pattern::blip {
                     }
 
                     LOGGER_INDENT_BLOCK("无等待者时析构") {
-                        include::sync::pattern::blip::Blip blip;
+                        Blip blip;
 
                         blip.raise();
                         blip.clear();
@@ -84,7 +84,7 @@ namespace Nadir::test::sync::pattern::blip {
             auto testRaise() -> void {
                 LOGGER_INDENT_BLOCK("raise") {
                     LOGGER_INDENT_BLOCK("未置起时返回 true 并置起") {
-                        include::sync::pattern::blip::Blip blip;
+                        Blip blip;
 
                         if (!blip.raise()) {
                             LOGGER_LOG("❌ 未置起时 raise 返回 false");
@@ -98,7 +98,7 @@ namespace Nadir::test::sync::pattern::blip {
                     }
 
                     LOGGER_INDENT_BLOCK("已置起时返回 false") {
-                        include::sync::pattern::blip::Blip blip;
+                        Blip blip;
 
                         blip.raise();
                         if (blip.raise()) {
@@ -112,7 +112,7 @@ namespace Nadir::test::sync::pattern::blip {
             auto testClear() -> void {
                 LOGGER_INDENT_BLOCK("clear") {
                     LOGGER_INDENT_BLOCK("已置起时返回 true 并清掉") {
-                        include::sync::pattern::blip::Blip blip;
+                        Blip blip;
 
                         blip.raise();
                         if (!blip.clear()) {
@@ -127,7 +127,7 @@ namespace Nadir::test::sync::pattern::blip {
                     }
 
                     LOGGER_INDENT_BLOCK("未置起时返回 false") {
-                        include::sync::pattern::blip::Blip blip;
+                        Blip blip;
 
                         if (blip.clear()) {
                             LOGGER_LOG("❌ 未置起时 clear 返回 true");
@@ -140,7 +140,7 @@ namespace Nadir::test::sync::pattern::blip {
             auto testPeek() -> void {
                 LOGGER_INDENT_BLOCK("peek") {
                     LOGGER_INDENT_BLOCK("反映 raise 与 clear") {
-                        include::sync::pattern::blip::Blip blip;
+                        Blip blip;
 
                         if (blip.peek()) {
                             LOGGER_LOG("❌ 初始 peek 为 true");
@@ -163,7 +163,7 @@ namespace Nadir::test::sync::pattern::blip {
             auto testCatch() -> void {
                 LOGGER_INDENT_BLOCK("catchop") {
                     LOGGER_INDENT_BLOCK("已置起时立即返回 true 并消耗") {
-                        include::sync::pattern::blip::Blip blip;
+                        Blip blip;
 
                         blip.raise();
                         if (!blip.catchop()) {
@@ -178,20 +178,20 @@ namespace Nadir::test::sync::pattern::blip {
                     }
 
                     LOGGER_INDENT_BLOCK("未置起时阻塞到 raise") {
-                        include::sync::pattern::blip::Blip blip;
+                        Blip blip;
                         CatchContext context = { &blip, false, false, false };
 
-                        include::exec::primitive::thread::Thread worker;
+                        Thread worker;
                         worker.start(&catchThread, &context);
 
-                        while (!include::sync::primitive::AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             include::exec::primitive::thread::CurrentThread::yield();
                         }
                         LOGGER_LOG("worker 已进入 catchop");
 
-                        include::exec::primitive::thread::CurrentThread::sleep(include::chrono::primitive::Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(10));
 
-                        if (include::sync::primitive::AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        if (AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 未置起时 worker 却已返回");
                             abort();
                         }
@@ -211,9 +211,9 @@ namespace Nadir::test::sync::pattern::blip {
 
                     LOGGER_INDENT_BLOCK("一次 raise 只让一个 catchop 成功") {
                         constexpr u32 count = 2;
-                        include::sync::pattern::blip::Blip blip;
+                        Blip blip;
                         CatchContext contexts[count];
-                        include::exec::primitive::thread::Thread workers[count];
+                        Thread workers[count];
 
                         LOGGER_LOG("准备 %u 个等待者", count);
 
@@ -226,23 +226,23 @@ namespace Nadir::test::sync::pattern::blip {
                         }
 
                         for (u32 index = 0; index < count; index++) {
-                            while (!include::sync::primitive::AtomicBool::get(&contexts[index].entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                            while (!AtomicBool::get(&contexts[index].entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                                 include::exec::primitive::thread::CurrentThread::yield();
                             }
                         }
                         LOGGER_LOG("%u 个等待者全部进入 catchop", count);
 
-                        include::exec::primitive::thread::CurrentThread::sleep(include::chrono::primitive::Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(10));
 
                         blip.raise();
                         LOGGER_LOG("已 raise 一次");
 
-                        include::exec::primitive::thread::CurrentThread::sleep(include::chrono::primitive::Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(10));
 
                         u32 returned = 0;
                         u32 caught = 0;
                         for (u32 index = 0; index < count; index++) {
-                            if (include::sync::primitive::AtomicBool::get(&contexts[index].returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                            if (AtomicBool::get(&contexts[index].returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                                 returned++;
                                 if (contexts[index].caught) {
                                     caught++;
@@ -269,10 +269,10 @@ namespace Nadir::test::sync::pattern::blip {
             auto testCatchFor() -> void {
                 LOGGER_INDENT_BLOCK("catchfor") {
                     LOGGER_INDENT_BLOCK("已置起时立即返回 true") {
-                        include::sync::pattern::blip::Blip blip;
+                        Blip blip;
 
                         blip.raise();
-                        if (!blip.catchfor(include::chrono::primitive::Duration::fromms(100))) {
+                        if (!blip.catchfor(Duration::fromms(100))) {
                             LOGGER_LOG("❌ 已置起时 catchfor 返回 false");
                             abort();
                         }
@@ -280,13 +280,13 @@ namespace Nadir::test::sync::pattern::blip {
                     }
 
                     LOGGER_INDENT_BLOCK("超时返回 false") {
-                        include::sync::pattern::blip::Blip blip;
+                        Blip blip;
 
                         LOGGER_LOG("未置起，超时 20ms");
 
-                        const auto before = include::chrono::primitive::MonotonicInstant::now();
-                        const bool caught = blip.catchfor(include::chrono::primitive::Duration::fromms(20));
-                        const auto elapsed = include::chrono::primitive::MonotonicInstant::now().diff(before);
+                        const auto before = MonotonicInstant::now();
+                        const bool caught = blip.catchfor(Duration::fromms(20));
+                        const auto elapsed = MonotonicInstant::now().diff(before);
 
                         LOGGER_LOG("返回 %s，实际等待 %lld 纳秒", caught ? "true" : "false", elapsed.tons());
 
@@ -302,18 +302,18 @@ namespace Nadir::test::sync::pattern::blip {
                     }
 
                     LOGGER_INDENT_BLOCK("超时前 raise 返回 true") {
-                        include::sync::pattern::blip::Blip blip;
-                        CatchForContext context = { &blip, include::chrono::primitive::Duration::fromms(1000), false, false };
+                        Blip blip;
+                        CatchForContext context = { &blip, Duration::fromms(1000), false, false };
 
-                        include::exec::primitive::thread::Thread worker;
+                        Thread worker;
                         worker.start(&catchForThread, &context);
 
-                        while (!include::sync::primitive::AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             include::exec::primitive::thread::CurrentThread::yield();
                         }
                         LOGGER_LOG("worker 已进入 catchfor");
 
-                        include::exec::primitive::thread::CurrentThread::sleep(include::chrono::primitive::Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(10));
 
                         blip.raise();
                         LOGGER_LOG("已 raise");
@@ -332,10 +332,10 @@ namespace Nadir::test::sync::pattern::blip {
             auto testCatchUntil() -> void {
                 LOGGER_INDENT_BLOCK("catchuntil") {
                     LOGGER_INDENT_BLOCK("已置起时立即返回 true") {
-                        include::sync::pattern::blip::Blip blip;
+                        Blip blip;
 
                         blip.raise();
-                        const auto deadline = include::chrono::primitive::MonotonicInstant::now().add(include::chrono::primitive::Duration::fromms(100));
+                        const auto deadline = MonotonicInstant::now().add(Duration::fromms(100));
 
                         if (!blip.catchuntil(deadline)) {
                             LOGGER_LOG("❌ 已置起时 catchuntil 返回 false");
@@ -345,9 +345,9 @@ namespace Nadir::test::sync::pattern::blip {
                     }
 
                     LOGGER_INDENT_BLOCK("截止时间已过时返回 false") {
-                        include::sync::pattern::blip::Blip blip;
+                        Blip blip;
 
-                        const auto deadline = include::chrono::primitive::MonotonicInstant::now().sub(include::chrono::primitive::Duration::fromms(1));
+                        const auto deadline = MonotonicInstant::now().sub(Duration::fromms(1));
 
                         if (blip.catchuntil(deadline)) {
                             LOGGER_LOG("❌ 截止时间已过且未置起时 catchuntil 返回 true");
@@ -357,18 +357,18 @@ namespace Nadir::test::sync::pattern::blip {
                     }
 
                     LOGGER_INDENT_BLOCK("截止时间前 raise 返回 true") {
-                        include::sync::pattern::blip::Blip blip;
-                        CatchUntilContext context = { &blip, include::chrono::primitive::MonotonicInstant::now().add(include::chrono::primitive::Duration::fromms(1000)), false, false };
+                        Blip blip;
+                        CatchUntilContext context = { &blip, MonotonicInstant::now().add(Duration::fromms(1000)), false, false };
 
-                        include::exec::primitive::thread::Thread worker;
+                        Thread worker;
                         worker.start(&catchUntilThread, &context);
 
-                        while (!include::sync::primitive::AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             include::exec::primitive::thread::CurrentThread::yield();
                         }
                         LOGGER_LOG("worker 已进入 catchuntil");
 
-                        include::exec::primitive::thread::CurrentThread::sleep(include::chrono::primitive::Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(10));
 
                         blip.raise();
                         LOGGER_LOG("已 raise");
@@ -388,20 +388,20 @@ namespace Nadir::test::sync::pattern::blip {
                 LOGGER_INDENT_BLOCK("销毁") {
                     LOGGER_INDENT_BLOCK("析构时等待者返回 false") {
                         CatchContext context = { nullptr, false, false, false };
-                        include::exec::primitive::thread::Thread worker;
+                        Thread worker;
 
                         {
-                            include::sync::pattern::blip::Blip blip;
+                            Blip blip;
                             context.blip = &blip;
 
                             worker.start(&catchThread, &context);
 
-                            while (!include::sync::primitive::AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                            while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                                 include::exec::primitive::thread::CurrentThread::yield();
                             }
                             LOGGER_LOG("worker 已进入 catchop，准备析构");
 
-                            include::exec::primitive::thread::CurrentThread::sleep(include::chrono::primitive::Duration::fromms(10));
+                            include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(10));
                         }
 
                         worker.join();
@@ -411,7 +411,7 @@ namespace Nadir::test::sync::pattern::blip {
                             LOGGER_LOG("❌ 析构时 catchop 返回 true，应返回 false");
                             abort();
                         }
-                        if (!include::sync::primitive::AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        if (!AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 析构后 worker 未返回");
                             abort();
                         }

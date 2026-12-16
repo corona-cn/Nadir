@@ -16,7 +16,7 @@ namespace Nadir::test::sync::primitive {
                 struct DekkerContext {
                     u32* mine;
                     u32* theirs;
-                    include::sync::primitive::Muster* muster;
+                    Muster* muster;
                     u32 observed[DEKKER_ITERATIONS];
                 };
 
@@ -26,13 +26,13 @@ namespace Nadir::test::sync::primitive {
                     for (u32 index = 0; index < DEKKER_ITERATIONS; index++) {
                         context->muster->report();
 
-                        include::sync::primitive::Atomic32::set(context->mine, 1, src::sync::primitive::Atomic_MemoryOrder::RELAXED);
+                        Atomic32::set(context->mine, 1, src::sync::primitive::Atomic_MemoryOrder::RELAXED);
                         include::sync::primitive::MemoryFence::seqcst();
-                        context->observed[index] = include::sync::primitive::Atomic32::get(context->theirs, src::sync::primitive::Atomic_MemoryOrder::RELAXED);
+                        context->observed[index] = Atomic32::get(context->theirs, src::sync::primitive::Atomic_MemoryOrder::RELAXED);
 
                         context->muster->report();
 
-                        include::sync::primitive::Atomic32::set(context->mine, 0, src::sync::primitive::Atomic_MemoryOrder::RELAXED);
+                        Atomic32::set(context->mine, 0, src::sync::primitive::Atomic_MemoryOrder::RELAXED);
                     }
                 }
             }
@@ -44,7 +44,7 @@ namespace Nadir::test::sync::primitive {
                     bool writer;
                     u32* data;
                     u32* flag;
-                    include::sync::primitive::Muster* muster;
+                    Muster* muster;
                     u32 failures;
                 };
 
@@ -55,24 +55,24 @@ namespace Nadir::test::sync::primitive {
                         for (u32 index = 0; index < PASS_ITERATIONS; index++) {
                             context->muster->report();
 
-                            include::sync::primitive::Atomic32::set(context->data, index + 1, src::sync::primitive::Atomic_MemoryOrder::RELAXED);
+                            Atomic32::set(context->data, index + 1, src::sync::primitive::Atomic_MemoryOrder::RELAXED);
                             include::sync::primitive::MemoryFence::release();
-                            include::sync::primitive::Atomic32::set(context->flag, 1, src::sync::primitive::Atomic_MemoryOrder::RELAXED);
+                            Atomic32::set(context->flag, 1, src::sync::primitive::Atomic_MemoryOrder::RELAXED);
 
                             context->muster->report();
 
-                            include::sync::primitive::Atomic32::set(context->flag, 0, src::sync::primitive::Atomic_MemoryOrder::RELAXED);
+                            Atomic32::set(context->flag, 0, src::sync::primitive::Atomic_MemoryOrder::RELAXED);
                         }
                     } else {
                         for (u32 index = 0; index < PASS_ITERATIONS; index++) {
                             context->muster->report();
 
-                            while (include::sync::primitive::Atomic32::get(context->flag, src::sync::primitive::Atomic_MemoryOrder::RELAXED) == 0) {
+                            while (Atomic32::get(context->flag, src::sync::primitive::Atomic_MemoryOrder::RELAXED) == 0) {
                                 include::exec::primitive::thread::CurrentThread::yield();
                             }
                             include::sync::primitive::MemoryFence::acquire();
 
-                            if (include::sync::primitive::Atomic32::get(context->data, src::sync::primitive::Atomic_MemoryOrder::RELAXED) != index + 1) {
+                            if (Atomic32::get(context->data, src::sync::primitive::Atomic_MemoryOrder::RELAXED) != index + 1) {
                                 context->failures++;
                             }
 
@@ -100,15 +100,15 @@ namespace Nadir::test::sync::primitive {
                     LOGGER_INDENT_BLOCK("防止 StoreLoad 重排") {
                         u32 x = 0;
                         u32 y = 0;
-                        include::sync::primitive::Muster muster(2);
+                        Muster muster(2);
 
                         DekkerContext contextA = { &x, &y, &muster, {} };
                         DekkerContext contextB = { &y, &x, &muster, {} };
 
                         LOGGER_LOG("Dekker 结构，%u 轮", DEKKER_ITERATIONS);
 
-                        include::exec::primitive::thread::Thread workerA;
-                        include::exec::primitive::thread::Thread workerB;
+                        Thread workerA;
+                        Thread workerB;
                         workerA.start(&dekkerThread, &contextA);
                         workerB.start(&dekkerThread, &contextB);
 
@@ -136,15 +136,15 @@ namespace Nadir::test::sync::primitive {
                     LOGGER_INDENT_BLOCK("release 写与 acquire 读的可见性") {
                         u32 data = 0;
                         u32 flag = 0;
-                        include::sync::primitive::Muster muster(2);
+                        Muster muster(2);
 
                         PassContext writerContext = { true, &data, &flag, &muster, 0 };
                         PassContext readerContext = { false, &data, &flag, &muster, 0 };
 
                         LOGGER_LOG("Message Passing，%u 轮", PASS_ITERATIONS);
 
-                        include::exec::primitive::thread::Thread writerWorker;
-                        include::exec::primitive::thread::Thread readerWorker;
+                        Thread writerWorker;
+                        Thread readerWorker;
                         writerWorker.start(&passThread, &writerContext);
                         readerWorker.start(&passThread, &readerContext);
 

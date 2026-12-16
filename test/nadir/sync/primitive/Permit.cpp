@@ -13,7 +13,7 @@ namespace Nadir::test::sync::primitive {
         namespace Internal {
             namespace {
                 struct TakeContext {
-                    include::sync::primitive::Permit* permit;
+                    Permit* permit;
                     bool entered;
                     bool returned;
                 };
@@ -21,16 +21,16 @@ namespace Nadir::test::sync::primitive {
                 auto takeThread(void* inExternal) -> void {
                     auto* const context = (TakeContext*) inExternal;
 
-                    include::sync::primitive::AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
                     context->permit->take();
-                    include::sync::primitive::AtomicBool::set(&context->returned, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->returned, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
                 }
             }
 
             namespace {
                 struct TakeForContext {
-                    include::sync::primitive::Permit* permit;
-                    include::chrono::primitive::Duration timeout;
+                    Permit* permit;
+                    Duration timeout;
                     bool entered;
                     bool result;
                 };
@@ -38,15 +38,15 @@ namespace Nadir::test::sync::primitive {
                 auto takeForThread(void* inExternal) -> void {
                     auto* const context = (TakeForContext*) inExternal;
 
-                    include::sync::primitive::AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
                     context->result = context->permit->takefor(context->timeout);
                 }
             }
 
             namespace {
                 struct TakeUntilContext {
-                    include::sync::primitive::Permit* permit;
-                    include::chrono::primitive::MonotonicInstant deadline;
+                    Permit* permit;
+                    MonotonicInstant deadline;
                     bool entered;
                     bool result;
                 };
@@ -54,7 +54,7 @@ namespace Nadir::test::sync::primitive {
                 auto takeUntilThread(void* inExternal) -> void {
                     auto* const context = (TakeUntilContext*) inExternal;
 
-                    include::sync::primitive::AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
                     context->result = context->permit->takeuntil(context->deadline);
                 }
             }
@@ -62,7 +62,7 @@ namespace Nadir::test::sync::primitive {
             auto testLifetime() -> void {
                 LOGGER_INDENT_BLOCK("生命周期") {
                     LOGGER_INDENT_BLOCK("构造后 available 大于零时可用") {
-                        include::sync::primitive::Permit permit(2, 2);
+                        Permit permit(2, 2);
 
                         if (!permit.trytake()) {
                             LOGGER_LOG("❌ available = 2，trytake 实际返回 false");
@@ -72,7 +72,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("无等待者时析构") {
-                        include::sync::primitive::Permit permit(1, 0);
+                        Permit permit(1, 0);
 
                         LOGGER_LOG("构造完成，available = 0，无等待者");
                         LOGGER_LOG("✔ 已通过");
@@ -82,7 +82,7 @@ namespace Nadir::test::sync::primitive {
             auto testTake() -> void {
                 LOGGER_INDENT_BLOCK("take") {
                     LOGGER_INDENT_BLOCK("available 大于零时立即返回") {
-                        include::sync::primitive::Permit permit(1, 1);
+                        Permit permit(1, 1);
 
                         LOGGER_LOG("available = 1");
                         permit.take();
@@ -96,22 +96,22 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("available 为零时阻塞到 give") {
-                        include::sync::primitive::Permit permit(1, 0);
+                        Permit permit(1, 0);
                         TakeContext context = { &permit, false, false };
 
                         LOGGER_LOG("available = 0");
 
-                        include::exec::primitive::thread::Thread worker;
+                        Thread worker;
                         worker.start(&takeThread, &context);
 
-                        while (!include::sync::primitive::AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             include::exec::primitive::thread::CurrentThread::yield();
                         }
                         LOGGER_LOG("worker 已进入 take");
 
-                        include::exec::primitive::thread::CurrentThread::sleep(include::chrono::primitive::Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(10));
 
-                        if (include::sync::primitive::AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        if (AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ available 仍为 0，worker 却已返回");
                             abort();
                         }
@@ -122,7 +122,7 @@ namespace Nadir::test::sync::primitive {
 
                         worker.join();
 
-                        if (!include::sync::primitive::AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        if (!AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ give 之后 worker 未返回");
                             abort();
                         }
@@ -131,9 +131,9 @@ namespace Nadir::test::sync::primitive {
 
                     LOGGER_INDENT_BLOCK("give 只唤醒一个等待者") {
                         constexpr u32 count = 2;
-                        include::sync::primitive::Permit permit(1, 0);
+                        Permit permit(1, 0);
                         TakeContext contexts[count];
-                        include::exec::primitive::thread::Thread workers[count];
+                        Thread workers[count];
 
                         LOGGER_LOG("capacity = 1，准备 %u 个等待者", count);
 
@@ -145,22 +145,22 @@ namespace Nadir::test::sync::primitive {
                         }
 
                         for (u32 index = 0; index < count; index++) {
-                            while (!include::sync::primitive::AtomicBool::get(&contexts[index].entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                            while (!AtomicBool::get(&contexts[index].entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                                 include::exec::primitive::thread::CurrentThread::yield();
                             }
                         }
                         LOGGER_LOG("%u 个等待者全部进入 take", count);
 
-                        include::exec::primitive::thread::CurrentThread::sleep(include::chrono::primitive::Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(10));
 
                         permit.give();
                         LOGGER_LOG("已 give 一次");
 
-                        include::exec::primitive::thread::CurrentThread::sleep(include::chrono::primitive::Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(10));
 
                         u32 returned = 0;
                         for (u32 index = 0; index < count; index++) {
-                            if (include::sync::primitive::AtomicBool::get(&contexts[index].returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                            if (AtomicBool::get(&contexts[index].returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                                 returned++;
                             }
                         }
@@ -179,7 +179,7 @@ namespace Nadir::test::sync::primitive {
                         }
 
                         for (u32 index = 0; index < count; index++) {
-                            if (!include::sync::primitive::AtomicBool::get(&contexts[index].returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                            if (!AtomicBool::get(&contexts[index].returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                                 LOGGER_LOG("❌ 等待者 %u 未返回", index);
                                 abort();
                             }
@@ -191,7 +191,7 @@ namespace Nadir::test::sync::primitive {
             auto testTryTake() -> void {
                 LOGGER_INDENT_BLOCK("trytake") {
                     LOGGER_INDENT_BLOCK("available 大于零时返回 true") {
-                        include::sync::primitive::Permit permit(1, 1);
+                        Permit permit(1, 1);
 
                         LOGGER_LOG("available = 1");
                         if (!permit.trytake()) {
@@ -202,7 +202,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("available 为零时返回 false") {
-                        include::sync::primitive::Permit permit(1, 0);
+                        Permit permit(1, 0);
 
                         LOGGER_LOG("available = 0");
                         if (permit.trytake()) {
@@ -213,7 +213,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("连续取到零后返回 false") {
-                        include::sync::primitive::Permit permit(2, 2);
+                        Permit permit(2, 2);
 
                         LOGGER_LOG("available = 2");
 
@@ -237,10 +237,10 @@ namespace Nadir::test::sync::primitive {
             auto testTakeFor() -> void {
                 LOGGER_INDENT_BLOCK("takefor") {
                     LOGGER_INDENT_BLOCK("available 大于零时立即返回 true") {
-                        include::sync::primitive::Permit permit(1, 1);
+                        Permit permit(1, 1);
 
                         LOGGER_LOG("available = 1，超时 100ms");
-                        if (!permit.takefor(include::chrono::primitive::Duration::fromms(100))) {
+                        if (!permit.takefor(Duration::fromms(100))) {
                             LOGGER_LOG("❌ 实际返回 false");
                             abort();
                         }
@@ -248,13 +248,13 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("超时返回 false") {
-                        include::sync::primitive::Permit permit(1, 0);
+                        Permit permit(1, 0);
 
                         LOGGER_LOG("available = 0，超时 20ms");
 
-                        const auto before = include::chrono::primitive::MonotonicInstant::now();
-                        const bool result = permit.takefor(include::chrono::primitive::Duration::fromms(20));
-                        const auto elapsed = include::chrono::primitive::MonotonicInstant::now().diff(before);
+                        const auto before = MonotonicInstant::now();
+                        const bool result = permit.takefor(Duration::fromms(20));
+                        const auto elapsed = MonotonicInstant::now().diff(before);
 
                         LOGGER_LOG("返回 %s，实际等待 %lld 纳秒", result ? "true" : "false", elapsed.tons());
 
@@ -270,20 +270,20 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("超时前 give 返回 true") {
-                        include::sync::primitive::Permit permit(1, 0);
-                        TakeForContext context = { &permit, include::chrono::primitive::Duration::fromms(1000), false, false };
+                        Permit permit(1, 0);
+                        TakeForContext context = { &permit, Duration::fromms(1000), false, false };
 
                         LOGGER_LOG("available = 0，超时 1000ms");
 
-                        include::exec::primitive::thread::Thread worker;
+                        Thread worker;
                         worker.start(&takeForThread, &context);
 
-                        while (!include::sync::primitive::AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             include::exec::primitive::thread::CurrentThread::yield();
                         }
                         LOGGER_LOG("worker 已进入 takefor");
 
-                        include::exec::primitive::thread::CurrentThread::sleep(include::chrono::primitive::Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(10));
 
                         permit.give();
                         LOGGER_LOG("已 give");
@@ -302,9 +302,9 @@ namespace Nadir::test::sync::primitive {
             auto testTakeUntil() -> void {
                 LOGGER_INDENT_BLOCK("takeuntil") {
                     LOGGER_INDENT_BLOCK("available 大于零时立即返回 true") {
-                        include::sync::primitive::Permit permit(1, 1);
+                        Permit permit(1, 1);
 
-                        const auto deadline = include::chrono::primitive::MonotonicInstant::now().add(include::chrono::primitive::Duration::fromms(100));
+                        const auto deadline = MonotonicInstant::now().add(Duration::fromms(100));
                         LOGGER_LOG("available = 1，deadline 在 100ms 后");
 
                         if (!permit.takeuntil(deadline)) {
@@ -315,9 +315,9 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("截止时间已过时返回 false") {
-                        include::sync::primitive::Permit permit(1, 0);
+                        Permit permit(1, 0);
 
-                        const auto deadline = include::chrono::primitive::MonotonicInstant::now().sub(include::chrono::primitive::Duration::fromms(1));
+                        const auto deadline = MonotonicInstant::now().sub(Duration::fromms(1));
                         LOGGER_LOG("available = 0，deadline 在 1ms 前");
 
                         if (permit.takeuntil(deadline)) {
@@ -328,20 +328,20 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("截止时间前 give 返回 true") {
-                        include::sync::primitive::Permit permit(1, 0);
-                        TakeUntilContext context = { &permit, include::chrono::primitive::MonotonicInstant::now().add(include::chrono::primitive::Duration::fromms(1000)), false, false };
+                        Permit permit(1, 0);
+                        TakeUntilContext context = { &permit, MonotonicInstant::now().add(Duration::fromms(1000)), false, false };
 
                         LOGGER_LOG("available = 0，deadline 在 1000ms 后");
 
-                        include::exec::primitive::thread::Thread worker;
+                        Thread worker;
                         worker.start(&takeUntilThread, &context);
 
-                        while (!include::sync::primitive::AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             include::exec::primitive::thread::CurrentThread::yield();
                         }
                         LOGGER_LOG("worker 已进入 takeuntil");
 
-                        include::exec::primitive::thread::CurrentThread::sleep(include::chrono::primitive::Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(10));
 
                         permit.give();
                         LOGGER_LOG("已 give");
@@ -360,7 +360,7 @@ namespace Nadir::test::sync::primitive {
             auto testGive() -> void {
                 LOGGER_INDENT_BLOCK("give") {
                     LOGGER_INDENT_BLOCK("give 后 trytake 成功") {
-                        include::sync::primitive::Permit permit(1, 0);
+                        Permit permit(1, 0);
 
                         LOGGER_LOG("available = 0，give 一次");
                         permit.give();

@@ -296,3 +296,6 @@ namespace Nadir::include::number::primitive::multiprecision {
             struct src::number::primitive::multiprecision::BigInt storage;
     };
 }
+
+
+using BigInt = class Nadir::include::number::primitive::multiprecision::BigInt;

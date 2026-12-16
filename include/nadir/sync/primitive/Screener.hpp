@@ -38,3 +38,6 @@ namespace Nadir::include::sync::primitive {
             struct src::sync::primitive::Screener storage;
     };
 }
+
+
+using Screener = class Nadir::include::sync::primitive::Screener;

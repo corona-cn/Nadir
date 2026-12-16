@@ -9,7 +9,7 @@ namespace Nadir::test::sync::primitive {
             auto testAtomic8() -> void {
                 LOGGER_INDENT_BLOCK("Atomic8") {
                     LOGGER_INDENT_BLOCK("get") {
-                        include::sync::primitive::Atomic8 value(0x12);
+                        Atomic8 value(0x12);
 
                         if (value.get() != 0x12) {
                             LOGGER_LOG("❌ 初始值为 %u，期望 0x12", value.get());
@@ -19,7 +19,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("set") {
-                        include::sync::primitive::Atomic8 value(0x00);
+                        Atomic8 value(0x00);
                         value.set(0x34);
 
                         if (value.get() != 0x34) {
@@ -30,7 +30,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("setret") {
-                        include::sync::primitive::Atomic8 value(0x12);
+                        Atomic8 value(0x12);
                         const u8 previous = value.setret(0x34);
 
                         if (previous != 0x12) {
@@ -45,7 +45,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("tryset") {
-                        include::sync::primitive::Atomic8 value(0x12);
+                        Atomic8 value(0x12);
 
                         if (!value.tryset(0x34, 0x12)) {
                             LOGGER_LOG("❌ 假设匹配时返回 false");
@@ -67,7 +67,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("trysetret") {
-                        include::sync::primitive::Atomic8 value(0x12);
+                        Atomic8 value(0x12);
 
                         const u8 observed1 = value.trysetret(0x34, 0x12);
                         if (observed1 != 0x12) {
@@ -92,7 +92,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("add") {
-                        include::sync::primitive::Atomic8 value(10);
+                        Atomic8 value(10);
                         value.add(5);
 
                         if (value.get() != 15) {
@@ -103,7 +103,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("addret") {
-                        include::sync::primitive::Atomic8 value(10);
+                        Atomic8 value(10);
                         const u8 previous = value.addret(5);
 
                         if (previous != 10) {
@@ -118,7 +118,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("sub") {
-                        include::sync::primitive::Atomic8 value(15);
+                        Atomic8 value(15);
                         value.sub(5);
 
                         if (value.get() != 10) {
@@ -129,7 +129,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("subret") {
-                        include::sync::primitive::Atomic8 value(15);
+                        Atomic8 value(15);
                         const u8 previous = value.subret(5);
 
                         if (previous != 15) {
@@ -144,7 +144,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("andop") {
-                        include::sync::primitive::Atomic8 value(0xFF);
+                        Atomic8 value(0xFF);
                         value.andop(0x0F);
 
                         if (value.get() != 0x0F) {
@@ -155,7 +155,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("andret") {
-                        include::sync::primitive::Atomic8 value(0xFF);
+                        Atomic8 value(0xFF);
                         const u8 previous = value.andret(0x0F);
 
                         if (previous != 0xFF) {
@@ -170,7 +170,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("orop") {
-                        include::sync::primitive::Atomic8 value(0xF0);
+                        Atomic8 value(0xF0);
                         value.orop(0x0F);
 
                         if (value.get() != 0xFF) {
@@ -181,7 +181,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("orret") {
-                        include::sync::primitive::Atomic8 value(0xF0);
+                        Atomic8 value(0xF0);
                         const u8 previous = value.orret(0x0F);
 
                         if (previous != 0xF0) {
@@ -196,7 +196,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("xorop") {
-                        include::sync::primitive::Atomic8 value(0xFF);
+                        Atomic8 value(0xFF);
                         value.xorop(0x0F);
 
                         if (value.get() != 0xF0) {
@@ -207,7 +207,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("xorret") {
-                        include::sync::primitive::Atomic8 value(0xFF);
+                        Atomic8 value(0xFF);
                         const u8 previous = value.xorret(0x0F);
 
                         if (previous != 0xFF) {
@@ -225,7 +225,7 @@ namespace Nadir::test::sync::primitive {
             auto testAtomic16() -> void {
                 LOGGER_INDENT_BLOCK("Atomic16") {
                     LOGGER_INDENT_BLOCK("get") {
-                        include::sync::primitive::Atomic16 value(0x1234);
+                        Atomic16 value(0x1234);
 
                         if (value.get() != 0x1234) {
                             LOGGER_LOG("❌ 初始值为 %u，期望 0x1234", value.get());
@@ -235,7 +235,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("set") {
-                        include::sync::primitive::Atomic16 value(0x0000);
+                        Atomic16 value(0x0000);
                         value.set(0x5678);
 
                         if (value.get() != 0x5678) {
@@ -246,7 +246,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("setret") {
-                        include::sync::primitive::Atomic16 value(0x1234);
+                        Atomic16 value(0x1234);
                         const u16 previous = value.setret(0x5678);
 
                         if (previous != 0x1234) {
@@ -261,7 +261,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("tryset") {
-                        include::sync::primitive::Atomic16 value(0x1234);
+                        Atomic16 value(0x1234);
 
                         if (!value.tryset(0x5678, 0x1234)) {
                             LOGGER_LOG("❌ 假设匹配时返回 false");
@@ -283,7 +283,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("trysetret") {
-                        include::sync::primitive::Atomic16 value(0x1234);
+                        Atomic16 value(0x1234);
 
                         const u16 observed1 = value.trysetret(0x5678, 0x1234);
                         if (observed1 != 0x1234) {
@@ -308,7 +308,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("add") {
-                        include::sync::primitive::Atomic16 value(10);
+                        Atomic16 value(10);
                         value.add(5);
 
                         if (value.get() != 15) {
@@ -319,7 +319,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("addret") {
-                        include::sync::primitive::Atomic16 value(10);
+                        Atomic16 value(10);
                         const u16 previous = value.addret(5);
 
                         if (previous != 10) {
@@ -334,7 +334,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("sub") {
-                        include::sync::primitive::Atomic16 value(15);
+                        Atomic16 value(15);
                         value.sub(5);
 
                         if (value.get() != 10) {
@@ -345,7 +345,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("subret") {
-                        include::sync::primitive::Atomic16 value(15);
+                        Atomic16 value(15);
                         const u16 previous = value.subret(5);
 
                         if (previous != 15) {
@@ -360,7 +360,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("andop") {
-                        include::sync::primitive::Atomic16 value(0xFFFF);
+                        Atomic16 value(0xFFFF);
                         value.andop(0x00FF);
 
                         if (value.get() != 0x00FF) {
@@ -371,7 +371,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("andret") {
-                        include::sync::primitive::Atomic16 value(0xFFFF);
+                        Atomic16 value(0xFFFF);
                         const u16 previous = value.andret(0x00FF);
 
                         if (previous != 0xFFFF) {
@@ -386,7 +386,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("orop") {
-                        include::sync::primitive::Atomic16 value(0xFF00);
+                        Atomic16 value(0xFF00);
                         value.orop(0x00FF);
 
                         if (value.get() != 0xFFFF) {
@@ -397,7 +397,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("orret") {
-                        include::sync::primitive::Atomic16 value(0xFF00);
+                        Atomic16 value(0xFF00);
                         const u16 previous = value.orret(0x00FF);
 
                         if (previous != 0xFF00) {
@@ -412,7 +412,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("xorop") {
-                        include::sync::primitive::Atomic16 value(0xFFFF);
+                        Atomic16 value(0xFFFF);
                         value.xorop(0x00FF);
 
                         if (value.get() != 0xFF00) {
@@ -423,7 +423,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("xorret") {
-                        include::sync::primitive::Atomic16 value(0xFFFF);
+                        Atomic16 value(0xFFFF);
                         const u16 previous = value.xorret(0x00FF);
 
                         if (previous != 0xFFFF) {
@@ -441,7 +441,7 @@ namespace Nadir::test::sync::primitive {
             auto testAtomic32() -> void {
                 LOGGER_INDENT_BLOCK("Atomic32") {
                     LOGGER_INDENT_BLOCK("get") {
-                        include::sync::primitive::Atomic32 value(0x12345678u);
+                        Atomic32 value(0x12345678u);
 
                         if (value.get() != 0x12345678u) {
                             LOGGER_LOG("❌ 初始值为 %u，期望 0x12345678", value.get());
@@ -451,7 +451,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("set") {
-                        include::sync::primitive::Atomic32 value(0x00000000u);
+                        Atomic32 value(0x00000000u);
                         value.set(0x90ABCDEFu);
 
                         if (value.get() != 0x90ABCDEFu) {
@@ -462,7 +462,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("setret") {
-                        include::sync::primitive::Atomic32 value(0x12345678u);
+                        Atomic32 value(0x12345678u);
                         const u32 previous = value.setret(0x90ABCDEFu);
 
                         if (previous != 0x12345678u) {
@@ -477,7 +477,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("tryset") {
-                        include::sync::primitive::Atomic32 value(0x12345678u);
+                        Atomic32 value(0x12345678u);
 
                         if (!value.tryset(0x90ABCDEFu, 0x12345678u)) {
                             LOGGER_LOG("❌ 假设匹配时返回 false");
@@ -499,7 +499,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("trysetret") {
-                        include::sync::primitive::Atomic32 value(0x12345678u);
+                        Atomic32 value(0x12345678u);
 
                         const u32 observed1 = value.trysetret(0x90ABCDEFu, 0x12345678u);
                         if (observed1 != 0x12345678u) {
@@ -524,7 +524,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("add") {
-                        include::sync::primitive::Atomic32 value(10u);
+                        Atomic32 value(10u);
                         value.add(5u);
 
                         if (value.get() != 15u) {
@@ -535,7 +535,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("addret") {
-                        include::sync::primitive::Atomic32 value(10u);
+                        Atomic32 value(10u);
                         const u32 previous = value.addret(5u);
 
                         if (previous != 10u) {
@@ -550,7 +550,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("sub") {
-                        include::sync::primitive::Atomic32 value(15u);
+                        Atomic32 value(15u);
                         value.sub(5u);
 
                         if (value.get() != 10u) {
@@ -561,7 +561,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("subret") {
-                        include::sync::primitive::Atomic32 value(15u);
+                        Atomic32 value(15u);
                         const u32 previous = value.subret(5u);
 
                         if (previous != 15u) {
@@ -576,7 +576,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("andop") {
-                        include::sync::primitive::Atomic32 value(0xFFFFFFFFu);
+                        Atomic32 value(0xFFFFFFFFu);
                         value.andop(0x0000FFFFu);
 
                         if (value.get() != 0x0000FFFFu) {
@@ -587,7 +587,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("andret") {
-                        include::sync::primitive::Atomic32 value(0xFFFFFFFFu);
+                        Atomic32 value(0xFFFFFFFFu);
                         const u32 previous = value.andret(0x0000FFFFu);
 
                         if (previous != 0xFFFFFFFFu) {
@@ -602,7 +602,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("orop") {
-                        include::sync::primitive::Atomic32 value(0xFFFF0000u);
+                        Atomic32 value(0xFFFF0000u);
                         value.orop(0x0000FFFFu);
 
                         if (value.get() != 0xFFFFFFFFu) {
@@ -613,7 +613,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("orret") {
-                        include::sync::primitive::Atomic32 value(0xFFFF0000u);
+                        Atomic32 value(0xFFFF0000u);
                         const u32 previous = value.orret(0x0000FFFFu);
 
                         if (previous != 0xFFFF0000u) {
@@ -628,7 +628,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("xorop") {
-                        include::sync::primitive::Atomic32 value(0xFFFFFFFFu);
+                        Atomic32 value(0xFFFFFFFFu);
                         value.xorop(0x0000FFFFu);
 
                         if (value.get() != 0xFFFF0000u) {
@@ -639,7 +639,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("xorret") {
-                        include::sync::primitive::Atomic32 value(0xFFFFFFFFu);
+                        Atomic32 value(0xFFFFFFFFu);
                         const u32 previous = value.xorret(0x0000FFFFu);
 
                         if (previous != 0xFFFFFFFFu) {
@@ -657,7 +657,7 @@ namespace Nadir::test::sync::primitive {
             auto testAtomic64() -> void {
                 LOGGER_INDENT_BLOCK("Atomic64") {
                     LOGGER_INDENT_BLOCK("get") {
-                        include::sync::primitive::Atomic64 value(0x123456789ABCDEF0ull);
+                        Atomic64 value(0x123456789ABCDEF0ull);
 
                         if (value.get() != 0x123456789ABCDEF0ull) {
                             LOGGER_LOG("❌ 初始值为 %llu，期望 0x123456789ABCDEF0", value.get());
@@ -667,7 +667,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("set") {
-                        include::sync::primitive::Atomic64 value(0ull);
+                        Atomic64 value(0ull);
                         value.set(0xFEDCBA9876543210ull);
 
                         if (value.get() != 0xFEDCBA9876543210ull) {
@@ -678,7 +678,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("setret") {
-                        include::sync::primitive::Atomic64 value(0x123456789ABCDEF0ull);
+                        Atomic64 value(0x123456789ABCDEF0ull);
                         const u64 previous = value.setret(0xFEDCBA9876543210ull);
 
                         if (previous != 0x123456789ABCDEF0ull) {
@@ -693,7 +693,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("tryset") {
-                        include::sync::primitive::Atomic64 value(0x123456789ABCDEF0ull);
+                        Atomic64 value(0x123456789ABCDEF0ull);
 
                         if (!value.tryset(0xFEDCBA9876543210ull, 0x123456789ABCDEF0ull)) {
                             LOGGER_LOG("❌ 假设匹配时返回 false");
@@ -715,7 +715,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("trysetret") {
-                        include::sync::primitive::Atomic64 value(0x123456789ABCDEF0ull);
+                        Atomic64 value(0x123456789ABCDEF0ull);
 
                         const u64 observed1 = value.trysetret(0xFEDCBA9876543210ull, 0x123456789ABCDEF0ull);
                         if (observed1 != 0x123456789ABCDEF0ull) {
@@ -740,7 +740,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("add") {
-                        include::sync::primitive::Atomic64 value(10ull);
+                        Atomic64 value(10ull);
                         value.add(5ull);
 
                         if (value.get() != 15ull) {
@@ -751,7 +751,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("addret") {
-                        include::sync::primitive::Atomic64 value(10ull);
+                        Atomic64 value(10ull);
                         const u64 previous = value.addret(5ull);
 
                         if (previous != 10ull) {
@@ -766,7 +766,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("sub") {
-                        include::sync::primitive::Atomic64 value(15ull);
+                        Atomic64 value(15ull);
                         value.sub(5ull);
 
                         if (value.get() != 10ull) {
@@ -777,7 +777,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("subret") {
-                        include::sync::primitive::Atomic64 value(15ull);
+                        Atomic64 value(15ull);
                         const u64 previous = value.subret(5ull);
 
                         if (previous != 15ull) {
@@ -792,7 +792,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("andop") {
-                        include::sync::primitive::Atomic64 value(0xFFFFFFFFFFFFFFFFull);
+                        Atomic64 value(0xFFFFFFFFFFFFFFFFull);
                         value.andop(0x00000000FFFFFFFFull);
 
                         if (value.get() != 0x00000000FFFFFFFFull) {
@@ -803,7 +803,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("andret") {
-                        include::sync::primitive::Atomic64 value(0xFFFFFFFFFFFFFFFFull);
+                        Atomic64 value(0xFFFFFFFFFFFFFFFFull);
                         const u64 previous = value.andret(0x00000000FFFFFFFFull);
 
                         if (previous != 0xFFFFFFFFFFFFFFFFull) {
@@ -818,7 +818,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("orop") {
-                        include::sync::primitive::Atomic64 value(0xFFFFFFFF00000000ull);
+                        Atomic64 value(0xFFFFFFFF00000000ull);
                         value.orop(0x00000000FFFFFFFFull);
 
                         if (value.get() != 0xFFFFFFFFFFFFFFFFull) {
@@ -829,7 +829,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("orret") {
-                        include::sync::primitive::Atomic64 value(0xFFFFFFFF00000000ull);
+                        Atomic64 value(0xFFFFFFFF00000000ull);
                         const u64 previous = value.orret(0x00000000FFFFFFFFull);
 
                         if (previous != 0xFFFFFFFF00000000ull) {
@@ -844,7 +844,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("xorop") {
-                        include::sync::primitive::Atomic64 value(0xFFFFFFFFFFFFFFFFull);
+                        Atomic64 value(0xFFFFFFFFFFFFFFFFull);
                         value.xorop(0x00000000FFFFFFFFull);
 
                         if (value.get() != 0xFFFFFFFF00000000ull) {
@@ -855,7 +855,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("xorret") {
-                        include::sync::primitive::Atomic64 value(0xFFFFFFFFFFFFFFFFull);
+                        Atomic64 value(0xFFFFFFFFFFFFFFFFull);
                         const u64 previous = value.xorret(0x00000000FFFFFFFFull);
 
                         if (previous != 0xFFFFFFFFFFFFFFFFull) {
@@ -876,7 +876,7 @@ namespace Nadir::test::sync::primitive {
                     int second = 2;
 
                     LOGGER_INDENT_BLOCK("get") {
-                        include::sync::primitive::AtomicPtr<int> value(&first);
+                        AtomicPtr<int> value(&first);
 
                         if (value.get() != &first) {
                             LOGGER_LOG("❌ 初始指针不为 &first");
@@ -886,7 +886,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("set") {
-                        include::sync::primitive::AtomicPtr<int> value(&first);
+                        AtomicPtr<int> value(&first);
                         value.set(&second);
 
                         if (value.get() != &second) {
@@ -897,7 +897,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("setret") {
-                        include::sync::primitive::AtomicPtr<int> value(&first);
+                        AtomicPtr<int> value(&first);
                         int* const previous = value.setret(&second);
 
                         if (previous != &first) {
@@ -912,7 +912,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("tryset") {
-                        include::sync::primitive::AtomicPtr<int> value(&first);
+                        AtomicPtr<int> value(&first);
 
                         if (!value.tryset(&second, &first)) {
                             LOGGER_LOG("❌ 假设匹配时返回 false");
@@ -934,7 +934,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("trysetret") {
-                        include::sync::primitive::AtomicPtr<int> value(&first);
+                        AtomicPtr<int> value(&first);
 
                         int* const observed1 = value.trysetret(&second, &first);
                         if (observed1 != &first) {
@@ -962,7 +962,7 @@ namespace Nadir::test::sync::primitive {
             auto testAtomicBool() -> void {
                 LOGGER_INDENT_BLOCK("AtomicBool") {
                     LOGGER_INDENT_BLOCK("get") {
-                        include::sync::primitive::AtomicBool value(true);
+                        AtomicBool value(true);
 
                         if (!value.get()) {
                             LOGGER_LOG("❌ 初始值为 false，期望 true");
@@ -972,7 +972,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("set") {
-                        include::sync::primitive::AtomicBool value(false);
+                        AtomicBool value(false);
                         value.set(true);
 
                         if (!value.get()) {
@@ -983,7 +983,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("setret") {
-                        include::sync::primitive::AtomicBool value(true);
+                        AtomicBool value(true);
                         const bool previous = value.setret(false);
 
                         if (!previous) {
@@ -998,7 +998,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("tryset") {
-                        include::sync::primitive::AtomicBool value(true);
+                        AtomicBool value(true);
 
                         if (!value.tryset(false, true)) {
                             LOGGER_LOG("❌ 假设匹配时返回 false");
@@ -1020,7 +1020,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("trysetret") {
-                        include::sync::primitive::AtomicBool value(true);
+                        AtomicBool value(true);
 
                         const bool observed1 = value.trysetret(false, true);
                         if (!observed1) {

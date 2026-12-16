@@ -40,7 +40,7 @@ namespace Nadir::test::exec::primitive::thread {
                         const u64 mainId = include::exec::primitive::thread::CurrentThread::id();
                         IdContext context = { 0 };
 
-                        include::exec::primitive::thread::Thread worker;
+                        Thread worker;
                         worker.start(&idThread, &context);
                         worker.join();
 
@@ -66,9 +66,9 @@ namespace Nadir::test::exec::primitive::thread {
             auto testSleep() -> void {
                 LOGGER_INDENT_BLOCK("sleep") {
                     LOGGER_INDENT_BLOCK("睡够请求的时间") {
-                        const auto before = include::chrono::primitive::MonotonicInstant::now();
-                        include::exec::primitive::thread::CurrentThread::sleep(include::chrono::primitive::Duration::fromms(20));
-                        const auto elapsed = include::chrono::primitive::MonotonicInstant::now().diff(before);
+                        const auto before = MonotonicInstant::now();
+                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(20));
+                        const auto elapsed = MonotonicInstant::now().diff(before);
 
                         LOGGER_LOG("实际睡了 %lld 纳秒", elapsed.tons());
 
@@ -80,9 +80,9 @@ namespace Nadir::test::exec::primitive::thread {
                     }
 
                     LOGGER_INDENT_BLOCK("零立即返回") {
-                        const auto before = include::chrono::primitive::MonotonicInstant::now();
-                        include::exec::primitive::thread::CurrentThread::sleep(include::chrono::primitive::Duration::fromms(0));
-                        const auto elapsed = include::chrono::primitive::MonotonicInstant::now().diff(before);
+                        const auto before = MonotonicInstant::now();
+                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(0));
+                        const auto elapsed = MonotonicInstant::now().diff(before);
 
                         LOGGER_LOG("零时长实际耗时 %lld 纳秒", elapsed.tons());
                         LOGGER_LOG("✔ 已通过");

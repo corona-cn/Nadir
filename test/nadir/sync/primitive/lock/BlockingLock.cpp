@@ -12,7 +12,7 @@ namespace Nadir::test::sync::primitive::lock {
         namespace Internal {
             namespace {
                 struct BlockContext {
-                    include::sync::primitive::lock::BlockingLock* lock;
+                    BlockingLock* lock;
                     bool entered;
                     bool returned;
                 };
@@ -20,16 +20,16 @@ namespace Nadir::test::sync::primitive::lock {
                 auto blockThread(void* inExternal) -> void {
                     auto* const context = (BlockContext*) inExternal;
 
-                    include::sync::primitive::AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
                     context->lock->lock();
-                    include::sync::primitive::AtomicBool::set(&context->returned, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->returned, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
                     context->lock->unlock();
                 }
             }
 
             namespace {
                 struct IncrementContext {
-                    include::sync::primitive::lock::BlockingLock* lock;
+                    BlockingLock* lock;
                     u32* counter;
                     u32 iterations;
                 };
@@ -48,7 +48,7 @@ namespace Nadir::test::sync::primitive::lock {
             auto testLifetime() -> void {
                 LOGGER_INDENT_BLOCK("生命周期") {
                     LOGGER_INDENT_BLOCK("构造与析构") {
-                        include::sync::primitive::lock::BlockingLock lock;
+                        BlockingLock lock;
 
                         LOGGER_LOG("✔ 已通过");
                     }
@@ -57,7 +57,7 @@ namespace Nadir::test::sync::primitive::lock {
             auto testLock() -> void {
                 LOGGER_INDENT_BLOCK("lock") {
                     LOGGER_INDENT_BLOCK("获取成功后处于持有态") {
-                        include::sync::primitive::lock::BlockingLock lock;
+                        BlockingLock lock;
 
                         lock.lock();
 
@@ -70,23 +70,23 @@ namespace Nadir::test::sync::primitive::lock {
                     }
 
                     LOGGER_INDENT_BLOCK("已持有时他人阻塞") {
-                        include::sync::primitive::lock::BlockingLock lock;
+                        BlockingLock lock;
                         BlockContext context = { &lock, false, false };
 
                         lock.lock();
                         LOGGER_LOG("主线程已持有");
 
-                        include::exec::primitive::thread::Thread worker;
+                        Thread worker;
                         worker.start(&blockThread, &context);
 
-                        while (!include::sync::primitive::AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             include::exec::primitive::thread::CurrentThread::yield();
                         }
                         LOGGER_LOG("worker 已调用 lock");
 
-                        include::exec::primitive::thread::CurrentThread::sleep(include::chrono::primitive::Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(10));
 
-                        if (include::sync::primitive::AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        if (AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 主线程仍持有时 worker 却已获得");
                             abort();
                         }
@@ -97,7 +97,7 @@ namespace Nadir::test::sync::primitive::lock {
 
                         worker.join();
 
-                        if (!include::sync::primitive::AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        if (!AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 释放后 worker 仍未获得");
                             abort();
                         }
@@ -108,7 +108,7 @@ namespace Nadir::test::sync::primitive::lock {
             auto testUnlock() -> void {
                 LOGGER_INDENT_BLOCK("unlock") {
                     LOGGER_INDENT_BLOCK("释放后可再次获取") {
-                        include::sync::primitive::lock::BlockingLock lock;
+                        BlockingLock lock;
 
                         lock.lock();
                         lock.unlock();
@@ -125,7 +125,7 @@ namespace Nadir::test::sync::primitive::lock {
             auto testTryLock() -> void {
                 LOGGER_INDENT_BLOCK("trylock") {
                     LOGGER_INDENT_BLOCK("未持有时返回 true") {
-                        include::sync::primitive::lock::BlockingLock lock;
+                        BlockingLock lock;
 
                         if (!lock.trylock()) {
                             LOGGER_LOG("❌ 未持有时 trylock 返回 false");
@@ -136,7 +136,7 @@ namespace Nadir::test::sync::primitive::lock {
                     }
 
                     LOGGER_INDENT_BLOCK("已持有时返回 false") {
-                        include::sync::primitive::lock::BlockingLock lock;
+                        BlockingLock lock;
 
                         lock.lock();
                         if (lock.trylock()) {
@@ -154,10 +154,10 @@ namespace Nadir::test::sync::primitive::lock {
                         constexpr u32 threadCount = 4;
                         constexpr u32 iterations = 1000;
                         u32 counter = 0;
-                        include::sync::primitive::lock::BlockingLock lock;
+                        BlockingLock lock;
 
                         IncrementContext contexts[threadCount];
-                        include::exec::primitive::thread::Thread workers[threadCount];
+                        Thread workers[threadCount];
 
                         LOGGER_LOG("%u 个线程各自增 %u 次", threadCount, iterations);
 

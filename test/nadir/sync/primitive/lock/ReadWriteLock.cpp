@@ -12,7 +12,7 @@ namespace Nadir::test::sync::primitive::lock {
         namespace Internal {
             namespace {
                 struct WriteBlockContext {
-                    include::sync::primitive::lock::ReadWriteLock* lock;
+                    ReadWriteLock* lock;
                     bool entered;
                     bool acquired;
                 };
@@ -20,16 +20,16 @@ namespace Nadir::test::sync::primitive::lock {
                 auto writeBlockThread(void* inExternal) -> void {
                     auto* const context = (WriteBlockContext*) inExternal;
 
-                    include::sync::primitive::AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
                     context->lock->writelock();
-                    include::sync::primitive::AtomicBool::set(&context->acquired, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->acquired, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
                     context->lock->writeunlock();
                 }
             }
 
             namespace {
                 struct ReadBlockContext {
-                    include::sync::primitive::lock::ReadWriteLock* lock;
+                    ReadWriteLock* lock;
                     bool entered;
                     bool acquired;
                 };
@@ -37,16 +37,16 @@ namespace Nadir::test::sync::primitive::lock {
                 auto readBlockThread(void* inExternal) -> void {
                     auto* const context = (ReadBlockContext*) inExternal;
 
-                    include::sync::primitive::AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
                     context->lock->readlock();
-                    include::sync::primitive::AtomicBool::set(&context->acquired, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->acquired, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
                     context->lock->readunlock();
                 }
             }
 
             namespace {
                 struct TryContext {
-                    include::sync::primitive::lock::ReadWriteLock* lock;
+                    ReadWriteLock* lock;
                     bool writer;
                     bool result;
                 };
@@ -70,7 +70,7 @@ namespace Nadir::test::sync::primitive::lock {
 
             namespace {
                 struct IncrementContext {
-                    include::sync::primitive::lock::ReadWriteLock* lock;
+                    ReadWriteLock* lock;
                     u32* counter;
                     u32 iterations;
                 };
@@ -89,7 +89,7 @@ namespace Nadir::test::sync::primitive::lock {
             auto testLifetime() -> void {
                 LOGGER_INDENT_BLOCK("生命周期") {
                     LOGGER_INDENT_BLOCK("构造与析构") {
-                        include::sync::primitive::lock::ReadWriteLock lock;
+                        ReadWriteLock lock;
 
                         LOGGER_LOG("✔ 已通过");
                     }
@@ -98,7 +98,7 @@ namespace Nadir::test::sync::primitive::lock {
             auto testReadLock() -> void {
                 LOGGER_INDENT_BLOCK("readlock") {
                     LOGGER_INDENT_BLOCK("获取成功后处于持有态") {
-                        include::sync::primitive::lock::ReadWriteLock lock;
+                        ReadWriteLock lock;
 
                         lock.readlock();
 
@@ -111,12 +111,12 @@ namespace Nadir::test::sync::primitive::lock {
                     }
 
                     LOGGER_INDENT_BLOCK("读者之间可共存") {
-                        include::sync::primitive::lock::ReadWriteLock lock;
+                        ReadWriteLock lock;
                         lock.readlock();
                         LOGGER_LOG("主线程已持有读锁");
 
                         TryContext context = { &lock, false, false };
-                        include::exec::primitive::thread::Thread worker;
+                        Thread worker;
                         worker.start(&tryThread, &context);
                         worker.join();
 
@@ -130,23 +130,23 @@ namespace Nadir::test::sync::primitive::lock {
                     }
 
                     LOGGER_INDENT_BLOCK("写者持有时读者阻塞") {
-                        include::sync::primitive::lock::ReadWriteLock lock;
+                        ReadWriteLock lock;
                         ReadBlockContext context = { &lock, false, false };
 
                         lock.writelock();
                         LOGGER_LOG("主线程已持有写锁");
 
-                        include::exec::primitive::thread::Thread worker;
+                        Thread worker;
                         worker.start(&readBlockThread, &context);
 
-                        while (!include::sync::primitive::AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             include::exec::primitive::thread::CurrentThread::yield();
                         }
                         LOGGER_LOG("worker 已调用 readlock");
 
-                        include::exec::primitive::thread::CurrentThread::sleep(include::chrono::primitive::Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(10));
 
-                        if (include::sync::primitive::AtomicBool::get(&context.acquired, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        if (AtomicBool::get(&context.acquired, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 主线程仍持有写锁时 worker 却已获得读锁");
                             abort();
                         }
@@ -157,7 +157,7 @@ namespace Nadir::test::sync::primitive::lock {
 
                         worker.join();
 
-                        if (!include::sync::primitive::AtomicBool::get(&context.acquired, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        if (!AtomicBool::get(&context.acquired, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 释放后 worker 仍未获得读锁");
                             abort();
                         }
@@ -168,7 +168,7 @@ namespace Nadir::test::sync::primitive::lock {
             auto testReadUnlock() -> void {
                 LOGGER_INDENT_BLOCK("readunlock") {
                     LOGGER_INDENT_BLOCK("释放后写者可获得") {
-                        include::sync::primitive::lock::ReadWriteLock lock;
+                        ReadWriteLock lock;
 
                         lock.readlock();
                         lock.readunlock();
@@ -185,12 +185,12 @@ namespace Nadir::test::sync::primitive::lock {
             auto testTryReadLock() -> void {
                 LOGGER_INDENT_BLOCK("tryreadlock") {
                     LOGGER_INDENT_BLOCK("写者持有时返回 false") {
-                        include::sync::primitive::lock::ReadWriteLock lock;
+                        ReadWriteLock lock;
                         lock.writelock();
                         LOGGER_LOG("主线程已持有写锁");
 
                         TryContext context = { &lock, false, false };
-                        include::exec::primitive::thread::Thread worker;
+                        Thread worker;
                         worker.start(&tryThread, &context);
                         worker.join();
 
@@ -207,7 +207,7 @@ namespace Nadir::test::sync::primitive::lock {
             auto testWriteLock() -> void {
                 LOGGER_INDENT_BLOCK("writelock") {
                     LOGGER_INDENT_BLOCK("获取成功后处于持有态") {
-                        include::sync::primitive::lock::ReadWriteLock lock;
+                        ReadWriteLock lock;
 
                         lock.writelock();
 
@@ -220,23 +220,23 @@ namespace Nadir::test::sync::primitive::lock {
                     }
 
                     LOGGER_INDENT_BLOCK("读者持有时写者阻塞") {
-                        include::sync::primitive::lock::ReadWriteLock lock;
+                        ReadWriteLock lock;
                         WriteBlockContext context = { &lock, false, false };
 
                         lock.readlock();
                         LOGGER_LOG("主线程已持有读锁");
 
-                        include::exec::primitive::thread::Thread worker;
+                        Thread worker;
                         worker.start(&writeBlockThread, &context);
 
-                        while (!include::sync::primitive::AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             include::exec::primitive::thread::CurrentThread::yield();
                         }
                         LOGGER_LOG("worker 已调用 writelock");
 
-                        include::exec::primitive::thread::CurrentThread::sleep(include::chrono::primitive::Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(10));
 
-                        if (include::sync::primitive::AtomicBool::get(&context.acquired, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        if (AtomicBool::get(&context.acquired, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 主线程仍持有读锁时 worker 却已获得写锁");
                             abort();
                         }
@@ -247,7 +247,7 @@ namespace Nadir::test::sync::primitive::lock {
 
                         worker.join();
 
-                        if (!include::sync::primitive::AtomicBool::get(&context.acquired, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        if (!AtomicBool::get(&context.acquired, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 释放后 worker 仍未获得写锁");
                             abort();
                         }
@@ -255,23 +255,23 @@ namespace Nadir::test::sync::primitive::lock {
                     }
 
                     LOGGER_INDENT_BLOCK("写者持有时他人阻塞") {
-                        include::sync::primitive::lock::ReadWriteLock lock;
+                        ReadWriteLock lock;
                         WriteBlockContext context = { &lock, false, false };
 
                         lock.writelock();
                         LOGGER_LOG("主线程已持有写锁");
 
-                        include::exec::primitive::thread::Thread worker;
+                        Thread worker;
                         worker.start(&writeBlockThread, &context);
 
-                        while (!include::sync::primitive::AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             include::exec::primitive::thread::CurrentThread::yield();
                         }
                         LOGGER_LOG("worker 已调用 writelock");
 
-                        include::exec::primitive::thread::CurrentThread::sleep(include::chrono::primitive::Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(10));
 
-                        if (include::sync::primitive::AtomicBool::get(&context.acquired, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        if (AtomicBool::get(&context.acquired, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 主线程仍持有时 worker 却已获得写锁");
                             abort();
                         }
@@ -282,7 +282,7 @@ namespace Nadir::test::sync::primitive::lock {
 
                         worker.join();
 
-                        if (!include::sync::primitive::AtomicBool::get(&context.acquired, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        if (!AtomicBool::get(&context.acquired, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 释放后 worker 仍未获得写锁");
                             abort();
                         }
@@ -293,7 +293,7 @@ namespace Nadir::test::sync::primitive::lock {
             auto testWriteUnlock() -> void {
                 LOGGER_INDENT_BLOCK("writeunlock") {
                     LOGGER_INDENT_BLOCK("释放后读者可获得") {
-                        include::sync::primitive::lock::ReadWriteLock lock;
+                        ReadWriteLock lock;
 
                         lock.writelock();
                         lock.writeunlock();
@@ -310,7 +310,7 @@ namespace Nadir::test::sync::primitive::lock {
             auto testTryWriteLock() -> void {
                 LOGGER_INDENT_BLOCK("trywritelock") {
                     LOGGER_INDENT_BLOCK("无人持有时返回 true") {
-                        include::sync::primitive::lock::ReadWriteLock lock;
+                        ReadWriteLock lock;
 
                         if (!lock.trywritelock()) {
                             LOGGER_LOG("❌ 无人持有时 trywritelock 返回 false");
@@ -321,12 +321,12 @@ namespace Nadir::test::sync::primitive::lock {
                     }
 
                     LOGGER_INDENT_BLOCK("读者持有时返回 false") {
-                        include::sync::primitive::lock::ReadWriteLock lock;
+                        ReadWriteLock lock;
                         lock.readlock();
                         LOGGER_LOG("主线程已持有读锁");
 
                         TryContext context = { &lock, true, false };
-                        include::exec::primitive::thread::Thread worker;
+                        Thread worker;
                         worker.start(&tryThread, &context);
                         worker.join();
 
@@ -340,12 +340,12 @@ namespace Nadir::test::sync::primitive::lock {
                     }
 
                     LOGGER_INDENT_BLOCK("写者持有时返回 false") {
-                        include::sync::primitive::lock::ReadWriteLock lock;
+                        ReadWriteLock lock;
                         lock.writelock();
                         LOGGER_LOG("主线程已持有写锁");
 
                         TryContext context = { &lock, true, false };
-                        include::exec::primitive::thread::Thread worker;
+                        Thread worker;
                         worker.start(&tryThread, &context);
                         worker.join();
 
@@ -365,10 +365,10 @@ namespace Nadir::test::sync::primitive::lock {
                         constexpr u32 threadCount = 4;
                         constexpr u32 iterations = 500;
                         u32 counter = 0;
-                        include::sync::primitive::lock::ReadWriteLock lock;
+                        ReadWriteLock lock;
 
                         IncrementContext contexts[threadCount];
-                        include::exec::primitive::thread::Thread workers[threadCount];
+                        Thread workers[threadCount];
 
                         LOGGER_LOG("%u 个写者各自增 %u 次", threadCount, iterations);
 

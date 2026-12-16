@@ -33,3 +33,6 @@ namespace Nadir::include::sync::primitive::lock {
             struct src::sync::primitive::lock::SpinLock storage;
     };
 }
+
+
+using SpinLock = class Nadir::include::sync::primitive::lock::SpinLock;

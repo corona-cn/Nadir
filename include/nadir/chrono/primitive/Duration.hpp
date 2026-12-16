@@ -100,3 +100,6 @@ namespace Nadir::include::chrono::primitive {
             struct src::chrono::primitive::Duration storage;
     };
 }
+
+
+using Duration = class Nadir::include::chrono::primitive::Duration;

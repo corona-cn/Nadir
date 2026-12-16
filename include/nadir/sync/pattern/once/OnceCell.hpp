@@ -34,3 +34,6 @@ namespace Nadir::include::sync::pattern::once {
             struct src::sync::pattern::once::OnceCell storage;
     };
 }
+
+
+using OnceCell = class Nadir::include::sync::pattern::once::OnceCell;

@@ -12,7 +12,7 @@ namespace Nadir::test::sync::primitive {
         namespace Internal {
             namespace {
                 struct ReportContext {
-                    include::sync::primitive::Muster* muster;
+                    Muster* muster;
                     bool entered;
                     bool returned;
                 };
@@ -20,15 +20,15 @@ namespace Nadir::test::sync::primitive {
                 auto reportThread(void* inExternal) -> void {
                     auto* const context = (ReportContext*) inExternal;
 
-                    include::sync::primitive::AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
                     context->muster->report();
-                    include::sync::primitive::AtomicBool::set(&context->returned, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->returned, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
                 }
             }
 
             namespace {
                 struct ArriveContext {
-                    include::sync::primitive::Muster* muster;
+                    Muster* muster;
                     bool* arrived;
                     u32 index;
                     u32 count;
@@ -38,12 +38,12 @@ namespace Nadir::test::sync::primitive {
                 auto arriveThread(void* inExternal) -> void {
                     auto* const context = (ArriveContext*) inExternal;
 
-                    include::sync::primitive::AtomicBool::set(&context->arrived[context->index], true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->arrived[context->index], true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
                     context->muster->report();
 
                     bool all = true;
                     for (u32 index = 0; index < context->count; index++) {
-                        if (!include::sync::primitive::AtomicBool::get(&context->arrived[index], src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        if (!AtomicBool::get(&context->arrived[index], src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             all = false;
                         }
                     }
@@ -53,7 +53,7 @@ namespace Nadir::test::sync::primitive {
 
             namespace {
                 struct GenerationContext {
-                    include::sync::primitive::Muster* muster;
+                    Muster* muster;
                     u32* slots;
                     u32 index;
                     u32 count;
@@ -63,12 +63,12 @@ namespace Nadir::test::sync::primitive {
                 auto generationThread(void* inExternal) -> void {
                     auto* const context = (GenerationContext*) inExternal;
 
-                    include::sync::primitive::Atomic32::set(&context->slots[context->index], context->index * 10 + 1, src::sync::primitive::Atomic_MemoryOrder::RELAXED);
+                    Atomic32::set(&context->slots[context->index], context->index * 10 + 1, src::sync::primitive::Atomic_MemoryOrder::RELAXED);
                     context->muster->report();
 
                     bool ok = true;
                     for (u32 index = 0; index < context->count; index++) {
-                        if (include::sync::primitive::Atomic32::get(&context->slots[index], src::sync::primitive::Atomic_MemoryOrder::RELAXED) != index * 10 + 1) {
+                        if (Atomic32::get(&context->slots[index], src::sync::primitive::Atomic_MemoryOrder::RELAXED) != index * 10 + 1) {
                             ok = false;
                         }
                     }
@@ -81,7 +81,7 @@ namespace Nadir::test::sync::primitive {
             auto testLifetime() -> void {
                 LOGGER_INDENT_BLOCK("生命周期") {
                     LOGGER_INDENT_BLOCK("count 为一时 report 立即返回") {
-                        include::sync::primitive::Muster muster(1);
+                        Muster muster(1);
 
                         LOGGER_LOG("count = 1");
                         muster.report();
@@ -90,7 +90,7 @@ namespace Nadir::test::sync::primitive {
                     }
 
                     LOGGER_INDENT_BLOCK("参与者到齐后析构") {
-                        include::sync::primitive::Muster muster(1);
+                        Muster muster(1);
 
                         muster.report();
                         LOGGER_LOG("count = 1 已 report，准备析构");
@@ -101,22 +101,22 @@ namespace Nadir::test::sync::primitive {
             auto testReport() -> void {
                 LOGGER_INDENT_BLOCK("report") {
                     LOGGER_INDENT_BLOCK("参与者不足时阻塞") {
-                        include::sync::primitive::Muster muster(2);
+                        Muster muster(2);
                         ReportContext context = { &muster, false, false };
 
                         LOGGER_LOG("count = 2，只启动 1 个参与者");
 
-                        include::exec::primitive::thread::Thread worker;
+                        Thread worker;
                         worker.start(&reportThread, &context);
 
-                        while (!include::sync::primitive::AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             include::exec::primitive::thread::CurrentThread::yield();
                         }
                         LOGGER_LOG("worker 已进入 report");
 
-                        include::exec::primitive::thread::CurrentThread::sleep(include::chrono::primitive::Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(10));
 
-                        if (include::sync::primitive::AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        if (AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 只有 1 个参与者，worker 却已返回");
                             abort();
                         }
@@ -127,7 +127,7 @@ namespace Nadir::test::sync::primitive {
 
                         worker.join();
 
-                        if (!include::sync::primitive::AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        if (!AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 凑齐后 worker 未返回");
                             abort();
                         }
@@ -136,10 +136,10 @@ namespace Nadir::test::sync::primitive {
 
                     LOGGER_INDENT_BLOCK("全部参与者到齐后才全部放行") {
                         constexpr u32 count = 4;
-                        include::sync::primitive::Muster muster(count);
+                        Muster muster(count);
                         bool arrived[count] = {};
                         ArriveContext contexts[count];
-                        include::exec::primitive::thread::Thread workers[count];
+                        Thread workers[count];
 
                         LOGGER_LOG("count = %u，启动 %u 个参与者", count, count);
 
@@ -168,10 +168,10 @@ namespace Nadir::test::sync::primitive {
 
                     LOGGER_INDENT_BLOCK("跨相位可见性") {
                         constexpr u32 count = 4;
-                        include::sync::primitive::Muster muster(count);
+                        Muster muster(count);
                         u32 slots[count] = {};
                         GenerationContext contexts[count];
-                        include::exec::primitive::thread::Thread workers[count];
+                        Thread workers[count];
 
                         LOGGER_LOG("count = %u，每代写入自己的槽位并在下一代校验", count);
 

@@ -89,3 +89,6 @@ namespace Nadir::include::chrono::primitive {
             struct src::chrono::primitive::RealtimeInstant storage;
     };
 }
+
+
+using RealtimeInstant = class Nadir::include::chrono::primitive::RealtimeInstant;

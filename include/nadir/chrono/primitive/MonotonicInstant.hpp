@@ -89,3 +89,6 @@ namespace Nadir::include::chrono::primitive {
             struct src::chrono::primitive::MonotonicInstant storage;
     };
 }
+
+
+using MonotonicInstant = class Nadir::include::chrono::primitive::MonotonicInstant;

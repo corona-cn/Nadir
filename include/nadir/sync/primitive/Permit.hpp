@@ -42,3 +42,6 @@ namespace Nadir::include::sync::primitive {
             struct src::sync::primitive::Permit storage;
     };
 }
+
+
+using Permit = class Nadir::include::sync::primitive::Permit;
