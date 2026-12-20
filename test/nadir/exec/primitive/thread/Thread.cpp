@@ -29,7 +29,7 @@ namespace Nadir::test::exec::primitive::thread {
                 auto slowCallback(void* inExternal) -> void {
                     auto* const context = (SlowContext*) inExternal;
 
-                    include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(20));
+                    include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(20));
                     AtomicBool::set(&context->executed, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
                 }
             }
@@ -116,7 +116,7 @@ namespace Nadir::test::exec::primitive::thread {
                             abort();
                         }
 
-                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(50));
+                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(50));
 
                         if (!AtomicBool::get(&context.executed, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ detach 后回调未被执行");
@@ -142,7 +142,7 @@ namespace Nadir::test::exec::primitive::thread {
                         }
                         LOGGER_LOG("已析构");
 
-                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(50));
+                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(50));
 
                         if (!AtomicBool::get(&context.executed, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 析构后回调仍未被执行");

@@ -103,12 +103,12 @@ namespace Nadir::test::sync::pattern::latch {
                         }
                         LOGGER_LOG("worker 已进入 wait");
 
-                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(10));
 
                         latch.countdown();
                         LOGGER_LOG("已 countdown 一次，remaining 由 2 变 1");
 
-                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(10));
 
                         if (AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ remaining 仍为 1，worker 却已返回");
@@ -171,7 +171,7 @@ namespace Nadir::test::sync::pattern::latch {
                         }
                         LOGGER_LOG("worker 已进入 wait");
 
-                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(10));
 
                         if (AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 门未开，worker 却已返回");
@@ -213,7 +213,7 @@ namespace Nadir::test::sync::pattern::latch {
                         }
                         LOGGER_LOG("%u 个等待者全部进入 wait", count);
 
-                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(10));
 
                         latch.countdown();
                         LOGGER_LOG("已 countdown 归零");
@@ -296,7 +296,7 @@ namespace Nadir::test::sync::pattern::latch {
                         }
                         LOGGER_LOG("worker 已进入 waitfor");
 
-                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(10));
 
                         latch.countdown();
                         LOGGER_LOG("已 countdown 归零");
@@ -348,7 +348,7 @@ namespace Nadir::test::sync::pattern::latch {
                         }
                         LOGGER_LOG("worker 已进入 waituntil");
 
-                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(10));
 
                         latch.countdown();
                         LOGGER_LOG("已 countdown 归零");

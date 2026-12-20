@@ -114,7 +114,7 @@ namespace Nadir::test::sync::primitive {
                         }
                         LOGGER_LOG("worker 已进入 report");
 
-                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(10));
 
                         if (AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 只有 1 个参与者，worker 却已返回");

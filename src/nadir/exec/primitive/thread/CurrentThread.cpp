@@ -1,5 +1,6 @@
 #include "CurrentThread.hpp"
 #include "../../../../../common/CommonMacro.hpp"
+#include "../../../chrono/primitive/MonotonicInstant.hpp"
 
 #include <errno.h>
 #include <string.h>
@@ -33,7 +34,7 @@ namespace Nadir::src::exec::primitive::thread {
             sched_yield();
         #endif
     }
-    auto CurrentThread_sleep(const struct chrono::primitive::Duration inDuration) -> void {
+    auto CurrentThread_sleepfor(const struct chrono::primitive::Duration inDuration) -> void {
         MACRO_ENFORCE(inDuration.nanoseconds >= 0);
 
         i64 remaining = inDuration.nanoseconds;
@@ -54,5 +55,14 @@ namespace Nadir::src::exec::primitive::thread {
 
             remaining -= chunk;
         }
+    }
+    auto CurrentThread_sleepuntil(const struct chrono::primitive::MonotonicInstant inDeadline) -> void {
+        const struct chrono::primitive::MonotonicInstant now = chrono::primitive::MonotonicInstant_now();
+
+        if (!chrono::primitive::MonotonicInstant_less(now, inDeadline)) {
+            return;
+        }
+
+        CurrentThread_sleepfor(chrono::primitive::MonotonicInstant_diff(inDeadline, now));
     }
 }

@@ -84,7 +84,7 @@ namespace Nadir::test::sync::primitive::lock {
                         }
                         LOGGER_LOG("worker 已调用 lock");
 
-                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(10));
 
                         if (AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 主线程仍持有时 worker 却已获得");

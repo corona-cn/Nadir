@@ -3,6 +3,7 @@
 #include "../../../../../common/CommonPrimitive.hpp"
 #include "../../../../../src/nadir/exec/primitive/thread/CurrentThread.hpp"
 #include "../../../chrono/primitive/Duration.hpp"
+#include "../../../chrono/primitive/MonotonicInstant.hpp"
 
 namespace Nadir::include::exec::primitive::thread {
     namespace CurrentThread {
@@ -16,8 +17,12 @@ namespace Nadir::include::exec::primitive::thread {
             src::exec::primitive::thread::CurrentThread_yield();
         }
         MACRO_FORCE_INLINE
-        auto sleep(const chrono::primitive::Duration& inDuration) -> void {
-            src::exec::primitive::thread::CurrentThread_sleep(src::chrono::primitive::Duration_fromns(inDuration.tons()));
+        auto sleepfor(const chrono::primitive::Duration& inDuration) -> void {
+            src::exec::primitive::thread::CurrentThread_sleepfor(src::chrono::primitive::Duration_fromns(inDuration.tons()));
+        }
+        MACRO_FORCE_INLINE
+        auto sleepuntil(const chrono::primitive::MonotonicInstant& inDeadline) -> void {
+            src::exec::primitive::thread::CurrentThread_sleepuntil(src::chrono::primitive::MonotonicInstant_fromns(inDeadline.tons()));
         }
     }
 }

@@ -189,7 +189,7 @@ namespace Nadir::test::sync::pattern::blip {
                         }
                         LOGGER_LOG("worker 已进入 catchop");
 
-                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(10));
 
                         if (AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 未置起时 worker 却已返回");
@@ -232,12 +232,12 @@ namespace Nadir::test::sync::pattern::blip {
                         }
                         LOGGER_LOG("%u 个等待者全部进入 catchop", count);
 
-                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(10));
 
                         blip.raise();
                         LOGGER_LOG("已 raise 一次");
 
-                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(10));
 
                         u32 returned = 0;
                         u32 caught = 0;
@@ -313,7 +313,7 @@ namespace Nadir::test::sync::pattern::blip {
                         }
                         LOGGER_LOG("worker 已进入 catchfor");
 
-                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(10));
 
                         blip.raise();
                         LOGGER_LOG("已 raise");
@@ -368,7 +368,7 @@ namespace Nadir::test::sync::pattern::blip {
                         }
                         LOGGER_LOG("worker 已进入 catchuntil");
 
-                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(10));
 
                         blip.raise();
                         LOGGER_LOG("已 raise");
@@ -401,7 +401,7 @@ namespace Nadir::test::sync::pattern::blip {
                             }
                             LOGGER_LOG("worker 已进入 catchop，准备析构");
 
-                            include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(10));
+                            include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(10));
                         }
 
                         worker.join();

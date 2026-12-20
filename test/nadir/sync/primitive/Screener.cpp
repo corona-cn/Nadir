@@ -107,7 +107,7 @@ namespace Nadir::test::sync::primitive {
                         }
                         LOGGER_LOG("worker 已进入 screen");
 
-                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(10));
 
                         if (AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 条件仍是 false，worker 却已返回");
@@ -144,12 +144,12 @@ namespace Nadir::test::sync::primitive {
                         }
                         LOGGER_LOG("worker 已进入 screen");
 
-                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(10));
 
                         screener.rescreen();
                         LOGGER_LOG("第一次 rescreen，condition 仍为 false");
 
-                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(10));
 
                         if (AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ epoch 变了但条件仍是 false，worker 却已返回");
@@ -225,7 +225,7 @@ namespace Nadir::test::sync::primitive {
                         }
                         LOGGER_LOG("worker 已进入 screenfor");
 
-                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(10));
 
                         AtomicBool::set(&condition, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
                         screener.rescreen();
@@ -256,7 +256,7 @@ namespace Nadir::test::sync::primitive {
                         }
                         LOGGER_LOG("worker 已进入 screenfor");
 
-                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(10));
 
                         screener.rescreen();
                         LOGGER_LOG("已 rescreen 一次，condition 仍为 false");
@@ -321,7 +321,7 @@ namespace Nadir::test::sync::primitive {
                         }
                         LOGGER_LOG("worker 已进入 screenuntil");
 
-                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(10));
 
                         AtomicBool::set(&condition, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
                         screener.rescreen();
@@ -380,7 +380,7 @@ namespace Nadir::test::sync::primitive {
                         }
                         LOGGER_LOG("%u 个等待者全部进入 screen", count);
 
-                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(10));
 
                         AtomicBool::set(&condition, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
                         screener.rescreen();

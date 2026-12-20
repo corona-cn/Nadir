@@ -109,7 +109,7 @@ namespace Nadir::test::sync::primitive {
                         }
                         LOGGER_LOG("worker 已进入 take");
 
-                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(10));
 
                         if (AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ available 仍为 0，worker 却已返回");
@@ -151,12 +151,12 @@ namespace Nadir::test::sync::primitive {
                         }
                         LOGGER_LOG("%u 个等待者全部进入 take", count);
 
-                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(10));
 
                         permit.give();
                         LOGGER_LOG("已 give 一次");
 
-                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(10));
 
                         u32 returned = 0;
                         for (u32 index = 0; index < count; index++) {
@@ -283,7 +283,7 @@ namespace Nadir::test::sync::primitive {
                         }
                         LOGGER_LOG("worker 已进入 takefor");
 
-                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(10));
 
                         permit.give();
                         LOGGER_LOG("已 give");
@@ -341,7 +341,7 @@ namespace Nadir::test::sync::primitive {
                         }
                         LOGGER_LOG("worker 已进入 takeuntil");
 
-                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(10));
 
                         permit.give();
                         LOGGER_LOG("已 give");

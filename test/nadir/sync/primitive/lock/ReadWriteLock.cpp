@@ -144,7 +144,7 @@ namespace Nadir::test::sync::primitive::lock {
                         }
                         LOGGER_LOG("worker 已调用 readlock");
 
-                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(10));
 
                         if (AtomicBool::get(&context.acquired, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 主线程仍持有写锁时 worker 却已获得读锁");
@@ -234,7 +234,7 @@ namespace Nadir::test::sync::primitive::lock {
                         }
                         LOGGER_LOG("worker 已调用 writelock");
 
-                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(10));
 
                         if (AtomicBool::get(&context.acquired, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 主线程仍持有读锁时 worker 却已获得写锁");
@@ -269,7 +269,7 @@ namespace Nadir::test::sync::primitive::lock {
                         }
                         LOGGER_LOG("worker 已调用 writelock");
 
-                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(10));
 
                         if (AtomicBool::get(&context.acquired, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 主线程仍持有时 worker 却已获得写锁");

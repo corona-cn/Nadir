@@ -39,7 +39,7 @@ namespace Nadir::test::chrono::primitive::clock {
                     LOGGER_INDENT_BLOCK("经过睡眠后增加至少请求时长") {
                         const u64 before = include::chrono::primitive::clock::MonotonicClock::nowns();
 
-                        include::exec::primitive::thread::CurrentThread::sleep(Duration::fromms(20));
+                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(20));
 
                         const u64 after = include::chrono::primitive::clock::MonotonicClock::nowns();
                         const u64 elapsed = after - before;
