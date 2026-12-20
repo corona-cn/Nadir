@@ -100,7 +100,7 @@ namespace CommonLogger {
             buffer[used++] = '\n';
         }
 
-        fwrite(buffer, 1, used, stderr);
+        fwrite(buffer, 1, used, stdout);
     }
 
     inline auto indentPush() -> void {

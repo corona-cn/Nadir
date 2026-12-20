@@ -1,5 +1,5 @@
 # === 配置 CMake === #
-cmake_minimum_required(VERSION 3.21)
+cmake_minimum_required(VERSION 3.26)
 
 
 # === 配置项目 === #
@@ -8,7 +8,21 @@ project(Nadir LANGUAGES C CXX)
 
 # MSVC 编码 #
 if(MSVC)
-	add_compile_options(/utf-8)
+	add_compile_options($<$<COMPILE_LANGUAGE:C,CXX>:/utf-8>)
+endif()
+
+
+# === 配置汇编语言 === #
+if(MSVC)
+	if(CMAKE_CXX_COMPILER_ARCHITECTURE_ID STREQUAL "x64" OR CMAKE_CXX_COMPILER_ARCHITECTURE_ID STREQUAL "X86")
+		enable_language(ASM_MASM)
+	elseif(CMAKE_CXX_COMPILER_ARCHITECTURE_ID STREQUAL "ARM64" OR CMAKE_CXX_COMPILER_ARCHITECTURE_ID MATCHES "^ARMV")
+		enable_language(ASM_MARMASM)
+	else()
+		message(FATAL_ERROR "Unsupported MSVC architecture '${CMAKE_CXX_COMPILER_ARCHITECTURE_ID}'.")
+	endif()
+elseif(NOT CMAKE_SYSTEM_NAME STREQUAL "Emscripten")
+	enable_language(ASM)
 endif()
 
 
@@ -94,6 +108,134 @@ target_include_directories(Nadir PUBLIC
 )
 target_compile_features(Nadir PUBLIC cxx_std_${CMAKE_CXX_STANDARD})
 
+# 项目目标平台 #
+if(CMAKE_SYSTEM_NAME STREQUAL "Emscripten")
+elseif(MSVC)
+	if(CMAKE_CXX_COMPILER_ARCHITECTURE_ID STREQUAL "x64")
+		# Windows x64
+		target_sources(Nadir PRIVATE
+			src/nadir/exec/primitive/fiber/backend/Backend.hpp
+			src/nadir/exec/primitive/fiber/Fiber.hpp
+			src/nadir/exec/primitive/fiber/Fiber.cpp
+			include/nadir/exec/primitive/fiber/Fiber.hpp
+		)
+	elseif(CMAKE_CXX_COMPILER_ARCHITECTURE_ID STREQUAL "X86")
+		# Windows x86
+		target_sources(Nadir PRIVATE
+			src/nadir/exec/primitive/fiber/backend/Backend.hpp
+			src/nadir/exec/primitive/fiber/Fiber.hpp
+			src/nadir/exec/primitive/fiber/Fiber.cpp
+			include/nadir/exec/primitive/fiber/Fiber.hpp
+		)
+	elseif(CMAKE_CXX_COMPILER_ARCHITECTURE_ID STREQUAL "ARM64")
+		# Windows ARM64
+		target_sources(Nadir PRIVATE
+			src/nadir/exec/primitive/fiber/backend/Backend.hpp
+			src/nadir/exec/primitive/fiber/Fiber.hpp
+			src/nadir/exec/primitive/fiber/Fiber.cpp
+			include/nadir/exec/primitive/fiber/Fiber.hpp
+		)
+	elseif(CMAKE_CXX_COMPILER_ARCHITECTURE_ID MATCHES "^ARMV")
+		# Windows ARM32
+		target_sources(Nadir PRIVATE
+			src/nadir/exec/primitive/fiber/backend/Backend.hpp
+			src/nadir/exec/primitive/fiber/Fiber.hpp
+			src/nadir/exec/primitive/fiber/Fiber.cpp
+			include/nadir/exec/primitive/fiber/Fiber.hpp
+		)
+	else()
+		message(FATAL_ERROR "Unsupported MSVC architecture '${CMAKE_CXX_COMPILER_ARCHITECTURE_ID}'.")
+	endif()
+else()
+	if(CMAKE_OSX_ARCHITECTURES MATCHES "^(x86_64|amd64)$" OR (NOT CMAKE_OSX_ARCHITECTURES AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|amd64)$"))
+		# Linux / macOS / Android / BSD x86_64
+		target_sources(Nadir PRIVATE
+			src/nadir/exec/primitive/fiber/backend/Backend.hpp
+			src/nadir/exec/primitive/fiber/Fiber.hpp
+			src/nadir/exec/primitive/fiber/Fiber.cpp
+			include/nadir/exec/primitive/fiber/Fiber.hpp
+		)
+	elseif(CMAKE_OSX_ARCHITECTURES MATCHES "^(i[3-6]86|x86)$" OR (NOT CMAKE_OSX_ARCHITECTURES AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(i[3-6]86|x86)$"))
+		# Linux / macOS / Android / BSD x86
+		target_sources(Nadir PRIVATE
+			src/nadir/exec/primitive/fiber/backend/Backend.hpp
+			src/nadir/exec/primitive/fiber/Fiber.hpp
+			src/nadir/exec/primitive/fiber/Fiber.cpp
+			include/nadir/exec/primitive/fiber/Fiber.hpp
+		)
+	elseif(CMAKE_OSX_ARCHITECTURES MATCHES "^(aarch64|arm64)$" OR (NOT CMAKE_OSX_ARCHITECTURES AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64)$"))
+		# Linux / macOS / Android / BSD ARM64
+		target_sources(Nadir PRIVATE
+			src/nadir/exec/primitive/fiber/backend/Backend.hpp
+			src/nadir/exec/primitive/fiber/Fiber.hpp
+			src/nadir/exec/primitive/fiber/Fiber.cpp
+			include/nadir/exec/primitive/fiber/Fiber.hpp
+		)
+	elseif(CMAKE_OSX_ARCHITECTURES MATCHES "^(arm|armv[0-9].*)$" OR (NOT CMAKE_OSX_ARCHITECTURES AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(arm|armv[0-9].*)$"))
+		# Linux / macOS / Android / BSD ARM32
+		target_sources(Nadir PRIVATE
+			src/nadir/exec/primitive/fiber/backend/Backend.hpp
+			src/nadir/exec/primitive/fiber/Fiber.hpp
+			src/nadir/exec/primitive/fiber/Fiber.cpp
+			include/nadir/exec/primitive/fiber/Fiber.hpp
+		)
+	else()
+		message(FATAL_ERROR "Unsupported architecture '${CMAKE_SYSTEM_PROCESSOR}'.")
+	endif()
+endif()
+
+# 项目目标汇编 #
+if(CMAKE_SYSTEM_NAME STREQUAL "Emscripten")
+elseif(MSVC)
+	if(CMAKE_CXX_COMPILER_ARCHITECTURE_ID STREQUAL "x64")
+		# Windows x64
+		target_sources(Nadir PRIVATE
+			src/nadir/exec/primitive/fiber/backend/x86_64/MSVC.asm
+		)
+	elseif(CMAKE_CXX_COMPILER_ARCHITECTURE_ID STREQUAL "X86")
+		# Windows x86
+		target_sources(Nadir PRIVATE
+			src/nadir/exec/primitive/fiber/backend/x86/MSVC.asm
+		)
+	elseif(CMAKE_CXX_COMPILER_ARCHITECTURE_ID STREQUAL "ARM64")
+		# Windows ARM64
+		target_sources(Nadir PRIVATE
+			src/nadir/exec/primitive/fiber/backend/arm64/MSVC.asm
+		)
+	elseif(CMAKE_CXX_COMPILER_ARCHITECTURE_ID MATCHES "^ARMV")
+		# Windows ARM32
+		target_sources(Nadir PRIVATE
+			src/nadir/exec/primitive/fiber/backend/arm32/MSVC.asm
+		)
+	else()
+		message(FATAL_ERROR "Unsupported MSVC architecture '${CMAKE_CXX_COMPILER_ARCHITECTURE_ID}'.")
+	endif()
+else()
+	if(CMAKE_OSX_ARCHITECTURES MATCHES "^(x86_64|amd64)$" OR (NOT CMAKE_OSX_ARCHITECTURES AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|amd64)$"))
+		# Linux / macOS / Android / BSD x86_64
+		target_sources(Nadir PRIVATE
+			src/nadir/exec/primitive/fiber/backend/x86_64/GNU.S
+		)
+	elseif(CMAKE_OSX_ARCHITECTURES MATCHES "^(i[3-6]86|x86)$" OR (NOT CMAKE_OSX_ARCHITECTURES AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(i[3-6]86|x86)$"))
+		# Linux / macOS / Android / BSD x86
+		target_sources(Nadir PRIVATE
+			src/nadir/exec/primitive/fiber/backend/x86/GNU.S
+		)
+	elseif(CMAKE_OSX_ARCHITECTURES MATCHES "^(aarch64|arm64)$" OR (NOT CMAKE_OSX_ARCHITECTURES AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64)$"))
+		# Linux / macOS / Android / BSD ARM64
+		target_sources(Nadir PRIVATE
+			src/nadir/exec/primitive/fiber/backend/arm64/GNU.S
+		)
+	elseif(CMAKE_OSX_ARCHITECTURES MATCHES "^(arm|armv[0-9].*)$" OR (NOT CMAKE_OSX_ARCHITECTURES AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(arm|armv[0-9].*)$"))
+		# Linux / macOS / Android / BSD ARM32
+		target_sources(Nadir PRIVATE
+			src/nadir/exec/primitive/fiber/backend/arm32/GNU.S
+		)
+	else()
+		message(FATAL_ERROR "Unsupported architecture '${CMAKE_SYSTEM_PROCESSOR}'.")
+	endif()
+endif()
+
 # 项目测试目标 #
 if(PROJECT_IS_TOP_LEVEL)
 	add_executable(NadirTest
@@ -139,6 +281,8 @@ if(PROJECT_IS_TOP_LEVEL)
 		test/nadir/exec/primitive/machine/Machine.cpp
 		include/nadir/number/primitive/multiprecision/BigInt.hpp
 		test/nadir/number/primitive/multiprecision/BigInt.cpp
+		include/nadir/exec/primitive/fiber/Fiber.hpp
+		test/nadir/exec/primitive/fiber/Fiber.cpp
 	)
 endif()
 
@@ -167,6 +311,7 @@ if(PROJECT_IS_TOP_LEVEL)
 		include/nadir/sync/pattern/latch/Latch.hpp
 		include/nadir/exec/primitive/machine/Machine.hpp
 		include/nadir/number/primitive/multiprecision/BigInt.hpp
+		include/nadir/exec/primitive/fiber/Fiber.hpp
 	)
 endif()
 
@@ -175,19 +320,19 @@ endif()
 # MSVC #
 if(MSVC)
 	# 通用配置 #
-	target_compile_options(Nadir PRIVATE /permissive- /Zc:__cplusplus)
-	target_compile_options(Nadir PRIVATE $<$<CONFIG:Release>:/O2>)
+	target_compile_options(Nadir PRIVATE $<$<COMPILE_LANGUAGE:C,CXX>:/permissive- /Zc:__cplusplus>)
+	target_compile_options(Nadir PRIVATE $<$<AND:$<CONFIG:Release>,$<COMPILE_LANGUAGE:C,CXX>>:/O2>)
 
 	# 顶层配置 #
 	if(PROJECT_IS_TOP_LEVEL)
 		# 项目测试目标
-		target_compile_options(NadirTest PRIVATE /permissive- /Zc:__cplusplus)
-		target_compile_options(NadirTest PRIVATE $<$<CONFIG:Release>:/O2>)
+		target_compile_options(NadirTest PRIVATE $<$<COMPILE_LANGUAGE:C,CXX>:/permissive- /Zc:__cplusplus>)
+		target_compile_options(NadirTest PRIVATE $<$<AND:$<CONFIG:Release>,$<COMPILE_LANGUAGE:C,CXX>>:/O2>)
 		target_link_options(NadirTest PRIVATE $<$<CONFIG:Release>:/OPT:REF /OPT:ICF>)
 
 		# 项目基准目标
-		target_compile_options(NadirBench PRIVATE /permissive- /Zc:__cplusplus)
-		target_compile_options(NadirBench PRIVATE $<$<CONFIG:Release>:/O2>)
+		target_compile_options(NadirBench PRIVATE $<$<COMPILE_LANGUAGE:C,CXX>:/permissive- /Zc:__cplusplus>)
+		target_compile_options(NadirBench PRIVATE $<$<AND:$<CONFIG:Release>,$<COMPILE_LANGUAGE:C,CXX>>:/O2>)
 		target_link_options(NadirBench PRIVATE $<$<CONFIG:Release>:/OPT:REF /OPT:ICF>)
 	endif()
 endif()

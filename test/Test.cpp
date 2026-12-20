@@ -30,11 +30,13 @@ namespace Nadir::test::chrono::primitive::clock { auto RealtimeClock_test() -> v
 
 namespace Nadir::test::number::primitive::multiprecision { auto BigInt_test() -> void; }
 
+namespace Nadir::test::exec::primitive::fiber { auto Fiber_test() -> void; }
+
 int main(void) {
     SetConsoleOutputCP(CP_UTF8);
     CommonLogger::setRoot(PROJECT_SOURCE_DIR);
 
-
+    Nadir::test::exec::primitive::fiber::Fiber_test();
 
     return 0;
 }
