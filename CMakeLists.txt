@@ -41,6 +41,9 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # === 配置构建目标 === #
 # 项目目标 #
 add_library(Nadir STATIC
+	common/CommonPrimitive.hpp
+	common/CommonMacro.hpp
+	common/CommonLogger.hpp
 	src/nadir/sync/primitive/Atomic.hpp
 	src/nadir/sync/primitive/Atomic.cpp
 	include/nadir/sync/primitive/Atomic.hpp
@@ -238,8 +241,11 @@ endif()
 
 # 项目测试目标 #
 if(PROJECT_IS_TOP_LEVEL)
+	# 项目测试目标源 #
 	add_executable(NadirTest
 		test/Test.cpp
+		common/CommonPrimitive.hpp
+		common/CommonMacro.hpp
 		common/CommonLogger.hpp
 		include/nadir/sync/primitive/Atomic.hpp
 		include/nadir/sync/pattern/once/OnceCell.hpp
@@ -281,15 +287,76 @@ if(PROJECT_IS_TOP_LEVEL)
 		test/nadir/exec/primitive/machine/Machine.cpp
 		include/nadir/number/primitive/multiprecision/BigInt.hpp
 		test/nadir/number/primitive/multiprecision/BigInt.cpp
-		include/nadir/exec/primitive/fiber/Fiber.hpp
-		test/nadir/exec/primitive/fiber/Fiber.cpp
 	)
+
+	# 项目测试目标平台 #
+	if(CMAKE_SYSTEM_NAME STREQUAL "Emscripten")
+	elseif(MSVC)
+		if(CMAKE_CXX_COMPILER_ARCHITECTURE_ID STREQUAL "x64")
+			# Windows x64
+			target_sources(NadirTest PRIVATE
+				include/nadir/exec/primitive/fiber/Fiber.hpp
+				test/nadir/exec/primitive/fiber/Fiber.cpp
+			)
+		elseif(CMAKE_CXX_COMPILER_ARCHITECTURE_ID STREQUAL "X86")
+			# Windows x86
+			target_sources(NadirTest PRIVATE
+				include/nadir/exec/primitive/fiber/Fiber.hpp
+				test/nadir/exec/primitive/fiber/Fiber.cpp
+			)
+		elseif(CMAKE_CXX_COMPILER_ARCHITECTURE_ID STREQUAL "ARM64")
+			# Windows ARM64
+			target_sources(NadirTest PRIVATE
+				include/nadir/exec/primitive/fiber/Fiber.hpp
+				test/nadir/exec/primitive/fiber/Fiber.cpp
+			)
+		elseif(CMAKE_CXX_COMPILER_ARCHITECTURE_ID MATCHES "^ARMV")
+			# Windows ARM32
+			target_sources(NadirTest PRIVATE
+				include/nadir/exec/primitive/fiber/Fiber.hpp
+				test/nadir/exec/primitive/fiber/Fiber.cpp
+			)
+		else()
+			message(FATAL_ERROR "Unsupported MSVC architecture '${CMAKE_CXX_COMPILER_ARCHITECTURE_ID}'.")
+		endif()
+	else()
+		if(CMAKE_OSX_ARCHITECTURES MATCHES "^(x86_64|amd64)$" OR (NOT CMAKE_OSX_ARCHITECTURES AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|amd64)$"))
+			# Linux / macOS / Android / BSD x86_64
+			target_sources(NadirTest PRIVATE
+				include/nadir/exec/primitive/fiber/Fiber.hpp
+				test/nadir/exec/primitive/fiber/Fiber.cpp
+			)
+		elseif(CMAKE_OSX_ARCHITECTURES MATCHES "^(i[3-6]86|x86)$" OR (NOT CMAKE_OSX_ARCHITECTURES AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(i[3-6]86|x86)$"))
+			# Linux / macOS / Android / BSD x86
+			target_sources(NadirTest PRIVATE
+				include/nadir/exec/primitive/fiber/Fiber.hpp
+				test/nadir/exec/primitive/fiber/Fiber.cpp
+			)
+		elseif(CMAKE_OSX_ARCHITECTURES MATCHES "^(aarch64|arm64)$" OR (NOT CMAKE_OSX_ARCHITECTURES AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64)$"))
+			# Linux / macOS / Android / BSD ARM64
+			target_sources(NadirTest PRIVATE
+				include/nadir/exec/primitive/fiber/Fiber.hpp
+				test/nadir/exec/primitive/fiber/Fiber.cpp
+			)
+		elseif(CMAKE_OSX_ARCHITECTURES MATCHES "^(arm|armv[0-9].*)$" OR (NOT CMAKE_OSX_ARCHITECTURES AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(arm|armv[0-9].*)$"))
+			# Linux / macOS / Android / BSD ARM32
+			target_sources(NadirTest PRIVATE
+				include/nadir/exec/primitive/fiber/Fiber.hpp
+				test/nadir/exec/primitive/fiber/Fiber.cpp
+			)
+		else()
+			message(FATAL_ERROR "Unsupported architecture '${CMAKE_SYSTEM_PROCESSOR}'.")
+		endif()
+	endif()
 endif()
 
 # 项目基准目标 #
 if(PROJECT_IS_TOP_LEVEL)
+	# 项目基准目标源 #
 	add_executable(NadirBench
 		bench/Bench.cpp
+		common/CommonPrimitive.hpp
+		common/CommonMacro.hpp
 		common/CommonLogger.hpp
 		include/nadir/sync/primitive/Atomic.hpp
 		include/nadir/sync/pattern/once/OnceCell.hpp
@@ -311,8 +378,59 @@ if(PROJECT_IS_TOP_LEVEL)
 		include/nadir/sync/pattern/latch/Latch.hpp
 		include/nadir/exec/primitive/machine/Machine.hpp
 		include/nadir/number/primitive/multiprecision/BigInt.hpp
-		include/nadir/exec/primitive/fiber/Fiber.hpp
 	)
+
+	# 项目基准目标平台 #
+	if(CMAKE_SYSTEM_NAME STREQUAL "Emscripten")
+	elseif(MSVC)
+		if(CMAKE_CXX_COMPILER_ARCHITECTURE_ID STREQUAL "x64")
+			# Windows x64
+			target_sources(NadirBench PRIVATE
+				include/nadir/exec/primitive/fiber/Fiber.hpp
+			)
+		elseif(CMAKE_CXX_COMPILER_ARCHITECTURE_ID STREQUAL "X86")
+			# Windows x86
+			target_sources(NadirBench PRIVATE
+				include/nadir/exec/primitive/fiber/Fiber.hpp
+			)
+		elseif(CMAKE_CXX_COMPILER_ARCHITECTURE_ID STREQUAL "ARM64")
+			# Windows ARM64
+			target_sources(NadirBench PRIVATE
+				include/nadir/exec/primitive/fiber/Fiber.hpp
+			)
+		elseif(CMAKE_CXX_COMPILER_ARCHITECTURE_ID MATCHES "^ARMV")
+			# Windows ARM32
+			target_sources(NadirBench PRIVATE
+				include/nadir/exec/primitive/fiber/Fiber.hpp
+			)
+		else()
+			message(FATAL_ERROR "Unsupported MSVC architecture '${CMAKE_CXX_COMPILER_ARCHITECTURE_ID}'.")
+		endif()
+	else()
+		if(CMAKE_OSX_ARCHITECTURES MATCHES "^(x86_64|amd64)$" OR (NOT CMAKE_OSX_ARCHITECTURES AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|amd64)$"))
+			# Linux / macOS / Android / BSD x86_64
+			target_sources(NadirBench PRIVATE
+				include/nadir/exec/primitive/fiber/Fiber.hpp
+			)
+		elseif(CMAKE_OSX_ARCHITECTURES MATCHES "^(i[3-6]86|x86)$" OR (NOT CMAKE_OSX_ARCHITECTURES AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(i[3-6]86|x86)$"))
+			# Linux / macOS / Android / BSD x86
+			target_sources(NadirBench PRIVATE
+				include/nadir/exec/primitive/fiber/Fiber.hpp
+			)
+		elseif(CMAKE_OSX_ARCHITECTURES MATCHES "^(aarch64|arm64)$" OR (NOT CMAKE_OSX_ARCHITECTURES AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64)$"))
+			# Linux / macOS / Android / BSD ARM64
+			target_sources(NadirBench PRIVATE
+				include/nadir/exec/primitive/fiber/Fiber.hpp
+			)
+		elseif(CMAKE_OSX_ARCHITECTURES MATCHES "^(arm|armv[0-9].*)$" OR (NOT CMAKE_OSX_ARCHITECTURES AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(arm|armv[0-9].*)$"))
+			# Linux / macOS / Android / BSD ARM32
+			target_sources(NadirBench PRIVATE
+				include/nadir/exec/primitive/fiber/Fiber.hpp
+			)
+		else()
+			message(FATAL_ERROR "Unsupported architecture '${CMAKE_SYSTEM_PROCESSOR}'.")
+		endif()
+	endif()
 endif()
 
 
