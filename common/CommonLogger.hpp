@@ -11,6 +11,7 @@ namespace CommonLogger {
     inline thread_local char relativePath[256];
     inline const char* rootPath = nullptr;
 
+
     inline auto setRoot(const char* const inRoot) -> void {
         rootPath = inRoot;
     }
@@ -124,6 +125,7 @@ namespace CommonLogger {
         write(inFile, inLine, true, "—————— %s ——————", inText);
     }
 }
+
 
 #define LOGGER_LOG(...) \
     ::CommonLogger::write(__FILE__, __LINE__, true, __VA_ARGS__)

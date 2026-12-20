@@ -32,6 +32,7 @@ namespace Nadir::src::sync::primitive::lock {
         }
     }
 
+
     auto ReadWriteLock_init(struct ReadWriteLock* const inSelf) -> void {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(!inSelf->valid);

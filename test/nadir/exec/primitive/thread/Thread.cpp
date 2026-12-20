@@ -155,6 +155,7 @@ namespace Nadir::test::exec::primitive::thread {
         }
     }
 
+
     auto Thread_test() -> void {
         LOGGER_INDENT_BLOCK("Thread 测试") {
             Internal::testLifetime();

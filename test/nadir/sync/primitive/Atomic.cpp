@@ -1048,6 +1048,7 @@ namespace Nadir::test::sync::primitive {
         }
     }
 
+
     auto Atomic_test() -> void {
         LOGGER_INDENT_BLOCK("Atomic 测试") {
             Internal::testAtomic8();

@@ -8,6 +8,7 @@ namespace Nadir::src::sync::primitive::lock {
         alignas(8) u8 storage[200];
     };
 
+
     auto ReadWriteLock_init(struct ReadWriteLock* inSelf) -> void;
     auto ReadWriteLock_destroy(struct ReadWriteLock* inSelf) -> void;
 

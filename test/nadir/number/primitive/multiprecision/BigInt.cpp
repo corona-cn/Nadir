@@ -2645,6 +2645,7 @@ namespace Nadir::test::number::primitive::multiprecision {
         }
     }
 
+
     auto BigInt_test() -> void {
         LOGGER_INDENT_BLOCK("BigInt 测试") {
             Internal::testLifetime();

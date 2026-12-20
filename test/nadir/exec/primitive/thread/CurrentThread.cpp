@@ -92,6 +92,7 @@ namespace Nadir::test::exec::primitive::thread {
         }
     }
 
+
     auto CurrentThread_test() -> void {
         LOGGER_INDENT_BLOCK("CurrentThread 测试") {
             Internal::testId();

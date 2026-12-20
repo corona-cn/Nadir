@@ -185,6 +185,7 @@ namespace Nadir::test::sync::primitive::lock {
         }
     }
 
+
     auto BlockingLock_test() -> void {
         LOGGER_INDENT_BLOCK("BlockingLock 测试") {
             Internal::testLifetime();

@@ -118,7 +118,9 @@ namespace Nadir::src::sync::primitive {
                         #endif
                     }
                 #endif
+            }
 
+            namespace {
                 #if defined(__clang__) || defined(__GNUC__)
                     auto toNativeOrder(const enum Atomic_MemoryOrder inMemoryOrder) -> int {
                         switch (inMemoryOrder) {
@@ -148,6 +150,7 @@ namespace Nadir::src::sync::primitive {
             }
         }
     }
+
 
     auto Atomic8_get(const u8* const inCell, const enum Atomic_MemoryOrder inMemoryOrder) -> u8 {
         MACRO_ENFORCE(inCell);

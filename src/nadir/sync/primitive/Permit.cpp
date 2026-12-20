@@ -40,6 +40,7 @@ namespace Nadir::src::sync::primitive {
         }
     }
 
+
     auto Permit_init(struct Permit* const inSelf, const u32 inCapacity, const u32 inAvailable) -> void {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(!inSelf->valid);

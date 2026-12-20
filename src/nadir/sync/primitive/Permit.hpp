@@ -14,6 +14,7 @@ namespace Nadir::src::sync::primitive {
         alignas(8) u8 storage[128];
     };
 
+
     auto Permit_init(struct Permit* inSelf, const u32 inCapacity, const u32 inAvailable) -> void;
     auto Permit_destroy(struct Permit* inSelf) -> void;
 

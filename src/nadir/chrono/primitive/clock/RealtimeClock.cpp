@@ -29,6 +29,7 @@ namespace Nadir::src::chrono::primitive::clock {
         }
     }
 
+
     auto RealtimeClock_nowns() -> u64 {
         #ifdef _WIN32
             FILETIME fileTime;

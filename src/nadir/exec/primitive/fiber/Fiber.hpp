@@ -28,6 +28,7 @@ namespace Nadir::src::exec::primitive::fiber {
         struct Fiber* resumerFiber;
     };
 
+
     auto Fiber_init(struct Fiber* inSelf) -> void;
     auto Fiber_destroy(struct Fiber* inSelf) -> void;
 

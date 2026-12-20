@@ -28,25 +28,28 @@ namespace Nadir::src::sync::primitive {
                 #endif
             }
 
-            #if defined(__APPLE__) || (defined(__ANDROID__) && (__ANDROID_API__ < 24))
-                auto applyPause() -> void {
-                    #if defined(__clang__)
-                        #if defined(__x86_64__) || defined(__i386__)
-                            __builtin_ia32_pause();
-                        #elif defined(__aarch64__) || defined(__arm__)
-                            __builtin_arm_yield();
+            namespace {
+                #if defined(__APPLE__) || (defined(__ANDROID__) && (__ANDROID_API__ < 24))
+                    auto applyPause() -> void {
+                        #if defined(__clang__)
+                            #if defined(__x86_64__) || defined(__i386__)
+                                __builtin_ia32_pause();
+                            #elif defined(__aarch64__) || defined(__arm__)
+                                __builtin_arm_yield();
+                            #endif
+                        #elif defined(__GNUC__)
+                            #if defined(__x86_64__) || defined(__i386__)
+                                __builtin_ia32_pause();
+                            #elif defined(__aarch64__) || defined(__arm__)
+                                __asm__ __volatile__("yield");
+                            #endif
                         #endif
-                    #elif defined(__GNUC__)
-                        #if defined(__x86_64__) || defined(__i386__)
-                            __builtin_ia32_pause();
-                        #elif defined(__aarch64__) || defined(__arm__)
-                            __asm__ __volatile__("yield");
-                        #endif
-                    #endif
-                }
-            #endif
+                    }
+                #endif
+            }
         }
     }
+
 
     auto Muster_init(struct Muster* const inSelf, const u32 inCount) -> void {
         MACRO_ENFORCE(inSelf);

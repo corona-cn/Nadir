@@ -12,6 +12,7 @@ namespace Nadir::src::sync::primitive {
         alignas(8) u8 storage[128];
     };
 
+
     auto Muster_init(struct Muster* inSelf, const u32 inCount) -> void;
     auto Muster_destroy(struct Muster* inSelf) -> void;
 

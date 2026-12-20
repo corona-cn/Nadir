@@ -403,6 +403,7 @@ namespace Nadir::test::sync::primitive {
         }
     }
 
+
     auto Screener_test() -> void {
         LOGGER_INDENT_BLOCK("Screener 测试") {
             Internal::testLifetime();

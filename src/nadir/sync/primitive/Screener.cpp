@@ -29,12 +29,15 @@
 namespace Nadir::src::sync::primitive {
     namespace {
         namespace Internal {
-            #if !defined(_WIN32) && !defined(__linux__) && !defined(__wasm__)
-                pthread_mutex_t screenMutex = PTHREAD_MUTEX_INITIALIZER;
-                pthread_cond_t screenCond = PTHREAD_COND_INITIALIZER;
-            #endif
+            namespace {
+                #if !defined(_WIN32) && !defined(__linux__) && !defined(__wasm__)
+                    pthread_mutex_t screenMutex = PTHREAD_MUTEX_INITIALIZER;
+                    pthread_cond_t screenCond = PTHREAD_COND_INITIALIZER;
+                #endif
+            }
         }
     }
+
 
     auto Screener_init(struct Screener* const inSelf) -> void {
         MACRO_ENFORCE(inSelf);

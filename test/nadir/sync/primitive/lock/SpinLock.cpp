@@ -185,6 +185,7 @@ namespace Nadir::test::sync::primitive::lock {
         }
     }
 
+
     auto SpinLock_test() -> void {
         LOGGER_INDENT_BLOCK("SpinLock 测试") {
             Internal::testLifetime();

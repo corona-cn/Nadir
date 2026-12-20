@@ -8,6 +8,7 @@ namespace Nadir::src::sync::primitive::lock {
         alignas(8) u8 storage[64];
     };
 
+
     auto BlockingLock_init(struct BlockingLock* inSelf) -> void;
     auto BlockingLock_destroy(struct BlockingLock* inSelf) -> void;
 

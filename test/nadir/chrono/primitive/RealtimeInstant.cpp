@@ -251,6 +251,7 @@ namespace Nadir::test::chrono::primitive {
         }
     }
 
+
     auto RealtimeInstant_test() -> void {
         LOGGER_INDENT_BLOCK("RealtimeInstant 测试") {
             Internal::testLifetime();

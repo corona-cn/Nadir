@@ -10,6 +10,7 @@ namespace Nadir::src::sync::primitive {
         alignas(4) u32 epoch;
     };
 
+
     auto Screener_init(struct Screener* inSelf) -> void;
     auto Screener_destroy(struct Screener* inSelf) -> void;
 

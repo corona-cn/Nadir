@@ -7,6 +7,7 @@ namespace Nadir::src::chrono::primitive {
         alignas(8) i64 nanoseconds;
     };
 
+
     auto RealtimeInstant_fromns(const i64 inNanoseconds) -> struct RealtimeInstant;
 
     auto RealtimeInstant_now() -> struct RealtimeInstant;

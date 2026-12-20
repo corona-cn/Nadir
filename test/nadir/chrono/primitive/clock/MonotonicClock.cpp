@@ -135,6 +135,7 @@ namespace Nadir::test::chrono::primitive::clock {
         }
     }
 
+
     auto MonotonicClock_test() -> void {
         LOGGER_INDENT_BLOCK("MonotonicClock 测试") {
             Internal::testLifetime();

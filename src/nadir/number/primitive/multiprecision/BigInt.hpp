@@ -11,6 +11,7 @@ namespace Nadir::src::number::primitive::multiprecision {
         u32 limbCapacity;
     };
 
+
     auto BigInt_construct(struct BigInt* inSelf) -> void;
     auto BigInt_destruct(struct BigInt* inSelf) -> void;
     auto BigInt_copy(const struct BigInt* inSelf) -> struct BigInt;

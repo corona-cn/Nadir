@@ -16,36 +16,39 @@ namespace Nadir::src::sync::primitive::lock {
                 constexpr u32 SPIN_PAUSE_LIMIT = 64;
             }
 
-            auto applyPause() -> void {
-                #ifdef _WIN32
-                    #if defined(_M_X64) || defined(_M_IX86)
-                        _mm_pause();
-                    #elif defined(_M_ARM64) || defined(_M_ARM)
-                        __yield();
+            namespace {
+                auto applyPause() -> void {
+                    #ifdef _WIN32
+                        #if defined(_M_X64) || defined(_M_IX86)
+                            _mm_pause();
+                        #elif defined(_M_ARM64) || defined(_M_ARM)
+                            __yield();
+                        #endif
+                    #elif defined(__clang__)
+                        #if defined(__x86_64__) || defined(__i386__)
+                            __builtin_ia32_pause();
+                        #elif defined(__aarch64__) || defined(__arm__)
+                            __builtin_arm_yield();
+                        #endif
+                    #elif defined(__GNUC__)
+                        #if defined(__x86_64__) || defined(__i386__)
+                            __builtin_ia32_pause();
+                        #elif defined(__aarch64__) || defined(__arm__)
+                            __asm__ __volatile__("yield");
+                        #endif
                     #endif
-                #elif defined(__clang__)
-                    #if defined(__x86_64__) || defined(__i386__)
-                        __builtin_ia32_pause();
-                    #elif defined(__aarch64__) || defined(__arm__)
-                        __builtin_arm_yield();
+                }
+                auto applyYield() -> void {
+                    #ifdef _WIN32
+                        SwitchToThread();
+                    #else
+                        sched_yield();
                     #endif
-                #elif defined(__GNUC__)
-                    #if defined(__x86_64__) || defined(__i386__)
-                        __builtin_ia32_pause();
-                    #elif defined(__aarch64__) || defined(__arm__)
-                        __asm__ __volatile__("yield");
-                    #endif
-                #endif
-            }
-            auto applyYield() -> void {
-                #ifdef _WIN32
-                    SwitchToThread();
-                #else
-                    sched_yield();
-                #endif
+                }
             }
         }
     }
+
 
     auto SpinLock_init(struct SpinLock* const inSelf) -> void {
         MACRO_ENFORCE(inSelf);

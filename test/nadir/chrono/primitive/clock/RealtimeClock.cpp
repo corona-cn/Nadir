@@ -82,6 +82,7 @@ namespace Nadir::test::chrono::primitive::clock {
         }
     }
 
+
     auto RealtimeClock_test() -> void {
         LOGGER_INDENT_BLOCK("RealtimeClock 测试") {
             Internal::testLifetime();

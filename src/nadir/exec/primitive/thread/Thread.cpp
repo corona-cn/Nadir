@@ -23,6 +23,7 @@ namespace Nadir::src::exec::primitive::thread {
         }
     }
 
+
     auto Thread_init(struct Thread* const inSelf) -> void {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(!inSelf->valid);

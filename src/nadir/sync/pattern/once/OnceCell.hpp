@@ -20,6 +20,7 @@ namespace Nadir::src::sync::pattern::once {
         struct primitive::Screener screener;
     };
 
+
     auto OnceCell_init(struct OnceCell* inSelf) -> void;
     auto OnceCell_destroy(struct OnceCell* inSelf) -> void;
 

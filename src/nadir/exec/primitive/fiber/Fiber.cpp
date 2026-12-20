@@ -122,6 +122,7 @@ namespace Nadir::src::exec::primitive::fiber {
         }
     }
 
+
     auto Fiber_init(struct Fiber* const inSelf) -> void {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->state == Fiber::INVALID);

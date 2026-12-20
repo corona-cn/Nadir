@@ -16,28 +16,31 @@ namespace Nadir::src::chrono::primitive::clock {
                 constexpr u64 NANOSECONDS_PER_SECOND = 1000000000ULL;
             }
 
-            #ifdef _WIN32
-                auto queryFrequency() -> u64 {
-                    static const u64 frequency = []() -> u64 {
-                        LARGE_INTEGER value;
-                        const BOOL result = QueryPerformanceFrequency(&value);
-                        MACRO_ENFORCE(result != 0);
+            namespace {
+                #ifdef _WIN32
+                    auto queryFrequency() -> u64 {
+                        static const u64 frequency = []() -> u64 {
+                            LARGE_INTEGER value;
+                            const BOOL result = QueryPerformanceFrequency(&value);
+                            MACRO_ENFORCE(result != 0);
 
-                        return (u64) value.QuadPart;
-                    }();
+                            return (u64) value.QuadPart;
+                        }();
 
-                    MACRO_ENFORCE(frequency > 0);
+                        MACRO_ENFORCE(frequency > 0);
 
-                    return frequency;
-                }
-                auto convertTicksToNanoseconds(const u64 inTicks, const u64 inFrequency) -> u64 {
-                    MACRO_ENFORCE(inFrequency > 0);
+                        return frequency;
+                    }
+                    auto convertTicksToNanoseconds(const u64 inTicks, const u64 inFrequency) -> u64 {
+                        MACRO_ENFORCE(inFrequency > 0);
 
-                    return ((inTicks / inFrequency) * NANOSECONDS_PER_SECOND) + (((inTicks % inFrequency) * NANOSECONDS_PER_SECOND) / inFrequency);
-                }
-            #endif
+                        return ((inTicks / inFrequency) * NANOSECONDS_PER_SECOND) + (((inTicks % inFrequency) * NANOSECONDS_PER_SECOND) / inFrequency);
+                    }
+                #endif
+            }
         }
     }
+
 
     auto MonotonicClock_nowns() -> u64 {
         #ifdef _WIN32

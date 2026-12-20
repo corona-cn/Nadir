@@ -345,6 +345,7 @@ namespace Nadir::test::chrono::primitive {
         }
     }
 
+
     auto Duration_test() -> void {
         LOGGER_INDENT_BLOCK("Duration 测试") {
             Internal::testLifetime();

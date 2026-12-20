@@ -243,6 +243,7 @@ namespace Nadir::test::sync::pattern::once {
         }
     }
 
+
     auto OnceCell_test() -> void {
         LOGGER_INDENT_BLOCK("OnceCell 测试") {
             Internal::testLifetime();

@@ -16,6 +16,7 @@ namespace Nadir::src::sync::pattern::latch {
         struct primitive::Screener screener;
     };
 
+
     auto Latch_init(struct Latch* inSelf, const u32 inCount) -> void;
     auto Latch_destroy(struct Latch* inSelf) -> void;
 

@@ -8,6 +8,7 @@ namespace Nadir::src::sync::primitive {
         SEQUENTIAL_CONSISTENT,
     };
 
+
     auto Atomic8_get(const u8* inCell, enum Atomic_MemoryOrder inMemoryOrder) -> u8;
     auto Atomic8_set(u8* inCell, u8 inReplacement, enum Atomic_MemoryOrder inMemoryOrder) -> void;
     auto Atomic8_setret(u8* inCell, u8 inReplacement, enum Atomic_MemoryOrder inMemoryOrder) -> u8;

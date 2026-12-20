@@ -11,6 +11,7 @@ namespace Nadir::src::exec::primitive::thread {
         bool started;
     };
 
+
     auto Thread_init(struct Thread* inSelf) -> void;
     auto Thread_destroy(struct Thread* inSelf) -> void;
 

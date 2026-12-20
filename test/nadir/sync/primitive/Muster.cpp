@@ -202,6 +202,7 @@ namespace Nadir::test::sync::primitive {
         }
     }
 
+
     auto Muster_test() -> void {
         LOGGER_INDENT_BLOCK("Muster 测试") {
             Internal::testLifetime();

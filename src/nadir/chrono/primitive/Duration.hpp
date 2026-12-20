@@ -6,6 +6,7 @@ namespace Nadir::src::chrono::primitive {
         alignas(8) i64 nanoseconds;
     };
 
+
     auto Duration_fromns(const i64 inNanoseconds) -> struct Duration;
     auto Duration_fromus(const i64 inMicroseconds) -> struct Duration;
     auto Duration_fromms(const i64 inMilliseconds) -> struct Duration;

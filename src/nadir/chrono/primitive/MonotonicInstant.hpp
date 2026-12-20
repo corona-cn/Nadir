@@ -7,6 +7,7 @@ namespace Nadir::src::chrono::primitive {
         alignas(8) i64 nanoseconds;
     };
 
+
     auto MonotonicInstant_fromns(const i64 inNanoseconds) -> struct MonotonicInstant;
 
     auto MonotonicInstant_now() -> struct MonotonicInstant;

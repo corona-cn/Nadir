@@ -30,6 +30,7 @@ namespace Nadir::src::sync::primitive::lock {
         }
     }
 
+
     auto BlockingLock_init(struct BlockingLock* const inSelf) -> void {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(!inSelf->valid);

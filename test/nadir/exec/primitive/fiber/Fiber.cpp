@@ -1172,6 +1172,7 @@ namespace Nadir::test::exec::primitive::fiber {
         }
     }
 
+
     auto Fiber_test() -> void {
         LOGGER_INDENT_BLOCK("Fiber 测试") {
             Internal::testLifetime();

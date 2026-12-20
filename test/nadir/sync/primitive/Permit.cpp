@@ -376,6 +376,7 @@ namespace Nadir::test::sync::primitive {
         }
     }
 
+
     auto Permit_test() -> void {
         LOGGER_INDENT_BLOCK("Permit 测试") {
             Internal::testLifetime();

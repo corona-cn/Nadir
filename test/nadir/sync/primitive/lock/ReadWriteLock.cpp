@@ -396,6 +396,7 @@ namespace Nadir::test::sync::primitive::lock {
         }
     }
 
+
     auto ReadWriteLock_test() -> void {
         LOGGER_INDENT_BLOCK("ReadWriteLock 测试") {
             Internal::testLifetime();

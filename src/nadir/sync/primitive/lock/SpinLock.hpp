@@ -8,6 +8,7 @@ namespace Nadir::src::sync::primitive::lock {
         alignas(4) u32 state;
     };
 
+
     auto SpinLock_init(struct SpinLock* inSelf) -> void;
     auto SpinLock_destroy(struct SpinLock* inSelf) -> void;
 

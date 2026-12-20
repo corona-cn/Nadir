@@ -544,6 +544,7 @@ namespace Nadir::src::number::primitive::multiprecision {
         }
     }
 
+
     auto BigInt_construct(struct BigInt* const inSelf) -> void {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(!inSelf->valid);

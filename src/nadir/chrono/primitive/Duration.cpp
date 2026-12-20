@@ -13,6 +13,7 @@ namespace Nadir::src::chrono::primitive {
         }
     }
 
+
     auto Duration_fromns(const i64 inNanoseconds) -> struct Duration {
         struct Duration result;
         result.nanoseconds = inNanoseconds;
