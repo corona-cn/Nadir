@@ -21,8 +21,15 @@ namespace Nadir::include::exec::primitive::fiber {
             Fiber& operator = (Fiber&&) = delete;
 
 
-            auto start(void* const inStack, const usize inStackSize, const src::exec::primitive::fiber::Fiber::FiberEnterCallback inFiberEnterCallback, void* const inExternal) -> void {
-                src::exec::primitive::fiber::Fiber_start(&this->storage, inStack, inStackSize, inFiberEnterCallback, inExternal);
+            auto start(
+                void* const inStack, const usize inStackSize,
+                const src::exec::primitive::fiber::Fiber::FiberEnterCallback inFiberEnterCallback, void* const inExternal
+            ) -> void {
+                src::exec::primitive::fiber::Fiber_start(
+                    &this->storage,
+                    inStack, inStackSize,
+                    inFiberEnterCallback, inExternal
+                );
             }
             auto resume() -> void {
                 src::exec::primitive::fiber::Fiber_resume(&this->storage);
