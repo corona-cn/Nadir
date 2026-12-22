@@ -17,12 +17,12 @@ namespace Nadir::include::exec::primitive::thread {
             src::exec::primitive::thread::CurrentThread_yield();
         }
         MACRO_FORCE_INLINE
-        auto sleepfor(const chrono::primitive::Duration& inDuration) -> void {
-            src::exec::primitive::thread::CurrentThread_sleepfor(src::chrono::primitive::Duration_fromns(inDuration.tons()));
+        auto sleepFor(const chrono::primitive::Duration& inDuration) -> void {
+            src::exec::primitive::thread::CurrentThread_sleepFor(src::chrono::primitive::Duration_fromns(inDuration.tons()));
         }
         MACRO_FORCE_INLINE
-        auto sleepuntil(const chrono::primitive::MonotonicInstant& inDeadline) -> void {
-            src::exec::primitive::thread::CurrentThread_sleepuntil(src::chrono::primitive::MonotonicInstant_fromns(inDeadline.tons()));
+        auto sleepUntil(const chrono::primitive::MonotonicInstant& inDeadline) -> void {
+            src::exec::primitive::thread::CurrentThread_sleepUntil(src::chrono::primitive::MonotonicInstant_fromns(inDeadline.tons()));
         }
     }
 }

@@ -97,7 +97,7 @@ namespace Nadir::test::sync::pattern::once {
                         }
                         LOGGER_LOG("worker 已进入 occupy");
 
-                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleepFor(Duration::fromms(10));
 
                         if (AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 已 OCCUPIED 时 worker 却已返回");

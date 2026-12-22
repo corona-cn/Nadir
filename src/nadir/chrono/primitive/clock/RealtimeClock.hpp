@@ -6,5 +6,5 @@ namespace Nadir::src::chrono::primitive::clock {
     auto RealtimeClock_nowus() -> u64;
     auto RealtimeClock_nowms() -> u64;
 
-    auto RealtimeClock_resolutionns() -> u64;
+    auto RealtimeClock_resolutionNs() -> u64;
 }

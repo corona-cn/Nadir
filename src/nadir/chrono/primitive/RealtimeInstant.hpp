@@ -10,6 +10,7 @@ namespace Nadir::src::chrono::primitive {
 
     auto RealtimeInstant_fromns(const i64 inNanoseconds) -> struct RealtimeInstant;
 
+
     auto RealtimeInstant_now() -> struct RealtimeInstant;
 
     auto RealtimeInstant_tons(const struct RealtimeInstant inSelf) -> i64;

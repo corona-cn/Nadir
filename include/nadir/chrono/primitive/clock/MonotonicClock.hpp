@@ -19,8 +19,8 @@ namespace Nadir::include::chrono::primitive::clock {
         }
 
         MACRO_FORCE_INLINE
-        auto resolutionns() -> u64 {
-            return src::chrono::primitive::clock::MonotonicClock_resolutionns();
+        auto resolutionNs() -> u64 {
+            return src::chrono::primitive::clock::MonotonicClock_resolutionNs();
         }
     }
 }

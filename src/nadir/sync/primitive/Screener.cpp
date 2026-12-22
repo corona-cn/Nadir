@@ -54,6 +54,7 @@ namespace Nadir::src::sync::primitive {
         inSelf->valid = false;
     }
 
+
     auto Screener_screen(struct Screener* const inSelf, const bool* const inPassCondition) -> void {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
@@ -90,7 +91,7 @@ namespace Nadir::src::sync::primitive {
             observedEpoch = Atomic32_get(&inSelf->epoch, Atomic_MemoryOrder::ACQUIRE);
         }
     }
-    auto Screener_screenfor(struct Screener* const inSelf, const bool* const inPassCondition, const struct chrono::primitive::Duration inTimeout) -> bool {
+    auto Screener_screenFor(struct Screener* const inSelf, const bool* const inPassCondition, const struct chrono::primitive::Duration inTimeout) -> bool {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
         MACRO_ENFORCE(inPassCondition);
@@ -151,7 +152,7 @@ namespace Nadir::src::sync::primitive {
 
         return true;
     }
-    auto Screener_screenuntil(struct Screener* const inSelf, const bool* const inPassCondition, const struct chrono::primitive::MonotonicInstant inDeadline) -> bool {
+    auto Screener_screenUntil(struct Screener* const inSelf, const bool* const inPassCondition, const struct chrono::primitive::MonotonicInstant inDeadline) -> bool {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
         MACRO_ENFORCE(inPassCondition);
@@ -161,7 +162,7 @@ namespace Nadir::src::sync::primitive {
             return AtomicBool_get(inPassCondition, Atomic_MemoryOrder::ACQUIRE);
         }
 
-        return Screener_screenfor(inSelf, inPassCondition, chrono::primitive::MonotonicInstant_diff(inDeadline, now));
+        return Screener_screenFor(inSelf, inPassCondition, chrono::primitive::MonotonicInstant_diff(inDeadline, now));
     }
     auto Screener_rescreen(struct Screener* const inSelf) -> void {
         MACRO_ENFORCE(inSelf);

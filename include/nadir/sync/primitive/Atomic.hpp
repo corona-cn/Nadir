@@ -9,10 +9,10 @@ namespace Nadir::include::sync::primitive {
                 this->storage = inValue;
             }
             ~Atomic8() = default;
-            Atomic8(const Atomic8&) = delete;
-            Atomic8(Atomic8&&) = delete;
-            Atomic8& operator = (const Atomic8&) = delete;
-            Atomic8& operator = (Atomic8&&) = delete;
+            Atomic8(const class Atomic8&) = delete;
+            Atomic8(class Atomic8&&) = delete;
+            class Atomic8& operator = (const class Atomic8&) = delete;
+            class Atomic8& operator = (class Atomic8&&) = delete;
 
 
             auto get(const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) const -> u8 {
@@ -117,10 +117,10 @@ namespace Nadir::include::sync::primitive {
                 this->storage = inValue;
             }
             ~Atomic16() = default;
-            Atomic16(const Atomic16&) = delete;
-            Atomic16(Atomic16&&) = delete;
-            Atomic16& operator = (const Atomic16&) = delete;
-            Atomic16& operator = (Atomic16&&) = delete;
+            Atomic16(const class Atomic16&) = delete;
+            Atomic16(class Atomic16&&) = delete;
+            class Atomic16& operator = (const class Atomic16&) = delete;
+            class Atomic16& operator = (class Atomic16&&) = delete;
 
 
             auto get(const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) const -> u16 {
@@ -225,10 +225,10 @@ namespace Nadir::include::sync::primitive {
                 this->storage = inValue;
             }
             ~Atomic32() = default;
-            Atomic32(const Atomic32&) = delete;
-            Atomic32(Atomic32&&) = delete;
-            Atomic32& operator = (const Atomic32&) = delete;
-            Atomic32& operator = (Atomic32&&) = delete;
+            Atomic32(const class Atomic32&) = delete;
+            Atomic32(class Atomic32&&) = delete;
+            class Atomic32& operator = (const class Atomic32&) = delete;
+            class Atomic32& operator = (class Atomic32&&) = delete;
 
 
             auto get(const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) const -> u32 {
@@ -333,10 +333,10 @@ namespace Nadir::include::sync::primitive {
                 this->storage = inValue;
             }
             ~Atomic64() = default;
-            Atomic64(const Atomic64&) = delete;
-            Atomic64(Atomic64&&) = delete;
-            Atomic64& operator = (const Atomic64&) = delete;
-            Atomic64& operator = (Atomic64&&) = delete;
+            Atomic64(const class Atomic64&) = delete;
+            Atomic64(class Atomic64&&) = delete;
+            class Atomic64& operator = (const class Atomic64&) = delete;
+            class Atomic64& operator = (class Atomic64&&) = delete;
 
 
             auto get(const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) const -> u64 {
@@ -442,10 +442,10 @@ namespace Nadir::include::sync::primitive {
                 this->storage = inValue;
             }
             ~AtomicPtr() = default;
-            AtomicPtr(const AtomicPtr&) = delete;
-            AtomicPtr(AtomicPtr&&) = delete;
-            AtomicPtr& operator = (const AtomicPtr&) = delete;
-            AtomicPtr& operator = (AtomicPtr&&) = delete;
+            AtomicPtr(const class AtomicPtr&) = delete;
+            AtomicPtr(class AtomicPtr&&) = delete;
+            class AtomicPtr& operator = (const class AtomicPtr&) = delete;
+            class AtomicPtr& operator = (class AtomicPtr&&) = delete;
 
 
             auto get(const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) const -> Type* {
@@ -490,10 +490,10 @@ namespace Nadir::include::sync::primitive {
                 this->storage = inValue;
             }
             ~AtomicBool() = default;
-            AtomicBool(const AtomicBool&) = delete;
-            AtomicBool(AtomicBool&&) = delete;
-            AtomicBool& operator = (const AtomicBool&) = delete;
-            AtomicBool& operator = (AtomicBool&&) = delete;
+            AtomicBool(const class AtomicBool&) = delete;
+            AtomicBool(class AtomicBool&&) = delete;
+            class AtomicBool& operator = (const class AtomicBool&) = delete;
+            class AtomicBool& operator = (class AtomicBool&&) = delete;
 
 
             auto get(const enum src::sync::primitive::Atomic_MemoryOrder inMemoryOrder = src::sync::primitive::Atomic_MemoryOrder::SEQUENTIAL_CONSISTENT) const -> bool {
@@ -538,6 +538,6 @@ using Atomic8 = class Nadir::include::sync::primitive::Atomic8;
 using Atomic16 = class Nadir::include::sync::primitive::Atomic16;
 using Atomic32 = class Nadir::include::sync::primitive::Atomic32;
 using Atomic64 = class Nadir::include::sync::primitive::Atomic64;
-template <typename Type>
+template<typename Type>
 using AtomicPtr = class Nadir::include::sync::primitive::AtomicPtr<Type>;
 using AtomicBool = class Nadir::include::sync::primitive::AtomicBool;

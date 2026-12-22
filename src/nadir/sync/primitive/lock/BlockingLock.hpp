@@ -12,7 +12,8 @@ namespace Nadir::src::sync::primitive::lock {
     auto BlockingLock_init(struct BlockingLock* inSelf) -> void;
     auto BlockingLock_destroy(struct BlockingLock* inSelf) -> void;
 
+
     auto BlockingLock_lock(struct BlockingLock* inSelf) -> void;
     auto BlockingLock_unlock(struct BlockingLock* inSelf) -> void;
-    auto BlockingLock_trylock(struct BlockingLock* inSelf) -> bool;
+    auto BlockingLock_tryLock(struct BlockingLock* inSelf) -> bool;
 }

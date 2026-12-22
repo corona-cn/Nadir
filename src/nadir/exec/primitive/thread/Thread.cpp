@@ -53,6 +53,7 @@ namespace Nadir::src::exec::primitive::thread {
         inSelf->valid = false;
     }
 
+
     auto Thread_start(struct Thread* const inSelf, const Thread::ThreadEnterCallback inThreadEnterCallback, void* const inExternal) -> bool {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);

@@ -17,10 +17,10 @@ namespace Nadir::include::sync::pattern::latch {
             ~Latch() {
                 src::sync::pattern::latch::Latch_destroy(&this->storage);
             }
-            Latch(const Latch&) = delete;
-            Latch(Latch&&) = delete;
-            Latch& operator = (const Latch&) = delete;
-            Latch& operator = (Latch&&) = delete;
+            Latch(const class Latch&) = delete;
+            Latch(class Latch&&) = delete;
+            class Latch& operator = (const class Latch&) = delete;
+            class Latch& operator = (class Latch&&) = delete;
 
 
             auto countdown() -> void {
@@ -29,14 +29,14 @@ namespace Nadir::include::sync::pattern::latch {
             auto wait() -> void {
                 src::sync::pattern::latch::Latch_wait(&this->storage);
             }
-            auto trywait() const -> bool {
-                return src::sync::pattern::latch::Latch_trywait(&this->storage);
+            auto tryWait() const -> bool {
+                return src::sync::pattern::latch::Latch_tryWait(&this->storage);
             }
-            auto waitfor(const chrono::primitive::Duration& inTimeout) -> bool {
-                return src::sync::pattern::latch::Latch_waitfor(&this->storage, src::chrono::primitive::Duration_fromns(inTimeout.tons()));
+            auto waitFor(const chrono::primitive::Duration& inTimeout) -> bool {
+                return src::sync::pattern::latch::Latch_waitFor(&this->storage, src::chrono::primitive::Duration_fromns(inTimeout.tons()));
             }
-            auto waituntil(const chrono::primitive::MonotonicInstant& inDeadline) -> bool {
-                return src::sync::pattern::latch::Latch_waituntil(&this->storage, src::chrono::primitive::MonotonicInstant_fromns(inDeadline.tons()));
+            auto waitUntil(const chrono::primitive::MonotonicInstant& inDeadline) -> bool {
+                return src::sync::pattern::latch::Latch_waitUntil(&this->storage, src::chrono::primitive::MonotonicInstant_fromns(inDeadline.tons()));
             }
         private:
             struct src::sync::pattern::latch::Latch storage;

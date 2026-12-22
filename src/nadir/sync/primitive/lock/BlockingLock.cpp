@@ -82,6 +82,7 @@ namespace Nadir::src::sync::primitive::lock {
         #endif
     }
 
+
     auto BlockingLock_lock(struct BlockingLock* const inSelf) -> void {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
@@ -135,7 +136,7 @@ namespace Nadir::src::sync::primitive::lock {
             MACRO_ENFORCE(unlocked == 0);
         #endif
     }
-    auto BlockingLock_trylock(struct BlockingLock* const inSelf) -> bool {
+    auto BlockingLock_tryLock(struct BlockingLock* const inSelf) -> bool {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
 

@@ -33,6 +33,7 @@ namespace Nadir::src::chrono::primitive {
         return Duration_fromns(inMilliseconds * Internal::NANOSECONDS_PER_MILLISECOND);
     }
 
+
     auto Duration_tons(const struct Duration inSelf) -> i64 {
         return inSelf.nanoseconds;
     }

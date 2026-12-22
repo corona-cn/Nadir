@@ -32,6 +32,7 @@ namespace Nadir::src::sync::pattern::once {
         primitive::Screener_destroy(&inSelf->screener);
     }
 
+
     auto OnceCell_occupy(struct OnceCell* const inSelf) -> bool {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);

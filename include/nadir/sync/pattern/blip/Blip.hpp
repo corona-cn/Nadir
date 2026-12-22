@@ -16,10 +16,10 @@ namespace Nadir::include::sync::pattern::blip {
             ~Blip() {
                 src::sync::pattern::blip::Blip_destroy(&this->storage);
             }
-            Blip(const Blip&) = delete;
-            Blip(Blip&&) = delete;
-            Blip& operator = (const Blip&) = delete;
-            Blip& operator = (Blip&&) = delete;
+            Blip(const class Blip&) = delete;
+            Blip(class Blip&&) = delete;
+            class Blip& operator = (const class Blip&) = delete;
+            class Blip& operator = (class Blip&&) = delete;
 
 
             auto raise() -> bool {
@@ -36,10 +36,10 @@ namespace Nadir::include::sync::pattern::blip {
                 return src::sync::pattern::blip::Blip_catch(&this->storage);
             }
             auto catchfor(const chrono::primitive::Duration& inTimeout) -> bool {
-                return src::sync::pattern::blip::Blip_catchfor(&this->storage, src::chrono::primitive::Duration_fromns(inTimeout.tons()));
+                return src::sync::pattern::blip::Blip_catchFor(&this->storage, src::chrono::primitive::Duration_fromns(inTimeout.tons()));
             }
             auto catchuntil(const chrono::primitive::MonotonicInstant& inDeadline) -> bool {
-                return src::sync::pattern::blip::Blip_catchuntil(&this->storage, src::chrono::primitive::MonotonicInstant_fromns(inDeadline.tons()));
+                return src::sync::pattern::blip::Blip_catchUntil(&this->storage, src::chrono::primitive::MonotonicInstant_fromns(inDeadline.tons()));
             }
         private:
             struct src::sync::pattern::blip::Blip storage;

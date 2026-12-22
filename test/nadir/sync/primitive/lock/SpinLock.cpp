@@ -61,7 +61,7 @@ namespace Nadir::test::sync::primitive::lock {
 
                         lock.lock();
 
-                        if (lock.trylock()) {
+                        if (lock.tryLock()) {
                             LOGGER_LOG("❌ lock 之后 trylock 仍成功，说明未真正持有");
                             abort();
                         }
@@ -84,7 +84,7 @@ namespace Nadir::test::sync::primitive::lock {
                         }
                         LOGGER_LOG("worker 已调用 lock");
 
-                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleepFor(Duration::fromms(10));
 
                         if (AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 主线程仍持有时 worker 却已获得");
@@ -113,7 +113,7 @@ namespace Nadir::test::sync::primitive::lock {
                         lock.lock();
                         lock.unlock();
 
-                        if (!lock.trylock()) {
+                        if (!lock.tryLock()) {
                             LOGGER_LOG("❌ 释放后 trylock 返回 false");
                             abort();
                         }
@@ -127,7 +127,7 @@ namespace Nadir::test::sync::primitive::lock {
                     LOGGER_INDENT_BLOCK("未持有时返回 true") {
                         SpinLock lock;
 
-                        if (!lock.trylock()) {
+                        if (!lock.tryLock()) {
                             LOGGER_LOG("❌ 未持有时 trylock 返回 false");
                             abort();
                         }
@@ -139,7 +139,7 @@ namespace Nadir::test::sync::primitive::lock {
                         SpinLock lock;
 
                         lock.lock();
-                        if (lock.trylock()) {
+                        if (lock.tryLock()) {
                             LOGGER_LOG("❌ 已持有时 trylock 返回 true");
                             abort();
                         }

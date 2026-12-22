@@ -58,7 +58,7 @@ namespace Nadir::src::chrono::primitive::clock {
         return RealtimeClock_nowns() / Internal::NANOSECONDS_PER_MILLISECOND;
     }
 
-    auto RealtimeClock_resolutionns() -> u64 {
+    auto RealtimeClock_resolutionNs() -> u64 {
         #ifdef _WIN32
             return Internal::NANOSECONDS_PER_FILETIME_TICK;
         #else

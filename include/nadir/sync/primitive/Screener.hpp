@@ -16,20 +16,20 @@ namespace Nadir::include::sync::primitive {
             ~Screener() {
                 src::sync::primitive::Screener_destroy(&this->storage);
             }
-            Screener(const Screener&) = delete;
-            Screener(Screener&&) = delete;
-            Screener& operator = (const Screener&) = delete;
-            Screener& operator = (Screener&&) = delete;
+            Screener(const class Screener&) = delete;
+            Screener(class Screener&&) = delete;
+            class Screener& operator = (const class Screener&) = delete;
+            class Screener& operator = (class Screener&&) = delete;
 
 
             auto screen(const bool* const inPassCondition) -> void {
                 src::sync::primitive::Screener_screen(&this->storage, inPassCondition);
             }
-            auto screenfor(const bool* const inPassCondition, const chrono::primitive::Duration& inTimeout) -> bool {
-                return src::sync::primitive::Screener_screenfor(&this->storage, inPassCondition, src::chrono::primitive::Duration_fromns(inTimeout.tons()));
+            auto screenFor(const bool* const inPassCondition, const chrono::primitive::Duration& inTimeout) -> bool {
+                return src::sync::primitive::Screener_screenFor(&this->storage, inPassCondition, src::chrono::primitive::Duration_fromns(inTimeout.tons()));
             }
-            auto screenuntil(const bool* const inPassCondition, const chrono::primitive::MonotonicInstant& inDeadline) -> bool {
-                return src::sync::primitive::Screener_screenuntil(&this->storage, inPassCondition, src::chrono::primitive::MonotonicInstant_fromns(inDeadline.tons()));
+            auto screenUntil(const bool* const inPassCondition, const chrono::primitive::MonotonicInstant& inDeadline) -> bool {
+                return src::sync::primitive::Screener_screenUntil(&this->storage, inPassCondition, src::chrono::primitive::MonotonicInstant_fromns(inDeadline.tons()));
             }
             auto rescreen() -> void {
                 src::sync::primitive::Screener_rescreen(&this->storage);

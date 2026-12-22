@@ -608,6 +608,7 @@ namespace Nadir::src::number::primitive::multiprecision {
         return result;
     }
 
+
     auto BigInt_setu64(struct BigInt* const inSelf, const u64 inValue) -> void {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
@@ -865,13 +866,13 @@ namespace Nadir::src::number::primitive::multiprecision {
         return true;
     }
 
-    auto BigInt_getsign(const struct BigInt* const inSelf) -> i32 {
+    auto BigInt_getSign(const struct BigInt* const inSelf) -> i32 {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
 
         return inSelf->sign;
     }
-    auto BigInt_iszero(const struct BigInt* const inSelf) -> bool {
+    auto BigInt_isZero(const struct BigInt* const inSelf) -> bool {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
 
@@ -1316,7 +1317,7 @@ namespace Nadir::src::number::primitive::multiprecision {
         Internal::adoptTwosComplement(inSelf, selfTwos, twosLimbCount);
     }
 
-    auto BigInt_getbit(const struct BigInt* const inSelf, const u64 inIndex) -> bool {
+    auto BigInt_getBit(const struct BigInt* const inSelf, const u64 inIndex) -> bool {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
 
@@ -1348,11 +1349,11 @@ namespace Nadir::src::number::primitive::multiprecision {
 
         return (((targetLimb >> targetBitIndex) & 1U) != 0);
     }
-    auto BigInt_setbit(struct BigInt* const inSelf, const u64 inIndex) -> void {
+    auto BigInt_setBit(struct BigInt* const inSelf, const u64 inIndex) -> void {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
 
-        if (BigInt_getbit(inSelf, inIndex)) {
+        if (BigInt_getBit(inSelf, inIndex)) {
             return;
         }
 
@@ -1395,11 +1396,11 @@ namespace Nadir::src::number::primitive::multiprecision {
             inSelf->sign = 0;
         }
     }
-    auto BigInt_clearbit(struct BigInt* const inSelf, const u64 inIndex) -> void {
+    auto BigInt_clearBit(struct BigInt* const inSelf, const u64 inIndex) -> void {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
 
-        if (!BigInt_getbit(inSelf, inIndex)) {
+        if (!BigInt_getBit(inSelf, inIndex)) {
             return;
         }
 

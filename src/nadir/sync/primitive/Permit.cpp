@@ -97,6 +97,7 @@ namespace Nadir::src::sync::primitive {
         #endif
     }
 
+
     auto Permit_take(struct Permit* const inSelf) -> void {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
@@ -201,7 +202,7 @@ namespace Nadir::src::sync::primitive {
             MACRO_ENFORCE(unlocked == 0);
         #endif
     }
-    auto Permit_trytake(struct Permit* const inSelf) -> bool {
+    auto Permit_tryTake(struct Permit* const inSelf) -> bool {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
 
@@ -259,7 +260,7 @@ namespace Nadir::src::sync::primitive {
             return true;
         #endif
     }
-    auto Permit_takefor(struct Permit* const inSelf, const struct chrono::primitive::Duration inTimeout) -> bool {
+    auto Permit_takeFor(struct Permit* const inSelf, const struct chrono::primitive::Duration inTimeout) -> bool {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
 
@@ -414,16 +415,16 @@ namespace Nadir::src::sync::primitive {
             return true;
         #endif
     }
-    auto Permit_takeuntil(struct Permit* const inSelf, const struct chrono::primitive::MonotonicInstant inDeadline) -> bool {
+    auto Permit_takeUntil(struct Permit* const inSelf, const struct chrono::primitive::MonotonicInstant inDeadline) -> bool {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
 
         const struct chrono::primitive::MonotonicInstant now = chrono::primitive::MonotonicInstant_now();
         if (!chrono::primitive::MonotonicInstant_less(now, inDeadline)) {
-            return Permit_trytake(inSelf);
+            return Permit_tryTake(inSelf);
         }
 
-        return Permit_takefor(inSelf, chrono::primitive::MonotonicInstant_diff(inDeadline, now));
+        return Permit_takeFor(inSelf, chrono::primitive::MonotonicInstant_diff(inDeadline, now));
     }
     auto Permit_give(struct Permit* const inSelf) -> void {
         MACRO_ENFORCE(inSelf);

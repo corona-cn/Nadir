@@ -13,12 +13,12 @@ namespace Nadir::test::number::primitive::multiprecision {
                     LOGGER_INDENT_BLOCK("默认构造") {
                         auto value = BigInt();
 
-                        if (!value.iszero()) {
+                        if (!value.isZero()) {
                             LOGGER_LOG("❌ 默认构造后 iszero 返回 false");
                             abort();
                         }
-                        if (value.getsign() != 0) {
-                            LOGGER_LOG("❌ 默认构造后 getsign 返回 %d，期望 0", value.getsign());
+                        if (value.getSign() != 0) {
+                            LOGGER_LOG("❌ 默认构造后 getsign 返回 %d，期望 0", value.getSign());
                             abort();
                         }
                         if (value.bitlen() != 0ULL) {
@@ -51,7 +51,7 @@ namespace Nadir::test::number::primitive::multiprecision {
                             LOGGER_LOG("❌ 拷贝后修改原对象影响了副本");
                             abort();
                         }
-                        if (!original.iszero()) {
+                        if (!original.isZero()) {
                             LOGGER_LOG("❌ 原对象 setu64(0) 后不为零");
                             abort();
                         }
@@ -131,14 +131,14 @@ namespace Nadir::test::number::primitive::multiprecision {
                 LOGGER_INDENT_BLOCK("构造与赋值") {
                     LOGGER_INDENT_BLOCK("fromu64") {
                         const auto zero = BigInt::fromu64(0);
-                        if (!zero.iszero() || zero.getsign() != 0 || zero.bitlen() != 0ULL) {
+                        if (!zero.isZero() || zero.getSign() != 0 || zero.bitlen() != 0ULL) {
                             LOGGER_LOG("❌ fromu64(0) 不满足零值契约");
                             abort();
                         }
 
                         u64 raw = 0;
                         const auto one = BigInt::fromu64(1);
-                        if (!one.tou64(raw) || raw != 1ULL || one.bitlen() != 1ULL || one.getsign() != 1) {
+                        if (!one.tou64(raw) || raw != 1ULL || one.bitlen() != 1ULL || one.getSign() != 1) {
                             LOGGER_LOG("❌ fromu64(1) 结果不正确");
                             abort();
                         }
@@ -165,32 +165,32 @@ namespace Nadir::test::number::primitive::multiprecision {
 
                     LOGGER_INDENT_BLOCK("fromi64") {
                         const auto zero = BigInt::fromi64(0);
-                        if (!zero.iszero() || zero.getsign() != 0) {
+                        if (!zero.isZero() || zero.getSign() != 0) {
                             LOGGER_LOG("❌ fromi64(0) 不满足零值契约");
                             abort();
                         }
 
                         i64 raw = 0;
                         const auto positive = BigInt::fromi64(1);
-                        if (!positive.toi64(raw) || raw != 1LL || positive.getsign() != 1) {
+                        if (!positive.toi64(raw) || raw != 1LL || positive.getSign() != 1) {
                             LOGGER_LOG("❌ fromi64(1) 结果不正确");
                             abort();
                         }
 
                         const auto negative = BigInt::fromi64(-1);
-                        if (!negative.toi64(raw) || raw != -1LL || negative.getsign() != -1) {
+                        if (!negative.toi64(raw) || raw != -1LL || negative.getSign() != -1) {
                             LOGGER_LOG("❌ fromi64(-1) 结果不正确");
                             abort();
                         }
 
                         const auto maxValue = BigInt::fromi64(INT64_MAX);
-                        if (!maxValue.toi64(raw) || raw != INT64_MAX || maxValue.getsign() != 1) {
+                        if (!maxValue.toi64(raw) || raw != INT64_MAX || maxValue.getSign() != 1) {
                             LOGGER_LOG("❌ fromi64(INT64_MAX) 结果不正确");
                             abort();
                         }
 
                         const auto minValue = BigInt::fromi64(INT64_MIN);
-                        if (!minValue.toi64(raw) || raw != INT64_MIN || minValue.getsign() != -1 || minValue.bitlen() != 64ULL) {
+                        if (!minValue.toi64(raw) || raw != INT64_MIN || minValue.getSign() != -1 || minValue.bitlen() != 64ULL) {
                             LOGGER_LOG("❌ fromi64(INT64_MIN) 结果不正确");
                             abort();
                         }
@@ -208,13 +208,13 @@ namespace Nadir::test::number::primitive::multiprecision {
                         value.setu64(0x123456789ABCDEF0ULL);
 
                         u64 raw = 0;
-                        if (value.getsign() != 1 || !value.tou64(raw) || raw != 0x123456789ABCDEF0ULL) {
+                        if (value.getSign() != 1 || !value.tou64(raw) || raw != 0x123456789ABCDEF0ULL) {
                             LOGGER_LOG("❌ setu64 结果不正确");
                             abort();
                         }
 
                         value.setu64(0);
-                        if (!value.iszero() || value.getsign() != 0 || value.bitlen() != 0ULL) {
+                        if (!value.isZero() || value.getSign() != 0 || value.bitlen() != 0ULL) {
                             LOGGER_LOG("❌ setu64(0) 后不满足零值契约");
                             abort();
                         }
@@ -226,7 +226,7 @@ namespace Nadir::test::number::primitive::multiprecision {
                         value.seti64(-123456789);
 
                         i64 raw = 0;
-                        if (value.getsign() != -1 || !value.toi64(raw) || raw != -123456789LL) {
+                        if (value.getSign() != -1 || !value.toi64(raw) || raw != -123456789LL) {
                             LOGGER_LOG("❌ seti64 负值结果不正确");
                             abort();
                         }
@@ -238,7 +238,7 @@ namespace Nadir::test::number::primitive::multiprecision {
                         }
 
                         value.seti64(7);
-                        if (value.getsign() != 1 || !value.toi64(raw) || raw != 7LL) {
+                        if (value.getSign() != 1 || !value.toi64(raw) || raw != 7LL) {
                             LOGGER_LOG("❌ seti64 覆盖负值后结果不正确");
                             abort();
                         }
@@ -405,7 +405,7 @@ namespace Nadir::test::number::primitive::multiprecision {
                             abort();
                         }
                         u64 raw = 0;
-                        if (!value.tou64(raw) || raw != 123ULL || value.getsign() != 1 || value.bitlen() != 7ULL) {
+                        if (!value.tou64(raw) || raw != 123ULL || value.getSign() != 1 || value.bitlen() != 7ULL) {
                             LOGGER_LOG("❌ setstr(\"123\", 10) 结果不正确");
                             abort();
                         }
@@ -421,7 +421,7 @@ namespace Nadir::test::number::primitive::multiprecision {
                             abort();
                         }
                         i64 signedRaw = 0;
-                        if (!value.toi64(signedRaw) || signedRaw != -123LL || value.getsign() != -1) {
+                        if (!value.toi64(signedRaw) || signedRaw != -123LL || value.getSign() != -1) {
                             LOGGER_LOG("❌ setstr(\"-123\", 10) 结果不正确");
                             abort();
                         }
@@ -430,11 +430,11 @@ namespace Nadir::test::number::primitive::multiprecision {
                             abort();
                         }
 
-                        if (!value.setstr("0", 10) || !value.iszero() || value.getsign() != 0) {
+                        if (!value.setstr("0", 10) || !value.isZero() || value.getSign() != 0) {
                             LOGGER_LOG("❌ setstr(\"0\", 10) 结果不正确");
                             abort();
                         }
-                        if (!value.setstr("-0", 10) || !value.iszero() || value.getsign() != 0) {
+                        if (!value.setstr("-0", 10) || !value.isZero() || value.getSign() != 0) {
                             LOGGER_LOG("❌ setstr(\"-0\", 10) 结果不正确");
                             abort();
                         }
@@ -447,7 +447,7 @@ namespace Nadir::test::number::primitive::multiprecision {
                             LOGGER_LOG("❌ 带前导零的 setstr 结果不正确");
                             abort();
                         }
-                        if (!value.setstr("-000", 10) || !value.iszero() || value.getsign() != 0) {
+                        if (!value.setstr("-000", 10) || !value.isZero() || value.getSign() != 0) {
                             LOGGER_LOG("❌ setstr(\"-000\", 10) 结果不正确");
                             abort();
                         }
@@ -456,7 +456,7 @@ namespace Nadir::test::number::primitive::multiprecision {
                             LOGGER_LOG("❌ setstr 大十进制数返回 false");
                             abort();
                         }
-                        if (value.bitlen() != 129ULL || value.getsign() != 1) {
+                        if (value.bitlen() != 129ULL || value.getSign() != 1) {
                             LOGGER_LOG("❌ setstr 大十进制数 bitlen 或符号不正确");
                             abort();
                         }
@@ -474,7 +474,7 @@ namespace Nadir::test::number::primitive::multiprecision {
                             LOGGER_LOG("❌ setstr 大负数十进制数返回 false");
                             abort();
                         }
-                        if (value.bitlen() != 129ULL || value.getsign() != -1) {
+                        if (value.bitlen() != 129ULL || value.getSign() != -1) {
                             LOGGER_LOG("❌ setstr 大负数十进制数 bitlen 或符号不正确");
                             abort();
                         }
@@ -608,7 +608,7 @@ namespace Nadir::test::number::primitive::multiprecision {
                         }
 
                         u64 raw = 0;
-                        if (!value.tou64(raw) || raw != 42ULL || value.getsign() != 1) {
+                        if (!value.tou64(raw) || raw != 42ULL || value.getSign() != 1) {
                             LOGGER_LOG("❌ 非法输入后对象发生变化");
                             abort();
                         }
@@ -804,15 +804,15 @@ namespace Nadir::test::number::primitive::multiprecision {
                         const auto positive = BigInt::fromu64(5);
                         const auto negative = BigInt::fromi64(-5);
 
-                        if (zero.getsign() != 0 || !zero.iszero()) {
+                        if (zero.getSign() != 0 || !zero.isZero()) {
                             LOGGER_LOG("❌ 零值 getsign 或 iszero 不正确");
                             abort();
                         }
-                        if (positive.getsign() != 1 || positive.iszero()) {
+                        if (positive.getSign() != 1 || positive.isZero()) {
                             LOGGER_LOG("❌ 正值 getsign 或 iszero 不正确");
                             abort();
                         }
-                        if (negative.getsign() != -1 || negative.iszero()) {
+                        if (negative.getSign() != -1 || negative.isZero()) {
                             LOGGER_LOG("❌ 负值 getsign 或 iszero 不正确");
                             abort();
                         }
@@ -969,7 +969,7 @@ namespace Nadir::test::number::primitive::multiprecision {
                     LOGGER_INDENT_BLOCK("neg 与 abs") {
                         i64 signedRaw = 0;
 
-                        if (BigInt::fromu64(0).neg().getsign() != 0) {
+                        if (BigInt::fromu64(0).neg().getSign() != 0) {
                             LOGGER_LOG("❌ -0 的 getsign 不为 0");
                             abort();
                         }
@@ -989,7 +989,7 @@ namespace Nadir::test::number::primitive::multiprecision {
                             LOGGER_LOG("❌ 5.abs 不为 5");
                             abort();
                         }
-                        if (BigInt::fromu64(0).abs().getsign() != 0) {
+                        if (BigInt::fromu64(0).abs().getSign() != 0) {
                             LOGGER_LOG("❌ 0.abs 的 getsign 不为 0");
                             abort();
                         }
@@ -1002,7 +1002,7 @@ namespace Nadir::test::number::primitive::multiprecision {
                             LOGGER_LOG("❌ -2^128.abs 结果不正确");
                             abort();
                         }
-                        if (big.getsign() != -1) {
+                        if (big.getSign() != -1) {
                             LOGGER_LOG("❌ abs 修改了原对象");
                             abort();
                         }
@@ -1017,7 +1017,7 @@ namespace Nadir::test::number::primitive::multiprecision {
                         i64 signedRaw = 0;
                         u64 raw = 0;
 
-                        if (!BigInt::fromu64(0).add(BigInt::fromu64(0)).iszero()) {
+                        if (!BigInt::fromu64(0).add(BigInt::fromu64(0)).isZero()) {
                             LOGGER_LOG("❌ 0 + 0 不为 0");
                             abort();
                         }
@@ -1041,11 +1041,11 @@ namespace Nadir::test::number::primitive::multiprecision {
                             LOGGER_LOG("❌ (-5) + 3 不为 -2");
                             abort();
                         }
-                        if (!BigInt::fromi64(5).add(BigInt::fromi64(-5)).iszero()) {
+                        if (!BigInt::fromi64(5).add(BigInt::fromi64(-5)).isZero()) {
                             LOGGER_LOG("❌ 5 + (-5) 不为 0");
                             abort();
                         }
-                        if (!BigInt::fromi64(-5).add(BigInt::fromi64(5)).iszero()) {
+                        if (!BigInt::fromi64(-5).add(BigInt::fromi64(5)).isZero()) {
                             LOGGER_LOG("❌ (-5) + 5 不为 0");
                             abort();
                         }
@@ -1090,7 +1090,7 @@ namespace Nadir::test::number::primitive::multiprecision {
                             LOGGER_LOG("❌ -2^64 + 1 不为 -(2^64-1)");
                             abort();
                         }
-                        if (!negativeTwoTo64.add(twoTo64).iszero()) {
+                        if (!negativeTwoTo64.add(twoTo64).isZero()) {
                             LOGGER_LOG("❌ -2^64 + 2^64 不为 0");
                             abort();
                         }
@@ -1125,7 +1125,7 @@ namespace Nadir::test::number::primitive::multiprecision {
                             LOGGER_LOG("❌ (-3) - (-5) 不为 2");
                             abort();
                         }
-                        if (!BigInt::fromi64(5).sub(BigInt::fromi64(5)).iszero()) {
+                        if (!BigInt::fromi64(5).sub(BigInt::fromi64(5)).isZero()) {
                             LOGGER_LOG("❌ 5 - 5 不为 0");
                             abort();
                         }
@@ -1152,7 +1152,7 @@ namespace Nadir::test::number::primitive::multiprecision {
                             LOGGER_LOG("❌ 2^64 - 1 不为 2^64-1");
                             abort();
                         }
-                        if (!twoTo64.sub(twoTo64).iszero()) {
+                        if (!twoTo64.sub(twoTo64).isZero()) {
                             LOGGER_LOG("❌ 2^64 - 2^64 不为 0");
                             abort();
                         }
@@ -1179,11 +1179,11 @@ namespace Nadir::test::number::primitive::multiprecision {
                         i64 signedRaw = 0;
                         u64 raw = 0;
 
-                        if (!BigInt::fromu64(5).mul(BigInt::fromu64(0)).iszero()) {
+                        if (!BigInt::fromu64(5).mul(BigInt::fromu64(0)).isZero()) {
                             LOGGER_LOG("❌ 5 * 0 不为 0");
                             abort();
                         }
-                        if (!BigInt::fromu64(0).mul(BigInt::fromi64(-5)).iszero()) {
+                        if (!BigInt::fromu64(0).mul(BigInt::fromi64(-5)).isZero()) {
                             LOGGER_LOG("❌ 0 * (-5) 不为 0");
                             abort();
                         }
@@ -1262,11 +1262,11 @@ namespace Nadir::test::number::primitive::multiprecision {
                             LOGGER_LOG("❌ 10 / 5 不为 2");
                             abort();
                         }
-                        if (!BigInt::fromi64(10).mod(BigInt::fromi64(5)).iszero()) {
+                        if (!BigInt::fromi64(10).mod(BigInt::fromi64(5)).isZero()) {
                             LOGGER_LOG("❌ 10 % 5 不为 0");
                             abort();
                         }
-                        if (!BigInt::fromi64(3).div(BigInt::fromi64(10)).iszero()) {
+                        if (!BigInt::fromi64(3).div(BigInt::fromi64(10)).isZero()) {
                             LOGGER_LOG("❌ 3 / 10 不为 0");
                             abort();
                         }
@@ -1274,11 +1274,11 @@ namespace Nadir::test::number::primitive::multiprecision {
                             LOGGER_LOG("❌ 3 % 10 不为 3");
                             abort();
                         }
-                        if (!BigInt::fromu64(0).div(BigInt::fromi64(5)).iszero()) {
+                        if (!BigInt::fromu64(0).div(BigInt::fromi64(5)).isZero()) {
                             LOGGER_LOG("❌ 0 / 5 不为 0");
                             abort();
                         }
-                        if (!BigInt::fromu64(0).mod(BigInt::fromi64(5)).iszero()) {
+                        if (!BigInt::fromu64(0).mod(BigInt::fromi64(5)).isZero()) {
                             LOGGER_LOG("❌ 0 % 5 不为 0");
                             abort();
                         }
@@ -1312,7 +1312,7 @@ namespace Nadir::test::number::primitive::multiprecision {
                             LOGGER_LOG("❌ (-10) % (-3) 不为 -1");
                             abort();
                         }
-                        if (!BigInt::fromi64(-3).div(BigInt::fromi64(10)).iszero()) {
+                        if (!BigInt::fromi64(-3).div(BigInt::fromi64(10)).isZero()) {
                             LOGGER_LOG("❌ (-3) / 10 不为 0");
                             abort();
                         }
@@ -1320,7 +1320,7 @@ namespace Nadir::test::number::primitive::multiprecision {
                             LOGGER_LOG("❌ (-3) % 10 不为 -3");
                             abort();
                         }
-                        if (!BigInt::fromi64(3).div(BigInt::fromi64(-10)).iszero()) {
+                        if (!BigInt::fromi64(3).div(BigInt::fromi64(-10)).isZero()) {
                             LOGGER_LOG("❌ 3 / (-10) 不为 0");
                             abort();
                         }
@@ -1332,7 +1332,7 @@ namespace Nadir::test::number::primitive::multiprecision {
                             LOGGER_LOG("❌ (-10) / (-5) 不为 2");
                             abort();
                         }
-                        if (!BigInt::fromi64(-10).mod(BigInt::fromi64(-5)).iszero()) {
+                        if (!BigInt::fromi64(-10).mod(BigInt::fromi64(-5)).isZero()) {
                             LOGGER_LOG("❌ (-10) % (-5) 不为 0");
                             abort();
                         }
@@ -1409,7 +1409,7 @@ namespace Nadir::test::number::primitive::multiprecision {
                         dividend.seti64(3);
                         divisor.seti64(10);
                         quotient = dividend.divmod(divisor, remainder);
-                        if (!quotient.iszero()) {
+                        if (!quotient.isZero()) {
                             LOGGER_LOG("❌ 3 divmod 10 的商不为 0");
                             abort();
                         }
@@ -1420,7 +1420,7 @@ namespace Nadir::test::number::primitive::multiprecision {
 
                         dividend.seti64(-3);
                         quotient = dividend.divmod(divisor, remainder);
-                        if (!quotient.iszero()) {
+                        if (!quotient.isZero()) {
                             LOGGER_LOG("❌ (-3) divmod 10 的商不为 0");
                             abort();
                         }
@@ -1432,7 +1432,7 @@ namespace Nadir::test::number::primitive::multiprecision {
                         dividend.setu64(0);
                         remainder.seti64(99);
                         quotient = dividend.divmod(divisor, remainder);
-                        if (!quotient.iszero() || remainder.getsign() != 0 || !remainder.iszero()) {
+                        if (!quotient.isZero() || remainder.getSign() != 0 || !remainder.isZero()) {
                             LOGGER_LOG("❌ 0 divmod 10 的商或余数不为 0");
                             abort();
                         }
@@ -1440,14 +1440,14 @@ namespace Nadir::test::number::primitive::multiprecision {
                         dividend.seti64(10);
                         divisor.seti64(5);
                         quotient = dividend.divmod(divisor, remainder);
-                        if (!quotient.toi64(quotientRaw) || quotientRaw != 2LL || remainder.getsign() != 0 || !remainder.iszero()) {
+                        if (!quotient.toi64(quotientRaw) || quotientRaw != 2LL || remainder.getSign() != 0 || !remainder.isZero()) {
                             LOGGER_LOG("❌ 10 divmod 5 结果为 2 余 0 不正确");
                             abort();
                         }
 
                         dividend.seti64(-10);
                         quotient = dividend.divmod(divisor, remainder);
-                        if (!quotient.toi64(quotientRaw) || quotientRaw != -2LL || remainder.getsign() != 0 || !remainder.iszero()) {
+                        if (!quotient.toi64(quotientRaw) || quotientRaw != -2LL || remainder.getSign() != 0 || !remainder.isZero()) {
                             LOGGER_LOG("❌ (-10) divmod 5 结果为 -2 余 0 不正确");
                             abort();
                         }
@@ -1455,7 +1455,7 @@ namespace Nadir::test::number::primitive::multiprecision {
                         dividend.seti64(10);
                         divisor.seti64(-5);
                         quotient = dividend.divmod(divisor, remainder);
-                        if (!quotient.toi64(quotientRaw) || quotientRaw != -2LL || remainder.getsign() != 0 || !remainder.iszero()) {
+                        if (!quotient.toi64(quotientRaw) || quotientRaw != -2LL || remainder.getSign() != 0 || !remainder.isZero()) {
                             LOGGER_LOG("❌ 10 divmod (-5) 结果为 -2 余 0 不正确");
                             abort();
                         }
@@ -1495,7 +1495,7 @@ namespace Nadir::test::number::primitive::multiprecision {
                             LOGGER_LOG("❌ 100 divmod 5 的商不为 20");
                             abort();
                         }
-                        if (!remainder.iszero() || remainder.getsign() != 0) {
+                        if (!remainder.isZero() || remainder.getSign() != 0) {
                             LOGGER_LOG("❌ 整除时旧余数未被覆盖为 0");
                             abort();
                         }
@@ -1526,7 +1526,7 @@ namespace Nadir::test::number::primitive::multiprecision {
                             LOGGER_LOG("❌ (2^64-1) divmod 3 的商不正确");
                             abort();
                         }
-                        if (!remainder.iszero()) {
+                        if (!remainder.isZero()) {
                             LOGGER_LOG("❌ (2^64-1) divmod 3 的余数不为 0");
                             abort();
                         }
@@ -1537,7 +1537,7 @@ namespace Nadir::test::number::primitive::multiprecision {
                             LOGGER_LOG("❌ (2^64-1) divmod (2^32-1) 的商不为 2^32+1");
                             abort();
                         }
-                        if (!remainder.iszero()) {
+                        if (!remainder.isZero()) {
                             LOGGER_LOG("❌ (2^64-1) divmod (2^32-1) 的余数不为 0");
                             abort();
                         }
@@ -1560,7 +1560,7 @@ namespace Nadir::test::number::primitive::multiprecision {
                             LOGGER_LOG("❌ (2^128-1) divmod (2^64+1) 的商不为 2^64-1");
                             abort();
                         }
-                        if (!remainder.iszero()) {
+                        if (!remainder.isZero()) {
                             LOGGER_LOG("❌ (2^128-1) divmod (2^64+1) 的余数不为 0");
                             abort();
                         }
@@ -1614,7 +1614,7 @@ namespace Nadir::test::number::primitive::multiprecision {
                             LOGGER_LOG("❌ 2^96 divmod 2^64 的商不为 2^32");
                             abort();
                         }
-                        if (!remainder.iszero()) {
+                        if (!remainder.isZero()) {
                             LOGGER_LOG("❌ 2^96 divmod 2^64 的余数不为 0");
                             abort();
                         }
@@ -1670,14 +1670,14 @@ namespace Nadir::test::number::primitive::multiprecision {
 
                         value.setu64(42);
                         value %= value;
-                        if (!value.iszero()) {
+                        if (!value.isZero()) {
                             LOGGER_LOG("❌ 42 %= 42 不为 0");
                             abort();
                         }
 
                         value.seti64(-42);
                         value /= value;
-                        if (!value.tou64(raw) || raw != 1ULL || value.getsign() != 1) {
+                        if (!value.tou64(raw) || raw != 1ULL || value.getSign() != 1) {
                             LOGGER_LOG("❌ (-42) /= (-42) 不为 1");
                             abort();
                         }
@@ -1689,7 +1689,7 @@ namespace Nadir::test::number::primitive::multiprecision {
                 LOGGER_INDENT_BLOCK("移位") {
                     LOGGER_INDENT_BLOCK("shl") {
                         auto zero = BigInt::fromu64(0);
-                        if (!zero.shl(123) || !zero.iszero()) {
+                        if (!zero.shl(123) || !zero.isZero()) {
                             LOGGER_LOG("❌ 0 shl 123 失败或不为 0");
                             abort();
                         }
@@ -1790,7 +1790,7 @@ namespace Nadir::test::number::primitive::multiprecision {
                     LOGGER_INDENT_BLOCK("shr 正值") {
                         auto zero = BigInt::fromu64(0);
                         zero.shr(100);
-                        if (!zero.iszero()) {
+                        if (!zero.isZero()) {
                             LOGGER_LOG("❌ 0 shr 100 不为 0");
                             abort();
                         }
@@ -1813,7 +1813,7 @@ namespace Nadir::test::number::primitive::multiprecision {
                             abort();
                         }
                         value.shr(1);
-                        if (!value.iszero()) {
+                        if (!value.isZero()) {
                             LOGGER_LOG("❌ 1 shr 1 不为 0");
                             abort();
                         }
@@ -1832,7 +1832,7 @@ namespace Nadir::test::number::primitive::multiprecision {
                             abort();
                         }
                         value.shr(1);
-                        if (!value.iszero()) {
+                        if (!value.isZero()) {
                             LOGGER_LOG("❌ 1 shr 1 不为 0");
                             abort();
                         }
@@ -1863,14 +1863,14 @@ namespace Nadir::test::number::primitive::multiprecision {
 
                         shifted = twoTo64;
                         shifted.shr(65);
-                        if (!shifted.iszero()) {
+                        if (!shifted.isZero()) {
                             LOGGER_LOG("❌ 2^64 shr 65 不为 0");
                             abort();
                         }
 
                         auto max64 = BigInt::fromu64(0xFFFFFFFFFFFFFFFFULL);
                         max64.shr(64);
-                        if (!max64.iszero()) {
+                        if (!max64.isZero()) {
                             LOGGER_LOG("❌ 2^64-1 shr 64 不为 0");
                             abort();
                         }
@@ -1991,23 +1991,23 @@ namespace Nadir::test::number::primitive::multiprecision {
                     LOGGER_INDENT_BLOCK("andwith") {
                         i64 signedRaw = 0;
 
-                        if (!BigInt::fromu64(0).andwith(BigInt::fromi64(-1)).iszero()) {
+                        if (!BigInt::fromu64(0).andop(BigInt::fromi64(-1)).isZero()) {
                             LOGGER_LOG("❌ 0 & -1 不为 0");
                             abort();
                         }
-                        if (!BigInt::fromi64(-1).andwith(BigInt::fromu64(5)).toi64(signedRaw) || signedRaw != 5LL) {
+                        if (!BigInt::fromi64(-1).andop(BigInt::fromu64(5)).toi64(signedRaw) || signedRaw != 5LL) {
                             LOGGER_LOG("❌ -1 & 5 不为 5");
                             abort();
                         }
-                        if (!BigInt::fromu64(5).andwith(BigInt::fromi64(-1)).toi64(signedRaw) || signedRaw != 5LL) {
+                        if (!BigInt::fromu64(5).andop(BigInt::fromi64(-1)).toi64(signedRaw) || signedRaw != 5LL) {
                             LOGGER_LOG("❌ 5 & -1 不为 5");
                             abort();
                         }
-                        if (!BigInt::fromi64(-2).andwith(BigInt::fromi64(-3)).toi64(signedRaw) || signedRaw != -4LL) {
+                        if (!BigInt::fromi64(-2).andop(BigInt::fromi64(-3)).toi64(signedRaw) || signedRaw != -4LL) {
                             LOGGER_LOG("❌ -2 & -3 不为 -4");
                             abort();
                         }
-                        if (!BigInt::fromu64(5).andwith(BigInt::fromu64(3)).toi64(signedRaw) || signedRaw != 1LL) {
+                        if (!BigInt::fromu64(5).andop(BigInt::fromu64(3)).toi64(signedRaw) || signedRaw != 1LL) {
                             LOGGER_LOG("❌ 5 & 3 不为 1");
                             abort();
                         }
@@ -2015,19 +2015,19 @@ namespace Nadir::test::number::primitive::multiprecision {
                         auto max64 = BigInt::fromu64(0xFFFFFFFFFFFFFFFFULL);
                         auto max32 = BigInt::fromu64(0xFFFFFFFFULL);
                         u64 raw = 0;
-                        if (!max64.andwith(max32).tou64(raw) || raw != 0xFFFFFFFFULL) {
+                        if (!max64.andop(max32).tou64(raw) || raw != 0xFFFFFFFFULL) {
                             LOGGER_LOG("❌ (2^64-1) & (2^32-1) 不为 2^32-1");
                             abort();
                         }
 
-                        if (!max64.andwith(max64).tou64(raw) || raw != 0xFFFFFFFFFFFFFFFFULL) {
+                        if (!max64.andop(max64).tou64(raw) || raw != 0xFFFFFFFFFFFFFFFFULL) {
                             LOGGER_LOG("❌ x & x 不为 x");
                             abort();
                         }
 
                         auto twoTo64 = BigInt();
                         twoTo64.setstr("18446744073709551616", 10);
-                        if (!twoTo64.neg().andwith(max32).iszero()) {
+                        if (!twoTo64.neg().andop(max32).isZero()) {
                             LOGGER_LOG("❌ -2^64 & (2^32-1) 不为 0");
                             abort();
                         }
@@ -2037,27 +2037,27 @@ namespace Nadir::test::number::primitive::multiprecision {
                     LOGGER_INDENT_BLOCK("orwith") {
                         i64 signedRaw = 0;
 
-                        if (!BigInt::fromu64(0).orwith(BigInt::fromu64(0)).iszero()) {
+                        if (!BigInt::fromu64(0).orop(BigInt::fromu64(0)).isZero()) {
                             LOGGER_LOG("❌ 0 | 0 不为 0");
                             abort();
                         }
-                        if (!BigInt::fromu64(0).orwith(BigInt::fromu64(5)).toi64(signedRaw) || signedRaw != 5LL) {
+                        if (!BigInt::fromu64(0).orop(BigInt::fromu64(5)).toi64(signedRaw) || signedRaw != 5LL) {
                             LOGGER_LOG("❌ 0 | 5 不为 5");
                             abort();
                         }
-                        if (!BigInt::fromi64(-1).orwith(BigInt::fromu64(5)).toi64(signedRaw) || signedRaw != -1LL) {
+                        if (!BigInt::fromi64(-1).orop(BigInt::fromu64(5)).toi64(signedRaw) || signedRaw != -1LL) {
                             LOGGER_LOG("❌ -1 | 5 不为 -1");
                             abort();
                         }
-                        if (!BigInt::fromu64(5).orwith(BigInt::fromi64(-1)).toi64(signedRaw) || signedRaw != -1LL) {
+                        if (!BigInt::fromu64(5).orop(BigInt::fromi64(-1)).toi64(signedRaw) || signedRaw != -1LL) {
                             LOGGER_LOG("❌ 5 | -1 不为 -1");
                             abort();
                         }
-                        if (!BigInt::fromi64(-2).orwith(BigInt::fromi64(-3)).toi64(signedRaw) || signedRaw != -1LL) {
+                        if (!BigInt::fromi64(-2).orop(BigInt::fromi64(-3)).toi64(signedRaw) || signedRaw != -1LL) {
                             LOGGER_LOG("❌ -2 | -3 不为 -1");
                             abort();
                         }
-                        if (!BigInt::fromu64(5).orwith(BigInt::fromu64(3)).toi64(signedRaw) || signedRaw != 7LL) {
+                        if (!BigInt::fromu64(5).orop(BigInt::fromu64(3)).toi64(signedRaw) || signedRaw != 7LL) {
                             LOGGER_LOG("❌ 5 | 3 不为 7");
                             abort();
                         }
@@ -2065,20 +2065,20 @@ namespace Nadir::test::number::primitive::multiprecision {
                         auto high = BigInt::fromu64(0x100000000ULL);
                         auto low = BigInt::fromu64(0xFFFFFFFFULL);
                         u64 raw = 0;
-                        if (!high.orwith(low).tou64(raw) || raw != 0x1FFFFFFFFULL) {
+                        if (!high.orop(low).tou64(raw) || raw != 0x1FFFFFFFFULL) {
                             LOGGER_LOG("❌ 2^32 | (2^32-1) 不为 2^33-1");
                             abort();
                         }
 
                         auto max64 = BigInt::fromu64(0xFFFFFFFFFFFFFFFFULL);
-                        if (!max64.orwith(max64).tou64(raw) || raw != 0xFFFFFFFFFFFFFFFFULL) {
+                        if (!max64.orop(max64).tou64(raw) || raw != 0xFFFFFFFFFFFFFFFFULL) {
                             LOGGER_LOG("❌ x | x 不为 x");
                             abort();
                         }
 
                         auto negative = BigInt();
                         negative.setstr("-18446744073709551616", 10);
-                        auto result = negative.orwith(BigInt::fromu64(1));
+                        auto result = negative.orop(BigInt::fromu64(1));
                         char buffer[64];
                         if (!result.getstr(buffer, 64, 10) || strcmp(buffer, "-18446744073709551615") != 0) {
                             LOGGER_LOG("❌ -2^64 | 1 不为 -(2^64-1)");
@@ -2090,31 +2090,31 @@ namespace Nadir::test::number::primitive::multiprecision {
                     LOGGER_INDENT_BLOCK("xorwith") {
                         i64 signedRaw = 0;
 
-                        if (!BigInt::fromu64(0).xorwith(BigInt::fromu64(0)).iszero()) {
+                        if (!BigInt::fromu64(0).xorop(BigInt::fromu64(0)).isZero()) {
                             LOGGER_LOG("❌ 0 ^ 0 不为 0");
                             abort();
                         }
-                        if (!BigInt::fromi64(5).xorwith(BigInt::fromi64(5)).iszero()) {
+                        if (!BigInt::fromi64(5).xorop(BigInt::fromi64(5)).isZero()) {
                             LOGGER_LOG("❌ 5 ^ 5 不为 0");
                             abort();
                         }
-                        if (!BigInt::fromi64(-1).xorwith(BigInt::fromi64(-1)).iszero()) {
+                        if (!BigInt::fromi64(-1).xorop(BigInt::fromi64(-1)).isZero()) {
                             LOGGER_LOG("❌ -1 ^ -1 不为 0");
                             abort();
                         }
-                        if (!BigInt::fromi64(-1).xorwith(BigInt::fromu64(5)).toi64(signedRaw) || signedRaw != -6LL) {
+                        if (!BigInt::fromi64(-1).xorop(BigInt::fromu64(5)).toi64(signedRaw) || signedRaw != -6LL) {
                             LOGGER_LOG("❌ -1 ^ 5 不为 -6");
                             abort();
                         }
-                        if (!BigInt::fromu64(5).xorwith(BigInt::fromi64(-1)).toi64(signedRaw) || signedRaw != -6LL) {
+                        if (!BigInt::fromu64(5).xorop(BigInt::fromi64(-1)).toi64(signedRaw) || signedRaw != -6LL) {
                             LOGGER_LOG("❌ 5 ^ -1 不为 -6");
                             abort();
                         }
-                        if (!BigInt::fromi64(-2).xorwith(BigInt::fromi64(-3)).toi64(signedRaw) || signedRaw != 3LL) {
+                        if (!BigInt::fromi64(-2).xorop(BigInt::fromi64(-3)).toi64(signedRaw) || signedRaw != 3LL) {
                             LOGGER_LOG("❌ -2 ^ -3 不为 3");
                             abort();
                         }
-                        if (!BigInt::fromu64(5).xorwith(BigInt::fromu64(3)).toi64(signedRaw) || signedRaw != 6LL) {
+                        if (!BigInt::fromu64(5).xorop(BigInt::fromu64(3)).toi64(signedRaw) || signedRaw != 6LL) {
                             LOGGER_LOG("❌ 5 ^ 3 不为 6");
                             abort();
                         }
@@ -2122,18 +2122,18 @@ namespace Nadir::test::number::primitive::multiprecision {
                         auto max64 = BigInt::fromu64(0xFFFFFFFFFFFFFFFFULL);
                         auto max32 = BigInt::fromu64(0xFFFFFFFFULL);
                         u64 raw = 0;
-                        if (!max64.xorwith(max32).tou64(raw) || raw != 0xFFFFFFFF00000000ULL) {
+                        if (!max64.xorop(max32).tou64(raw) || raw != 0xFFFFFFFF00000000ULL) {
                             LOGGER_LOG("❌ (2^64-1) ^ (2^32-1) 结果不正确");
                             abort();
                         }
-                        if (!max64.xorwith(max64).iszero()) {
+                        if (!max64.xorop(max64).isZero()) {
                             LOGGER_LOG("❌ x ^ x 不为 0");
                             abort();
                         }
 
                         auto twoTo64 = BigInt();
                         twoTo64.setstr("18446744073709551616", 10);
-                        auto result = twoTo64.neg().xorwith(BigInt::fromi64(-1));
+                        auto result = twoTo64.neg().xorop(BigInt::fromi64(-1));
                         if (!result.tou64(raw) || raw != 0xFFFFFFFFFFFFFFFFULL) {
                             LOGGER_LOG("❌ (-2^64) ^ -1 不为 2^64-1");
                             abort();
@@ -2148,7 +2148,7 @@ namespace Nadir::test::number::primitive::multiprecision {
                             LOGGER_LOG("❌ ~0 不为 -1");
                             abort();
                         }
-                        if (!BigInt::fromi64(-1).invert().iszero()) {
+                        if (!BigInt::fromi64(-1).invert().isZero()) {
                             LOGGER_LOG("❌ ~(-1) 不为 0");
                             abort();
                         }
@@ -2186,7 +2186,7 @@ namespace Nadir::test::number::primitive::multiprecision {
                         }
 
                         auto arbitrary = BigInt::fromi64(-123456789);
-                        if (arbitrary.xorwith(BigInt::fromi64(-1)).compare(arbitrary.invert()) != 0) {
+                        if (arbitrary.xorop(BigInt::fromi64(-1)).compare(arbitrary.invert()) != 0) {
                             LOGGER_LOG("❌ x ^ -1 不等于 ~x");
                             abort();
                         }
@@ -2198,45 +2198,45 @@ namespace Nadir::test::number::primitive::multiprecision {
                 LOGGER_INDENT_BLOCK("位访问") {
                     LOGGER_INDENT_BLOCK("getbit") {
                         const auto zero = BigInt::fromu64(0);
-                        if (zero.getbit(0) || zero.getbit(1) || zero.getbit(64) || zero.getbit(1000)) {
+                        if (zero.getBit(0) || zero.getBit(1) || zero.getBit(64) || zero.getBit(1000)) {
                             LOGGER_LOG("❌ 0 的 getbit 返回 true");
                             abort();
                         }
 
                         const auto ten = BigInt::fromu64(10);
-                        if (ten.getbit(0) || !ten.getbit(1) || ten.getbit(2) || !ten.getbit(3) || ten.getbit(4)) {
+                        if (ten.getBit(0) || !ten.getBit(1) || ten.getBit(2) || !ten.getBit(3) || ten.getBit(4)) {
                             LOGGER_LOG("❌ 10 的 getbit 结果不正确");
                             abort();
                         }
 
                         auto twoTo64 = BigInt();
                         twoTo64.setstr("18446744073709551616", 10);
-                        if (!twoTo64.getbit(64) || twoTo64.getbit(63) || twoTo64.getbit(65)) {
+                        if (!twoTo64.getBit(64) || twoTo64.getBit(63) || twoTo64.getBit(65)) {
                             LOGGER_LOG("❌ 2^64 的 getbit 结果不正确");
                             abort();
                         }
 
                         const auto max32 = BigInt::fromu64(0xFFFFFFFFULL);
-                        if (!max32.getbit(31) || max32.getbit(32)) {
+                        if (!max32.getBit(31) || max32.getBit(32)) {
                             LOGGER_LOG("❌ 2^32-1 的 getbit 结果不正确");
                             abort();
                         }
 
                         const auto negativeOne = BigInt::fromi64(-1);
-                        if (!negativeOne.getbit(0) || !negativeOne.getbit(1) || !negativeOne.getbit(31) || !negativeOne.getbit(32) || !negativeOne.getbit(63) || !negativeOne.getbit(64) || !negativeOne.getbit(1000)) {
+                        if (!negativeOne.getBit(0) || !negativeOne.getBit(1) || !negativeOne.getBit(31) || !negativeOne.getBit(32) || !negativeOne.getBit(63) || !negativeOne.getBit(64) || !negativeOne.getBit(1000)) {
                             LOGGER_LOG("❌ -1 的高位 getbit 返回 false");
                             abort();
                         }
 
                         const auto negativeTwo = BigInt::fromi64(-2);
-                        if (negativeTwo.getbit(0) || !negativeTwo.getbit(1) || !negativeTwo.getbit(2) || !negativeTwo.getbit(31) || !negativeTwo.getbit(32) || !negativeTwo.getbit(1000)) {
+                        if (negativeTwo.getBit(0) || !negativeTwo.getBit(1) || !negativeTwo.getBit(2) || !negativeTwo.getBit(31) || !negativeTwo.getBit(32) || !negativeTwo.getBit(1000)) {
                             LOGGER_LOG("❌ -2 的 getbit 结果不正确");
                             abort();
                         }
 
                         auto negativeTwoTo64 = BigInt();
                         negativeTwoTo64.setstr("-18446744073709551616", 10);
-                        if (negativeTwoTo64.getbit(0) || negativeTwoTo64.getbit(63) || !negativeTwoTo64.getbit(64) || !negativeTwoTo64.getbit(65) || !negativeTwoTo64.getbit(1000)) {
+                        if (negativeTwoTo64.getBit(0) || negativeTwoTo64.getBit(63) || !negativeTwoTo64.getBit(64) || !negativeTwoTo64.getBit(65) || !negativeTwoTo64.getBit(1000)) {
                             LOGGER_LOG("❌ -2^64 的 getbit 结果不正确");
                             abort();
                         }
@@ -2245,39 +2245,39 @@ namespace Nadir::test::number::primitive::multiprecision {
 
                     LOGGER_INDENT_BLOCK("setbit") {
                         auto value = BigInt::fromu64(0);
-                        value.setbit(0);
+                        value.setBit(0);
 
                         u64 raw = 0;
                         if (!value.tou64(raw) || raw != 1ULL) {
                             LOGGER_LOG("❌ 0 setbit 0 不为 1");
                             abort();
                         }
-                        value.setbit(0);
+                        value.setBit(0);
                         if (!value.tou64(raw) || raw != 1ULL) {
                             LOGGER_LOG("❌ 重复 setbit 0 改变了值");
                             abort();
                         }
-                        value.setbit(5);
+                        value.setBit(5);
                         if (!value.tou64(raw) || raw != 33ULL) {
                             LOGGER_LOG("❌ setbit 5 后不为 33");
                             abort();
                         }
 
                         auto large = BigInt::fromu64(0);
-                        large.setbit(100);
-                        if (large.bitlen() != 101ULL || !large.getbit(100) || large.getbit(99) || large.getbit(101)) {
+                        large.setBit(100);
+                        if (large.bitlen() != 101ULL || !large.getBit(100) || large.getBit(99) || large.getBit(101)) {
                             LOGGER_LOG("❌ 0 setbit 100 结果不正确");
                             abort();
                         }
-                        large.clearbit(100);
-                        if (!large.iszero() || large.getsign() != 0) {
+                        large.clearBit(100);
+                        if (!large.isZero() || large.getSign() != 0) {
                             LOGGER_LOG("❌ 清除 bit 100 后不为 0");
                             abort();
                         }
 
                         auto negativeOne = BigInt::fromi64(-1);
-                        negativeOne.setbit(0);
-                        negativeOne.setbit(100);
+                        negativeOne.setBit(0);
+                        negativeOne.setBit(100);
                         char buffer[64];
                         if (!negativeOne.getstr(buffer, 64, 10) || strcmp(buffer, "-1") != 0) {
                             LOGGER_LOG("❌ -1 setbit 0 或 100 改变了值");
@@ -2285,7 +2285,7 @@ namespace Nadir::test::number::primitive::multiprecision {
                         }
 
                         auto negative1025 = BigInt::fromi64(-1025);
-                        negative1025.setbit(10);
+                        negative1025.setBit(10);
                         i64 signedRaw = 0;
                         if (!negative1025.toi64(signedRaw) || signedRaw != -1LL) {
                             LOGGER_LOG("❌ -1025 setbit 10 不为 -1");
@@ -2294,7 +2294,7 @@ namespace Nadir::test::number::primitive::multiprecision {
 
                         auto negativeTwoTo32 = BigInt();
                         negativeTwoTo32.setstr("-4294967296", 10);
-                        negativeTwoTo32.setbit(0);
+                        negativeTwoTo32.setBit(0);
                         if (!negativeTwoTo32.getstr(buffer, 64, 10) || strcmp(buffer, "-4294967295") != 0) {
                             LOGGER_LOG("❌ -2^32 setbit 0 不为 -(2^32-1)");
                             abort();
@@ -2302,14 +2302,14 @@ namespace Nadir::test::number::primitive::multiprecision {
 
                         auto negativeTwoTo64 = BigInt();
                         negativeTwoTo64.setstr("-18446744073709551616", 10);
-                        negativeTwoTo64.setbit(63);
+                        negativeTwoTo64.setBit(63);
                         if (!negativeTwoTo64.getstr(buffer, 64, 10) || strcmp(buffer, "-9223372036854775808") != 0) {
                             LOGGER_LOG("❌ -2^64 setbit 63 不为 -2^63");
                             abort();
                         }
 
                         negativeTwoTo64.setstr("-18446744073709551616", 10);
-                        negativeTwoTo64.setbit(0);
+                        negativeTwoTo64.setBit(0);
                         if (!negativeTwoTo64.getstr(buffer, 64, 10) || strcmp(buffer, "-18446744073709551615") != 0) {
                             LOGGER_LOG("❌ -2^64 setbit 0 不为 -(2^64-1)");
                             abort();
@@ -2319,67 +2319,67 @@ namespace Nadir::test::number::primitive::multiprecision {
 
                     LOGGER_INDENT_BLOCK("clearbit") {
                         auto value = BigInt::fromu64(33);
-                        value.clearbit(5);
+                        value.clearBit(5);
 
                         u64 raw = 0;
                         if (!value.tou64(raw) || raw != 1ULL) {
                             LOGGER_LOG("❌ 33 clearbit 5 不为 1");
                             abort();
                         }
-                        value.clearbit(5);
+                        value.clearBit(5);
                         if (!value.tou64(raw) || raw != 1ULL) {
                             LOGGER_LOG("❌ 重复 clearbit 5 改变了值");
                             abort();
                         }
-                        value.clearbit(0);
-                        if (!value.iszero() || value.getsign() != 0) {
+                        value.clearBit(0);
+                        if (!value.isZero() || value.getSign() != 0) {
                             LOGGER_LOG("❌ 1 clearbit 0 不为 0");
                             abort();
                         }
 
                         auto large = BigInt::fromu64(0);
-                        large.setbit(100);
-                        large.setbit(0);
-                        large.clearbit(100);
+                        large.setBit(100);
+                        large.setBit(0);
+                        large.clearBit(100);
                         if (!large.tou64(raw) || raw != 1ULL || large.bitlen() != 1ULL) {
                             LOGGER_LOG("❌ 清除高位后结果不为 1");
                             abort();
                         }
-                        large.clearbit(0);
-                        if (!large.iszero()) {
+                        large.clearBit(0);
+                        if (!large.isZero()) {
                             LOGGER_LOG("❌ 清除最后一位后不为 0");
                             abort();
                         }
 
                         auto zero = BigInt::fromu64(0);
-                        zero.clearbit(10);
-                        if (!zero.iszero() || zero.getsign() != 0) {
+                        zero.clearBit(10);
+                        if (!zero.isZero() || zero.getSign() != 0) {
                             LOGGER_LOG("❌ 0 clearbit 10 不为 0");
                             abort();
                         }
 
                         i64 signedRaw = 0;
                         auto negativeOne = BigInt::fromi64(-1);
-                        negativeOne.clearbit(0);
+                        negativeOne.clearBit(0);
                         if (!negativeOne.toi64(signedRaw) || signedRaw != -2LL) {
                             LOGGER_LOG("❌ -1 clearbit 0 不为 -2");
                             abort();
                         }
 
                         negativeOne.seti64(-1);
-                        negativeOne.clearbit(10);
+                        negativeOne.clearBit(10);
                         if (!negativeOne.toi64(signedRaw) || signedRaw != -1025LL) {
                             LOGGER_LOG("❌ -1 clearbit 10 不为 -1025");
                             abort();
                         }
 
                         auto negativeTwo = BigInt::fromi64(-2);
-                        negativeTwo.clearbit(0);
+                        negativeTwo.clearBit(0);
                         if (!negativeTwo.toi64(signedRaw) || signedRaw != -2LL) {
                             LOGGER_LOG("❌ -2 clearbit 0 改变了值");
                             abort();
                         }
-                        negativeTwo.clearbit(1);
+                        negativeTwo.clearBit(1);
                         if (!negativeTwo.toi64(signedRaw) || signedRaw != -4LL) {
                             LOGGER_LOG("❌ -2 clearbit 1 不为 -4");
                             abort();
@@ -2387,20 +2387,20 @@ namespace Nadir::test::number::primitive::multiprecision {
 
                         auto negativeTwoTo64 = BigInt();
                         negativeTwoTo64.setstr("-18446744073709551616", 10);
-                        negativeTwoTo64.clearbit(0);
+                        negativeTwoTo64.clearBit(0);
                         char buffer[64];
                         if (!negativeTwoTo64.getstr(buffer, 64, 10) || strcmp(buffer, "-18446744073709551616") != 0) {
                             LOGGER_LOG("❌ -2^64 clearbit 0 改变了值");
                             abort();
                         }
-                        negativeTwoTo64.clearbit(64);
+                        negativeTwoTo64.clearBit(64);
                         if (!negativeTwoTo64.getstr(buffer, 64, 10) || strcmp(buffer, "-36893488147419103232") != 0) {
                             LOGGER_LOG("❌ -2^64 clearbit 64 不为 -2^65");
                             abort();
                         }
 
                         negativeOne.seti64(-1);
-                        negativeOne.clearbit(100);
+                        negativeOne.clearBit(100);
                         if (!negativeOne.getstr(buffer, 64, 10) || strcmp(buffer, "-1267650600228229401496703205377") != 0) {
                             LOGGER_LOG("❌ -1 clearbit 100 不为 -(2^100+1)");
                             abort();
@@ -2450,7 +2450,7 @@ namespace Nadir::test::number::primitive::multiprecision {
                             LOGGER_LOG("❌ 一元 - 作用于 -5 不为 5");
                             abort();
                         }
-                        if ((-BigInt::fromu64(0)).getsign() != 0) {
+                        if ((-BigInt::fromu64(0)).getSign() != 0) {
                             LOGGER_LOG("❌ 一元 - 作用于 0 的 getsign 不为 0");
                             abort();
                         }
@@ -2494,7 +2494,7 @@ namespace Nadir::test::number::primitive::multiprecision {
                             abort();
                         }
                         alias -= alias;
-                        if (!alias.iszero()) {
+                        if (!alias.isZero()) {
                             LOGGER_LOG("❌ x -= x 结果不为 0");
                             abort();
                         }
@@ -2516,7 +2516,7 @@ namespace Nadir::test::number::primitive::multiprecision {
 
                         auto selfMod = BigInt::fromi64(42);
                         selfMod %= selfMod;
-                        if (!selfMod.iszero()) {
+                        if (!selfMod.isZero()) {
                             LOGGER_LOG("❌ x %= x 结果不为 0");
                             abort();
                         }
@@ -2634,7 +2634,7 @@ namespace Nadir::test::number::primitive::multiprecision {
                             abort();
                         }
                         alias ^= alias;
-                        if (!alias.iszero()) {
+                        if (!alias.isZero()) {
                             LOGGER_LOG("❌ x ^= x 不为 0");
                             abort();
                         }

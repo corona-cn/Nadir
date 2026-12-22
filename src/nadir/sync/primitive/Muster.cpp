@@ -125,6 +125,7 @@ namespace Nadir::src::sync::primitive {
         #endif
     }
 
+
     auto Muster_report(struct Muster* const inSelf) -> void {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);

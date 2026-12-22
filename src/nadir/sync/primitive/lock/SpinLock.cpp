@@ -65,6 +65,7 @@ namespace Nadir::src::sync::primitive::lock {
         inSelf->valid = false;
     }
 
+
     auto SpinLock_lock(struct SpinLock* const inSelf) -> void {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
@@ -97,7 +98,7 @@ namespace Nadir::src::sync::primitive::lock {
 
         primitive::Atomic32_set(&inSelf->state, 0, primitive::Atomic_MemoryOrder::RELEASE);
     }
-    auto SpinLock_trylock(struct SpinLock* const inSelf) -> bool {
+    auto SpinLock_tryLock(struct SpinLock* const inSelf) -> bool {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
 

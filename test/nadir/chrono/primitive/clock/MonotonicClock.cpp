@@ -14,14 +14,14 @@ namespace Nadir::test::chrono::primitive::clock {
                         const u64 ns = include::chrono::primitive::clock::MonotonicClock::nowns();
                         const u64 us = include::chrono::primitive::clock::MonotonicClock::nowus();
                         const u64 ms = include::chrono::primitive::clock::MonotonicClock::nowms();
-                        const u64 resolution = include::chrono::primitive::clock::MonotonicClock::resolutionns();
+                        const u64 resolution = include::chrono::primitive::clock::MonotonicClock::resolutionNs();
 
-                        LOGGER_LOG("nowns = %llu，nowus = %llu，nowms = %llu，resolutionns = %llu", ns, us, ms, resolution);
+                        LOGGER_LOG("nowns = %llu，nowus = %llu，nowms = %llu，resolutionNs = %llu", ns, us, ms, resolution);
                         LOGGER_LOG("✔ 已通过");
                     }
                 }
             }
-            auto testNowNs() -> void {
+            auto testNowns() -> void {
                 LOGGER_INDENT_BLOCK("nowns") {
                     LOGGER_INDENT_BLOCK("两次调用单调不减") {
                         const u64 first = include::chrono::primitive::clock::MonotonicClock::nowns();
@@ -39,7 +39,7 @@ namespace Nadir::test::chrono::primitive::clock {
                     LOGGER_INDENT_BLOCK("经过睡眠后增加至少请求时长") {
                         const u64 before = include::chrono::primitive::clock::MonotonicClock::nowns();
 
-                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(20));
+                        include::exec::primitive::thread::CurrentThread::sleepFor(Duration::fromms(20));
 
                         const u64 after = include::chrono::primitive::clock::MonotonicClock::nowns();
                         const u64 elapsed = after - before;
@@ -54,7 +54,7 @@ namespace Nadir::test::chrono::primitive::clock {
                     }
                 }
             }
-            auto testNowUs() -> void {
+            auto testNowus() -> void {
                 LOGGER_INDENT_BLOCK("nowus") {
                     LOGGER_INDENT_BLOCK("两次调用单调不减") {
                         const u64 first = include::chrono::primitive::clock::MonotonicClock::nowus();
@@ -70,7 +70,7 @@ namespace Nadir::test::chrono::primitive::clock {
                     }
                 }
             }
-            auto testNowMs() -> void {
+            auto testNowms() -> void {
                 LOGGER_INDENT_BLOCK("nowms") {
                     LOGGER_INDENT_BLOCK("两次调用单调不减") {
                         const u64 first = include::chrono::primitive::clock::MonotonicClock::nowms();
@@ -117,15 +117,15 @@ namespace Nadir::test::chrono::primitive::clock {
                     }
                 }
             }
-            auto testResolution() -> void {
-                LOGGER_INDENT_BLOCK("resolutionns") {
+            auto testResolutionNs() -> void {
+                LOGGER_INDENT_BLOCK("resolutionNs") {
                     LOGGER_INDENT_BLOCK("大于零") {
-                        const u64 resolution = include::chrono::primitive::clock::MonotonicClock::resolutionns();
+                        const u64 resolution = include::chrono::primitive::clock::MonotonicClock::resolutionNs();
 
-                        LOGGER_LOG("resolutionns = %llu", resolution);
+                        LOGGER_LOG("resolutionNs = %llu", resolution);
 
                         if (resolution == 0) {
-                            LOGGER_LOG("❌ resolutionns 为零");
+                            LOGGER_LOG("❌ resolutionNs 为零");
                             abort();
                         }
                         LOGGER_LOG("✔ 已通过");
@@ -139,11 +139,11 @@ namespace Nadir::test::chrono::primitive::clock {
     auto MonotonicClock_test() -> void {
         LOGGER_INDENT_BLOCK("MonotonicClock 测试") {
             Internal::testLifetime();
-            Internal::testNowNs();
-            Internal::testNowUs();
-            Internal::testNowMs();
+            Internal::testNowns();
+            Internal::testNowus();
+            Internal::testNowms();
             Internal::testUnitConsistency();
-            Internal::testResolution();
+            Internal::testResolutionNs();
         }
     }
 }

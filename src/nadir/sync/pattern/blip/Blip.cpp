@@ -35,6 +35,7 @@ namespace Nadir::src::sync::pattern::blip {
         primitive::Screener_destroy(&inSelf->screener);
     }
 
+
     auto Blip_raise(struct Blip* const inSelf) -> bool {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
@@ -85,7 +86,7 @@ namespace Nadir::src::sync::pattern::blip {
 
         return caught;
     }
-    auto Blip_catchfor(struct Blip* const inSelf, const struct chrono::primitive::Duration inTimeout) -> bool {
+    auto Blip_catchFor(struct Blip* const inSelf, const struct chrono::primitive::Duration inTimeout) -> bool {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
 
@@ -105,7 +106,7 @@ namespace Nadir::src::sync::pattern::blip {
                 break;
             }
 
-            if (!primitive::Screener_screenfor(&inSelf->screener, &inSelf->pending, chrono::primitive::MonotonicInstant_diff(deadline, now))) {
+            if (!primitive::Screener_screenFor(&inSelf->screener, &inSelf->pending, chrono::primitive::MonotonicInstant_diff(deadline, now))) {
                 break;
             }
 
@@ -123,7 +124,7 @@ namespace Nadir::src::sync::pattern::blip {
 
         return caught;
     }
-    auto Blip_catchuntil(struct Blip* const inSelf, const struct chrono::primitive::MonotonicInstant inDeadline) -> bool {
+    auto Blip_catchUntil(struct Blip* const inSelf, const struct chrono::primitive::MonotonicInstant inDeadline) -> bool {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
 
@@ -136,6 +137,6 @@ namespace Nadir::src::sync::pattern::blip {
             return primitive::AtomicBool_tryset(&inSelf->pending, false, true, primitive::Atomic_MemoryOrder::ACQUIRE_RELEASE);
         }
 
-        return Blip_catchfor(inSelf, chrono::primitive::MonotonicInstant_diff(inDeadline, now));
+        return Blip_catchFor(inSelf, chrono::primitive::MonotonicInstant_diff(inDeadline, now));
     }
 }

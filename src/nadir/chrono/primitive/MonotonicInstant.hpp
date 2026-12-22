@@ -10,6 +10,7 @@ namespace Nadir::src::chrono::primitive {
 
     auto MonotonicInstant_fromns(const i64 inNanoseconds) -> struct MonotonicInstant;
 
+
     auto MonotonicInstant_now() -> struct MonotonicInstant;
 
     auto MonotonicInstant_tons(const struct MonotonicInstant inSelf) -> i64;

@@ -12,7 +12,8 @@ namespace Nadir::src::sync::primitive::lock {
     auto SpinLock_init(struct SpinLock* inSelf) -> void;
     auto SpinLock_destroy(struct SpinLock* inSelf) -> void;
 
+
     auto SpinLock_lock(struct SpinLock* inSelf) -> void;
     auto SpinLock_unlock(struct SpinLock* inSelf) -> void;
-    auto SpinLock_trylock(struct SpinLock* inSelf) -> bool;
+    auto SpinLock_tryLock(struct SpinLock* inSelf) -> bool;
 }

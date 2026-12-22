@@ -24,6 +24,7 @@ namespace Nadir::src::sync::pattern::once {
     auto OnceCell_init(struct OnceCell* inSelf) -> void;
     auto OnceCell_destroy(struct OnceCell* inSelf) -> void;
 
+
     auto OnceCell_occupy(struct OnceCell* inSelf) -> bool;
     auto OnceCell_seal(struct OnceCell* inSelf) -> bool;
 

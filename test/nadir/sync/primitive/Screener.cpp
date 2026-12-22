@@ -41,7 +41,7 @@ namespace Nadir::test::sync::primitive {
                     auto* const context = (ScreenForContext*) inExternal;
 
                     AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
-                    context->result = context->screener->screenfor(context->condition, context->timeout);
+                    context->result = context->screener->screenFor(context->condition, context->timeout);
                 }
             }
 
@@ -58,7 +58,7 @@ namespace Nadir::test::sync::primitive {
                     auto* const context = (ScreenUntilContext*) inExternal;
 
                     AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
-                    context->result = context->screener->screenuntil(context->condition, context->deadline);
+                    context->result = context->screener->screenUntil(context->condition, context->deadline);
                 }
             }
 
@@ -107,7 +107,7 @@ namespace Nadir::test::sync::primitive {
                         }
                         LOGGER_LOG("worker 已进入 screen");
 
-                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleepFor(Duration::fromms(10));
 
                         if (AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 条件仍是 false，worker 却已返回");
@@ -144,12 +144,12 @@ namespace Nadir::test::sync::primitive {
                         }
                         LOGGER_LOG("worker 已进入 screen");
 
-                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleepFor(Duration::fromms(10));
 
                         screener.rescreen();
                         LOGGER_LOG("第一次 rescreen，condition 仍为 false");
 
-                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleepFor(Duration::fromms(10));
 
                         if (AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ epoch 变了但条件仍是 false，worker 却已返回");
@@ -178,7 +178,7 @@ namespace Nadir::test::sync::primitive {
                         Screener screener;
 
                         LOGGER_LOG("condition = true，超时 100ms");
-                        const bool result = screener.screenfor(&condition, Duration::fromms(100));
+                        const bool result = screener.screenFor(&condition, Duration::fromms(100));
 
                         if (!result) {
                             LOGGER_LOG("❌ 条件已 true，实际返回 false");
@@ -194,7 +194,7 @@ namespace Nadir::test::sync::primitive {
                         LOGGER_LOG("condition = false，超时 20ms");
 
                         const auto before = MonotonicInstant::now();
-                        const bool result = screener.screenfor(&condition, Duration::fromms(20));
+                        const bool result = screener.screenFor(&condition, Duration::fromms(20));
                         const auto elapsed = MonotonicInstant::now().diff(before);
 
                         LOGGER_LOG("返回 %s，实际等待 %lld 纳秒", result ? "true" : "false", elapsed.tons());
@@ -225,7 +225,7 @@ namespace Nadir::test::sync::primitive {
                         }
                         LOGGER_LOG("worker 已进入 screenfor");
 
-                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleepFor(Duration::fromms(10));
 
                         AtomicBool::set(&condition, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
                         screener.rescreen();
@@ -256,7 +256,7 @@ namespace Nadir::test::sync::primitive {
                         }
                         LOGGER_LOG("worker 已进入 screenfor");
 
-                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleepFor(Duration::fromms(10));
 
                         screener.rescreen();
                         LOGGER_LOG("已 rescreen 一次，condition 仍为 false");
@@ -281,7 +281,7 @@ namespace Nadir::test::sync::primitive {
                         const auto deadline = MonotonicInstant::now().add(Duration::fromms(100));
                         LOGGER_LOG("condition = true，deadline 在 100ms 后");
 
-                        const bool result = screener.screenuntil(&condition, deadline);
+                        const bool result = screener.screenUntil(&condition, deadline);
                         if (!result) {
                             LOGGER_LOG("❌ 条件已 true，实际返回 false");
                             abort();
@@ -296,7 +296,7 @@ namespace Nadir::test::sync::primitive {
                         const auto deadline = MonotonicInstant::now().sub(Duration::fromms(1));
                         LOGGER_LOG("condition = false，deadline 在 1ms 前");
 
-                        const bool result = screener.screenuntil(&condition, deadline);
+                        const bool result = screener.screenUntil(&condition, deadline);
                         LOGGER_LOG("返回 %s", result ? "true" : "false");
 
                         if (result) {
@@ -321,7 +321,7 @@ namespace Nadir::test::sync::primitive {
                         }
                         LOGGER_LOG("worker 已进入 screenuntil");
 
-                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleepFor(Duration::fromms(10));
 
                         AtomicBool::set(&condition, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
                         screener.rescreen();
@@ -380,7 +380,7 @@ namespace Nadir::test::sync::primitive {
                         }
                         LOGGER_LOG("%u 个等待者全部进入 screen", count);
 
-                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleepFor(Duration::fromms(10));
 
                         AtomicBool::set(&condition, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
                         screener.rescreen();

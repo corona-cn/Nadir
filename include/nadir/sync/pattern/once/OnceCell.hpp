@@ -14,10 +14,10 @@ namespace Nadir::include::sync::pattern::once {
             ~OnceCell() {
                 src::sync::pattern::once::OnceCell_destroy(&this->storage);
             }
-            OnceCell(const OnceCell&) = delete;
-            OnceCell(OnceCell&&) = delete;
-            OnceCell& operator = (const OnceCell&) = delete;
-            OnceCell& operator = (OnceCell&&) = delete;
+            OnceCell(const class OnceCell&) = delete;
+            OnceCell(class OnceCell&&) = delete;
+            class OnceCell& operator = (const class OnceCell&) = delete;
+            class OnceCell& operator = (class OnceCell&&) = delete;
 
 
             auto occupy() -> bool {

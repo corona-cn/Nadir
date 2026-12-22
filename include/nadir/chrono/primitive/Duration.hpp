@@ -9,18 +9,18 @@ namespace Nadir::include::chrono::primitive {
                 this->storage = src::chrono::primitive::Duration_fromns(inNanoseconds);
             }
             ~Duration() = default;
-            Duration(const Duration&) = default;
-            Duration(Duration&&) = default;
-            Duration& operator = (const Duration&) = default;
-            Duration& operator = (Duration&&) = default;
+            Duration(const class Duration&) = default;
+            Duration(class Duration&&) = default;
+            class Duration& operator = (const class Duration&) = default;
+            class Duration& operator = (class Duration&&) = default;
 
-            static auto fromns(const i64 inNanoseconds) -> Duration {
+            static auto fromns(const i64 inNanoseconds) -> class Duration {
                 return Duration(inNanoseconds);
             }
-            static auto fromus(const i64 inMicroseconds) -> Duration {
+            static auto fromus(const i64 inMicroseconds) -> class Duration {
                 return Duration(src::chrono::primitive::Duration_fromus(inMicroseconds).nanoseconds);
             }
-            static auto fromms(const i64 inMilliseconds) -> Duration {
+            static auto fromms(const i64 inMilliseconds) -> class Duration {
                 return Duration(src::chrono::primitive::Duration_fromms(inMilliseconds).nanoseconds);
             }
 
@@ -35,65 +35,65 @@ namespace Nadir::include::chrono::primitive {
                 return src::chrono::primitive::Duration_toms(this->storage);
             }
 
-            auto add(const Duration& inOther) const -> Duration {
+            auto add(const class Duration& inOther) const -> class Duration {
                 return Duration(src::chrono::primitive::Duration_add(this->storage, inOther.storage).nanoseconds);
             }
-            auto sub(const Duration& inOther) const -> Duration {
+            auto sub(const class Duration& inOther) const -> class Duration {
                 return Duration(src::chrono::primitive::Duration_sub(this->storage, inOther.storage).nanoseconds);
             }
 
-            auto neg() const -> Duration {
+            auto neg() const -> class Duration {
                 return Duration(src::chrono::primitive::Duration_neg(this->storage).nanoseconds);
             }
 
-            auto equal(const Duration& inOther) const -> bool {
+            auto equal(const class Duration& inOther) const -> bool {
                 return src::chrono::primitive::Duration_equal(this->storage, inOther.storage);
             }
-            auto less(const Duration& inOther) const -> bool {
+            auto less(const class Duration& inOther) const -> bool {
                 return src::chrono::primitive::Duration_less(this->storage, inOther.storage);
             }
-            auto greater(const Duration& inOther) const -> bool {
+            auto greater(const class Duration& inOther) const -> bool {
                 return src::chrono::primitive::Duration_greater(this->storage, inOther.storage);
             }
 
 
-            auto operator + (const Duration& inOther) const -> Duration {
+            auto operator + (const class Duration& inOther) const -> class Duration {
                 return this->add(inOther);
             }
-            auto operator - (const Duration& inOther) const -> Duration {
+            auto operator - (const class Duration& inOther) const -> class Duration {
                 return this->sub(inOther);
             }
-            auto operator - () const -> Duration {
+            auto operator - () const -> class Duration {
                 return this->neg();
             }
 
-            Duration& operator += (const Duration& inOther) {
+            class Duration& operator += (const class Duration& inOther) {
                 *this = this->add(inOther);
 
                 return *this;
             }
-            Duration& operator -= (const Duration& inOther) {
+            class Duration& operator -= (const class Duration& inOther) {
                 *this = this->sub(inOther);
 
                 return *this;
             }
 
-            auto operator == (const Duration& inOther) const -> bool {
+            auto operator == (const class Duration& inOther) const -> bool {
                 return this->equal(inOther);
             }
-            auto operator != (const Duration& inOther) const -> bool {
+            auto operator != (const class Duration& inOther) const -> bool {
                 return !this->equal(inOther);
             }
-            auto operator < (const Duration& inOther) const -> bool {
+            auto operator < (const class Duration& inOther) const -> bool {
                 return this->less(inOther);
             }
-            auto operator <= (const Duration& inOther) const -> bool {
+            auto operator <= (const class Duration& inOther) const -> bool {
                 return !this->greater(inOther);
             }
-            auto operator > (const Duration& inOther) const -> bool {
+            auto operator > (const class Duration& inOther) const -> bool {
                 return this->greater(inOther);
             }
-            auto operator >= (const Duration& inOther) const -> bool {
+            auto operator >= (const class Duration& inOther) const -> bool {
                 return !this->less(inOther);
             }
         private:

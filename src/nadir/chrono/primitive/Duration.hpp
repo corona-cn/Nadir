@@ -11,6 +11,7 @@ namespace Nadir::src::chrono::primitive {
     auto Duration_fromus(const i64 inMicroseconds) -> struct Duration;
     auto Duration_fromms(const i64 inMilliseconds) -> struct Duration;
 
+
     auto Duration_tons(const struct Duration inSelf) -> i64;
     auto Duration_tous(const struct Duration inSelf) -> i64;
     auto Duration_toms(const struct Duration inSelf) -> i64;

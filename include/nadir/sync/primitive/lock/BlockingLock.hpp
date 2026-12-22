@@ -14,10 +14,10 @@ namespace Nadir::include::sync::primitive::lock {
             ~BlockingLock() {
                 src::sync::primitive::lock::BlockingLock_destroy(&this->storage);
             }
-            BlockingLock(const BlockingLock&) = delete;
-            BlockingLock(BlockingLock&&) = delete;
-            BlockingLock& operator = (const BlockingLock&) = delete;
-            BlockingLock& operator = (BlockingLock&&) = delete;
+            BlockingLock(const class BlockingLock&) = delete;
+            BlockingLock(class BlockingLock&&) = delete;
+            class BlockingLock& operator = (const class BlockingLock&) = delete;
+            class BlockingLock& operator = (class BlockingLock&&) = delete;
 
 
             auto lock() -> void {
@@ -26,8 +26,8 @@ namespace Nadir::include::sync::primitive::lock {
             auto unlock() -> void {
                 src::sync::primitive::lock::BlockingLock_unlock(&this->storage);
             }
-            auto trylock() -> bool {
-                return src::sync::primitive::lock::BlockingLock_trylock(&this->storage);
+            auto tryLock() -> bool {
+                return src::sync::primitive::lock::BlockingLock_tryLock(&this->storage);
             }
         private:
             struct src::sync::primitive::lock::BlockingLock storage;

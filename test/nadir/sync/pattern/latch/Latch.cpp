@@ -39,7 +39,7 @@ namespace Nadir::test::sync::pattern::latch {
                     auto* const context = (WaitForContext*) inExternal;
 
                     AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
-                    context->opened = context->latch->waitfor(context->timeout);
+                    context->opened = context->latch->waitFor(context->timeout);
                 }
             }
 
@@ -55,7 +55,7 @@ namespace Nadir::test::sync::pattern::latch {
                     auto* const context = (WaitUntilContext*) inExternal;
 
                     AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
-                    context->opened = context->latch->waituntil(context->deadline);
+                    context->opened = context->latch->waitUntil(context->deadline);
                 }
             }
 
@@ -64,7 +64,7 @@ namespace Nadir::test::sync::pattern::latch {
                     LOGGER_INDENT_BLOCK("count 为零时门一开始就开") {
                         Latch latch(0);
 
-                        if (!latch.trywait()) {
+                        if (!latch.tryWait()) {
                             LOGGER_LOG("❌ count = 0，trywait 返回 false");
                             abort();
                         }
@@ -75,7 +75,7 @@ namespace Nadir::test::sync::pattern::latch {
                     LOGGER_INDENT_BLOCK("count 大于零时门一开始关着") {
                         Latch latch(2);
 
-                        if (latch.trywait()) {
+                        if (latch.tryWait()) {
                             LOGGER_LOG("❌ count = 2，trywait 返回 true");
                             abort();
                         }
@@ -103,18 +103,18 @@ namespace Nadir::test::sync::pattern::latch {
                         }
                         LOGGER_LOG("worker 已进入 wait");
 
-                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleepFor(Duration::fromms(10));
 
                         latch.countdown();
                         LOGGER_LOG("已 countdown 一次，remaining 由 2 变 1");
 
-                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleepFor(Duration::fromms(10));
 
                         if (AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ remaining 仍为 1，worker 却已返回");
                             abort();
                         }
-                        if (latch.trywait()) {
+                        if (latch.tryWait()) {
                             LOGGER_LOG("❌ remaining 仍为 1，trywait 返回 true");
                             abort();
                         }
@@ -129,7 +129,7 @@ namespace Nadir::test::sync::pattern::latch {
                             LOGGER_LOG("❌ 归零后 worker 未返回");
                             abort();
                         }
-                        if (!latch.trywait()) {
+                        if (!latch.tryWait()) {
                             LOGGER_LOG("❌ 归零后 trywait 返回 false");
                             abort();
                         }
@@ -142,7 +142,7 @@ namespace Nadir::test::sync::pattern::latch {
                         latch.countdown();
                         LOGGER_LOG("count = 1，countdown 一次");
 
-                        if (!latch.trywait()) {
+                        if (!latch.tryWait()) {
                             LOGGER_LOG("❌ 归零后 trywait 返回 false");
                             abort();
                         }
@@ -171,7 +171,7 @@ namespace Nadir::test::sync::pattern::latch {
                         }
                         LOGGER_LOG("worker 已进入 wait");
 
-                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleepFor(Duration::fromms(10));
 
                         if (AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 门未开，worker 却已返回");
@@ -213,7 +213,7 @@ namespace Nadir::test::sync::pattern::latch {
                         }
                         LOGGER_LOG("%u 个等待者全部进入 wait", count);
 
-                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleepFor(Duration::fromms(10));
 
                         latch.countdown();
                         LOGGER_LOG("已 countdown 归零");
@@ -237,12 +237,12 @@ namespace Nadir::test::sync::pattern::latch {
                     LOGGER_INDENT_BLOCK("反映 opened 状态") {
                         Latch latch(1);
 
-                        if (latch.trywait()) {
+                        if (latch.tryWait()) {
                             LOGGER_LOG("❌ 未归零时 trywait 返回 true");
                             abort();
                         }
                         latch.countdown();
-                        if (!latch.trywait()) {
+                        if (!latch.tryWait()) {
                             LOGGER_LOG("❌ 归零后 trywait 返回 false");
                             abort();
                         }
@@ -255,7 +255,7 @@ namespace Nadir::test::sync::pattern::latch {
                     LOGGER_INDENT_BLOCK("已置起时立即返回 true") {
                         Latch latch(0);
 
-                        if (!latch.waitfor(Duration::fromms(100))) {
+                        if (!latch.waitFor(Duration::fromms(100))) {
                             LOGGER_LOG("❌ 已置起时 waitfor 返回 false");
                             abort();
                         }
@@ -268,7 +268,7 @@ namespace Nadir::test::sync::pattern::latch {
                         LOGGER_LOG("未归零，超时 20ms");
 
                         const auto before = MonotonicInstant::now();
-                        const bool opened = latch.waitfor(Duration::fromms(20));
+                        const bool opened = latch.waitFor(Duration::fromms(20));
                         const auto elapsed = MonotonicInstant::now().diff(before);
 
                         LOGGER_LOG("返回 %s，实际等待 %lld 纳秒", opened ? "true" : "false", elapsed.tons());
@@ -296,7 +296,7 @@ namespace Nadir::test::sync::pattern::latch {
                         }
                         LOGGER_LOG("worker 已进入 waitfor");
 
-                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleepFor(Duration::fromms(10));
 
                         latch.countdown();
                         LOGGER_LOG("已 countdown 归零");
@@ -318,7 +318,7 @@ namespace Nadir::test::sync::pattern::latch {
                         Latch latch(0);
 
                         const auto deadline = MonotonicInstant::now().add(Duration::fromms(100));
-                        if (!latch.waituntil(deadline)) {
+                        if (!latch.waitUntil(deadline)) {
                             LOGGER_LOG("❌ 已置起时 waituntil 返回 false");
                             abort();
                         }
@@ -329,7 +329,7 @@ namespace Nadir::test::sync::pattern::latch {
                         Latch latch(1);
 
                         const auto deadline = MonotonicInstant::now().sub(Duration::fromms(1));
-                        if (latch.waituntil(deadline)) {
+                        if (latch.waitUntil(deadline)) {
                             LOGGER_LOG("❌ 截止时间已过且未归零时 waituntil 返回 true");
                             abort();
                         }
@@ -348,7 +348,7 @@ namespace Nadir::test::sync::pattern::latch {
                         }
                         LOGGER_LOG("worker 已进入 waituntil");
 
-                        include::exec::primitive::thread::CurrentThread::sleepfor(Duration::fromms(10));
+                        include::exec::primitive::thread::CurrentThread::sleepFor(Duration::fromms(10));
 
                         latch.countdown();
                         LOGGER_LOG("已 countdown 归零");

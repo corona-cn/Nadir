@@ -15,10 +15,10 @@ namespace Nadir::include::exec::primitive::fiber {
             ~Fiber() {
                 src::exec::primitive::fiber::Fiber_destroy(&this->storage);
             }
-            Fiber(const Fiber&) = delete;
-            Fiber(Fiber&&) = delete;
-            Fiber& operator = (const Fiber&) = delete;
-            Fiber& operator = (Fiber&&) = delete;
+            Fiber(const class Fiber&) = delete;
+            Fiber(class Fiber&&) = delete;
+            class Fiber& operator = (const class Fiber&) = delete;
+            class Fiber& operator = (class Fiber&&) = delete;
 
 
             auto start(
@@ -38,7 +38,7 @@ namespace Nadir::include::exec::primitive::fiber {
                 src::exec::primitive::fiber::Fiber_suspend();
             }
 
-            static auto current() -> Fiber* {
+            static auto current() -> class Fiber* {
                 return (Fiber*) src::exec::primitive::fiber::Fiber_current();
             }
 

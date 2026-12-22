@@ -74,7 +74,8 @@ namespace Nadir::src::sync::primitive::lock {
         #endif
     }
 
-    auto ReadWriteLock_readlock(struct ReadWriteLock* const inSelf) -> void {
+
+    auto ReadWriteLock_readLock(struct ReadWriteLock* const inSelf) -> void {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
 
@@ -109,7 +110,7 @@ namespace Nadir::src::sync::primitive::lock {
             MACRO_ENFORCE(locked == 0);
         #endif
     }
-    auto ReadWriteLock_readunlock(struct ReadWriteLock* const inSelf) -> void {
+    auto ReadWriteLock_readUnlock(struct ReadWriteLock* const inSelf) -> void {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
 
@@ -135,7 +136,7 @@ namespace Nadir::src::sync::primitive::lock {
             MACRO_ENFORCE(unlocked == 0);
         #endif
     }
-    auto ReadWriteLock_tryreadlock(struct ReadWriteLock* const inSelf) -> bool {
+    auto ReadWriteLock_tryReadLock(struct ReadWriteLock* const inSelf) -> bool {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
 
@@ -159,7 +160,7 @@ namespace Nadir::src::sync::primitive::lock {
         #endif
     }
 
-    auto ReadWriteLock_writelock(struct ReadWriteLock* const inSelf) -> void {
+    auto ReadWriteLock_writeLock(struct ReadWriteLock* const inSelf) -> void {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
 
@@ -190,7 +191,7 @@ namespace Nadir::src::sync::primitive::lock {
             MACRO_ENFORCE(locked == 0);
         #endif
     }
-    auto ReadWriteLock_writeunlock(struct ReadWriteLock* const inSelf) -> void {
+    auto ReadWriteLock_writeUnlock(struct ReadWriteLock* const inSelf) -> void {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
 
@@ -210,7 +211,7 @@ namespace Nadir::src::sync::primitive::lock {
             MACRO_ENFORCE(unlocked == 0);
         #endif
     }
-    auto ReadWriteLock_trywritelock(struct ReadWriteLock* const inSelf) -> bool {
+    auto ReadWriteLock_tryWriteLock(struct ReadWriteLock* const inSelf) -> bool {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
 

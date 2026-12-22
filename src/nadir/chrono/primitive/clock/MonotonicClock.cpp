@@ -64,7 +64,7 @@ namespace Nadir::src::chrono::primitive::clock {
         return MonotonicClock_nowns() / Internal::NANOSECONDS_PER_MILLISECOND;
     }
 
-    auto MonotonicClock_resolutionns() -> u64 {
+    auto MonotonicClock_resolutionNs() -> u64 {
         #ifdef _WIN32
             return Internal::NANOSECONDS_PER_SECOND / Internal::queryFrequency();
         #else

@@ -28,6 +28,7 @@ namespace Nadir::src::sync::pattern::latch {
         primitive::Screener_destroy(&inSelf->screener);
     }
 
+
     auto Latch_countdown(struct Latch* const inSelf) -> void {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
@@ -60,13 +61,13 @@ namespace Nadir::src::sync::pattern::latch {
 
         primitive::Atomic64_sub(&inSelf->waiterCount, 1, primitive::Atomic_MemoryOrder::ACQUIRE_RELEASE);
     }
-    auto Latch_trywait(const struct Latch* const inSelf) -> bool {
+    auto Latch_tryWait(const struct Latch* const inSelf) -> bool {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
 
         return primitive::AtomicBool_get(&inSelf->opened, primitive::Atomic_MemoryOrder::ACQUIRE);
     }
-    auto Latch_waitfor(struct Latch* const inSelf, const struct chrono::primitive::Duration inTimeout) -> bool {
+    auto Latch_waitFor(struct Latch* const inSelf, const struct chrono::primitive::Duration inTimeout) -> bool {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
 
@@ -76,13 +77,13 @@ namespace Nadir::src::sync::pattern::latch {
 
         primitive::Atomic64_add(&inSelf->waiterCount, 1, primitive::Atomic_MemoryOrder::ACQUIRE_RELEASE);
 
-        const bool opened = primitive::Screener_screenfor(&inSelf->screener, &inSelf->opened, inTimeout);
+        const bool opened = primitive::Screener_screenFor(&inSelf->screener, &inSelf->opened, inTimeout);
 
         primitive::Atomic64_sub(&inSelf->waiterCount, 1, primitive::Atomic_MemoryOrder::ACQUIRE_RELEASE);
 
         return opened;
     }
-    auto Latch_waituntil(struct Latch* const inSelf, const struct chrono::primitive::MonotonicInstant inDeadline) -> bool {
+    auto Latch_waitUntil(struct Latch* const inSelf, const struct chrono::primitive::MonotonicInstant inDeadline) -> bool {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
 
@@ -92,7 +93,7 @@ namespace Nadir::src::sync::pattern::latch {
 
         primitive::Atomic64_add(&inSelf->waiterCount, 1, primitive::Atomic_MemoryOrder::ACQUIRE_RELEASE);
 
-        const bool opened = primitive::Screener_screenuntil(&inSelf->screener, &inSelf->opened, inDeadline);
+        const bool opened = primitive::Screener_screenUntil(&inSelf->screener, &inSelf->opened, inDeadline);
 
         primitive::Atomic64_sub(&inSelf->waiterCount, 1, primitive::Atomic_MemoryOrder::ACQUIRE_RELEASE);
 

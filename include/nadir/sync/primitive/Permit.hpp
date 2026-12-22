@@ -17,23 +17,23 @@ namespace Nadir::include::sync::primitive {
             ~Permit() {
                 src::sync::primitive::Permit_destroy(&this->storage);
             }
-            Permit(const Permit&) = delete;
-            Permit(Permit&&) = delete;
-            Permit& operator = (const Permit&) = delete;
-            Permit& operator = (Permit&&) = delete;
+            Permit(const class Permit&) = delete;
+            Permit(class Permit&&) = delete;
+            class Permit& operator = (const class Permit&) = delete;
+            class Permit& operator = (class Permit&&) = delete;
 
 
             auto take() -> void {
                 src::sync::primitive::Permit_take(&this->storage);
             }
-            auto trytake() -> bool {
-                return src::sync::primitive::Permit_trytake(&this->storage);
+            auto tryTake() -> bool {
+                return src::sync::primitive::Permit_tryTake(&this->storage);
             }
-            auto takefor(const chrono::primitive::Duration& inTimeout) -> bool {
-                return src::sync::primitive::Permit_takefor(&this->storage, src::chrono::primitive::Duration_fromns(inTimeout.tons()));
+            auto takeFor(const chrono::primitive::Duration& inTimeout) -> bool {
+                return src::sync::primitive::Permit_takeFor(&this->storage, src::chrono::primitive::Duration_fromns(inTimeout.tons()));
             }
-            auto takeuntil(const chrono::primitive::MonotonicInstant& inDeadline) -> bool {
-                return src::sync::primitive::Permit_takeuntil(&this->storage, src::chrono::primitive::MonotonicInstant_fromns(inDeadline.tons()));
+            auto takeUntil(const chrono::primitive::MonotonicInstant& inDeadline) -> bool {
+                return src::sync::primitive::Permit_takeUntil(&this->storage, src::chrono::primitive::MonotonicInstant_fromns(inDeadline.tons()));
             }
             auto give() -> void {
                 src::sync::primitive::Permit_give(&this->storage);

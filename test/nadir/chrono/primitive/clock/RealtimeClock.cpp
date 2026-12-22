@@ -12,14 +12,14 @@ namespace Nadir::test::chrono::primitive::clock {
                         const u64 ns = include::chrono::primitive::clock::RealtimeClock::nowns();
                         const u64 us = include::chrono::primitive::clock::RealtimeClock::nowus();
                         const u64 ms = include::chrono::primitive::clock::RealtimeClock::nowms();
-                        const u64 resolution = include::chrono::primitive::clock::RealtimeClock::resolutionns();
+                        const u64 resolution = include::chrono::primitive::clock::RealtimeClock::resolutionNs();
 
-                        LOGGER_LOG("nowns = %llu，nowus = %llu，nowms = %llu，resolutionns = %llu", ns, us, ms, resolution);
+                        LOGGER_LOG("nowns = %llu，nowus = %llu，nowms = %llu，resolutionNs = %llu", ns, us, ms, resolution);
                         LOGGER_LOG("✔ 已通过");
                     }
                 }
             }
-            auto testNowNs() -> void {
+            auto testNowns() -> void {
                 LOGGER_INDENT_BLOCK("nowns") {
                     LOGGER_INDENT_BLOCK("落在合理的时间区间") {
                         const u64 ns = include::chrono::primitive::clock::RealtimeClock::nowns();
@@ -34,7 +34,7 @@ namespace Nadir::test::chrono::primitive::clock {
                     }
                 }
             }
-            auto testNowUs() -> void {
+            auto testNowus() -> void {
                 LOGGER_INDENT_BLOCK("nowus") {
                     LOGGER_INDENT_BLOCK("落在合理的时间区间") {
                         const u64 us = include::chrono::primitive::clock::RealtimeClock::nowus();
@@ -49,7 +49,7 @@ namespace Nadir::test::chrono::primitive::clock {
                     }
                 }
             }
-            auto testNowMs() -> void {
+            auto testNowms() -> void {
                 LOGGER_INDENT_BLOCK("nowms") {
                     LOGGER_INDENT_BLOCK("落在合理的时间区间") {
                         const u64 ms = include::chrono::primitive::clock::RealtimeClock::nowms();
@@ -64,15 +64,15 @@ namespace Nadir::test::chrono::primitive::clock {
                     }
                 }
             }
-            auto testResolution() -> void {
-                LOGGER_INDENT_BLOCK("resolutionns") {
+            auto testResolutionNs() -> void {
+                LOGGER_INDENT_BLOCK("resolutionNs") {
                     LOGGER_INDENT_BLOCK("大于零") {
-                        const u64 resolution = include::chrono::primitive::clock::RealtimeClock::resolutionns();
+                        const u64 resolution = include::chrono::primitive::clock::RealtimeClock::resolutionNs();
 
-                        LOGGER_LOG("resolutionns = %llu", resolution);
+                        LOGGER_LOG("resolutionNs = %llu", resolution);
 
                         if (resolution == 0) {
-                            LOGGER_LOG("❌ resolutionns 为零");
+                            LOGGER_LOG("❌ resolutionNs 为零");
                             abort();
                         }
                         LOGGER_LOG("✔ 已通过");
@@ -86,10 +86,10 @@ namespace Nadir::test::chrono::primitive::clock {
     auto RealtimeClock_test() -> void {
         LOGGER_INDENT_BLOCK("RealtimeClock 测试") {
             Internal::testLifetime();
-            Internal::testNowNs();
-            Internal::testNowUs();
-            Internal::testNowMs();
-            Internal::testResolution();
+            Internal::testNowns();
+            Internal::testNowus();
+            Internal::testNowms();
+            Internal::testResolutionNs();
         }
     }
 }

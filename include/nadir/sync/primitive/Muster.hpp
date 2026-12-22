@@ -15,10 +15,10 @@ namespace Nadir::include::sync::primitive {
             ~Muster() {
                 src::sync::primitive::Muster_destroy(&this->storage);
             }
-            Muster(const Muster&) = delete;
-            Muster(Muster&&) = delete;
-            Muster& operator = (const Muster&) = delete;
-            Muster& operator = (Muster&&) = delete;
+            Muster(const class Muster&) = delete;
+            Muster(class Muster&&) = delete;
+            class Muster& operator = (const class Muster&) = delete;
+            class Muster& operator = (class Muster&&) = delete;
 
 
             auto report() -> void {

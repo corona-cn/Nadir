@@ -20,9 +20,10 @@ namespace Nadir::src::sync::pattern::latch {
     auto Latch_init(struct Latch* inSelf, const u32 inCount) -> void;
     auto Latch_destroy(struct Latch* inSelf) -> void;
 
+
     auto Latch_countdown(struct Latch* inSelf) -> void;
     auto Latch_wait(struct Latch* inSelf) -> void;
-    auto Latch_trywait(const struct Latch* inSelf) -> bool;
-    auto Latch_waitfor(struct Latch* inSelf, const struct chrono::primitive::Duration inTimeout) -> bool;
-    auto Latch_waituntil(struct Latch* inSelf, const struct chrono::primitive::MonotonicInstant inDeadline) -> bool;
+    auto Latch_tryWait(const struct Latch* inSelf) -> bool;
+    auto Latch_waitFor(struct Latch* inSelf, const struct chrono::primitive::Duration inTimeout) -> bool;
+    auto Latch_waitUntil(struct Latch* inSelf, const struct chrono::primitive::MonotonicInstant inDeadline) -> bool;
 }

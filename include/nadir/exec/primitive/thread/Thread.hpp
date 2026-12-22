@@ -14,10 +14,10 @@ namespace Nadir::include::exec::primitive::thread {
             ~Thread() {
                 src::exec::primitive::thread::Thread_destroy(&this->storage);
             }
-            Thread(const Thread&) = delete;
-            Thread(Thread&&) = delete;
-            Thread& operator = (const Thread&) = delete;
-            Thread& operator = (Thread&&) = delete;
+            Thread(const class Thread&) = delete;
+            Thread(class Thread&&) = delete;
+            class Thread& operator = (const class Thread&) = delete;
+            class Thread& operator = (class Thread&&) = delete;
 
 
             auto start(const src::exec::primitive::thread::Thread::ThreadEnterCallback inThreadEnterCallback, void* const inExternal) -> bool {

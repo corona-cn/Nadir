@@ -17,6 +17,7 @@ namespace Nadir::src::number::primitive::multiprecision {
     auto BigInt_copy(const struct BigInt* inSelf) -> struct BigInt;
     auto BigInt_move(struct BigInt* inSelf) -> struct BigInt;
 
+
     auto BigInt_setu64(struct BigInt* inSelf, const u64 inValue) -> void;
     auto BigInt_seti64(struct BigInt* inSelf, const i64 inValue) -> void;
     auto BigInt_tou64(const struct BigInt* inSelf, u64* outValue) -> bool;
@@ -26,8 +27,8 @@ namespace Nadir::src::number::primitive::multiprecision {
     auto BigInt_getstr(const struct BigInt* inSelf, char* outBuffer, const u32 inCapacity, const u32 inRadix) -> bool;
     auto BigInt_getstrlen(const struct BigInt* inSelf, const u32 inRadix, u32* outLen) -> bool;
 
-    auto BigInt_getsign(const struct BigInt* inSelf) -> i32;
-    auto BigInt_iszero(const struct BigInt* inSelf) -> bool;
+    auto BigInt_getSign(const struct BigInt* inSelf) -> i32;
+    auto BigInt_isZero(const struct BigInt* inSelf) -> bool;
     auto BigInt_bitlen(const struct BigInt* inSelf) -> u64;
     auto BigInt_compare(const struct BigInt* inSelf, const struct BigInt* inOther) -> i32;
 
@@ -48,7 +49,7 @@ namespace Nadir::src::number::primitive::multiprecision {
     auto BigInt_xor(struct BigInt* inSelf, const struct BigInt* inOther) -> void;
     auto BigInt_not(struct BigInt* inSelf) -> void;
 
-    auto BigInt_getbit(const struct BigInt* inSelf, const u64 inIndex) -> bool;
-    auto BigInt_setbit(struct BigInt* inSelf, const u64 inIndex) -> void;
-    auto BigInt_clearbit(struct BigInt* inSelf, const u64 inIndex) -> void;
+    auto BigInt_getBit(const struct BigInt* inSelf, const u64 inIndex) -> bool;
+    auto BigInt_setBit(struct BigInt* inSelf, const u64 inIndex) -> void;
+    auto BigInt_clearBit(struct BigInt* inSelf, const u64 inIndex) -> void;
 }

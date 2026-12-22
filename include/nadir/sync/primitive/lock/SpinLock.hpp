@@ -14,10 +14,10 @@ namespace Nadir::include::sync::primitive::lock {
             ~SpinLock() {
                 src::sync::primitive::lock::SpinLock_destroy(&this->storage);
             }
-            SpinLock(const SpinLock&) = delete;
-            SpinLock(SpinLock&&) = delete;
-            SpinLock& operator = (const SpinLock&) = delete;
-            SpinLock& operator = (SpinLock&&) = delete;
+            SpinLock(const class SpinLock&) = delete;
+            SpinLock(class SpinLock&&) = delete;
+            class SpinLock& operator = (const class SpinLock&) = delete;
+            class SpinLock& operator = (class SpinLock&&) = delete;
 
 
             auto lock() -> void {
@@ -26,8 +26,8 @@ namespace Nadir::include::sync::primitive::lock {
             auto unlock() -> void {
                 src::sync::primitive::lock::SpinLock_unlock(&this->storage);
             }
-            auto trylock() -> bool {
-                return src::sync::primitive::lock::SpinLock_trylock(&this->storage);
+            auto tryLock() -> bool {
+                return src::sync::primitive::lock::SpinLock_tryLock(&this->storage);
             }
         private:
             struct src::sync::primitive::lock::SpinLock storage;
