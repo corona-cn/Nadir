@@ -40,7 +40,7 @@ namespace Nadir::test::sync::pattern::blip {
                     auto* const context = (CatchForContext*) inExternal;
 
                     AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
-                    context->caught = context->blip->catchfor(context->timeout);
+                    context->caught = context->blip->catchFor(context->timeout);
                 }
             }
 
@@ -56,7 +56,7 @@ namespace Nadir::test::sync::pattern::blip {
                     auto* const context = (CatchUntilContext*) inExternal;
 
                     AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
-                    context->caught = context->blip->catchuntil(context->deadline);
+                    context->caught = context->blip->catchUntil(context->deadline);
                 }
             }
 
@@ -272,7 +272,7 @@ namespace Nadir::test::sync::pattern::blip {
                         Blip blip;
 
                         blip.raise();
-                        if (!blip.catchfor(Duration::fromms(100))) {
+                        if (!blip.catchFor(Duration::fromms(100))) {
                             LOGGER_LOG("❌ 已置起时 catchfor 返回 false");
                             abort();
                         }
@@ -285,7 +285,7 @@ namespace Nadir::test::sync::pattern::blip {
                         LOGGER_LOG("未置起，超时 20ms");
 
                         const auto before = MonotonicInstant::now();
-                        const bool caught = blip.catchfor(Duration::fromms(20));
+                        const bool caught = blip.catchFor(Duration::fromms(20));
                         const auto elapsed = MonotonicInstant::now().diff(before);
 
                         LOGGER_LOG("返回 %s，实际等待 %lld 纳秒", caught ? "true" : "false", elapsed.tons());
@@ -337,7 +337,7 @@ namespace Nadir::test::sync::pattern::blip {
                         blip.raise();
                         const auto deadline = MonotonicInstant::now().add(Duration::fromms(100));
 
-                        if (!blip.catchuntil(deadline)) {
+                        if (!blip.catchUntil(deadline)) {
                             LOGGER_LOG("❌ 已置起时 catchuntil 返回 false");
                             abort();
                         }
@@ -349,7 +349,7 @@ namespace Nadir::test::sync::pattern::blip {
 
                         const auto deadline = MonotonicInstant::now().sub(Duration::fromms(1));
 
-                        if (blip.catchuntil(deadline)) {
+                        if (blip.catchUntil(deadline)) {
                             LOGGER_LOG("❌ 截止时间已过且未置起时 catchuntil 返回 true");
                             abort();
                         }

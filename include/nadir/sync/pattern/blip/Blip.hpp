@@ -35,10 +35,10 @@ namespace Nadir::include::sync::pattern::blip {
             auto catchop() -> bool {
                 return src::sync::pattern::blip::Blip_catch(&this->storage);
             }
-            auto catchfor(const chrono::primitive::Duration& inTimeout) -> bool {
+            auto catchFor(const chrono::primitive::Duration& inTimeout) -> bool {
                 return src::sync::pattern::blip::Blip_catchFor(&this->storage, src::chrono::primitive::Duration_fromns(inTimeout.tons()));
             }
-            auto catchuntil(const chrono::primitive::MonotonicInstant& inDeadline) -> bool {
+            auto catchUntil(const chrono::primitive::MonotonicInstant& inDeadline) -> bool {
                 return src::sync::pattern::blip::Blip_catchUntil(&this->storage, src::chrono::primitive::MonotonicInstant_fromns(inDeadline.tons()));
             }
         private:
