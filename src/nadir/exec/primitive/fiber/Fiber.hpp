@@ -5,7 +5,7 @@
     #error "Fiber is not implemented for this WebAssembly architecture."
 #endif
 
-#include "backend/Backend.hpp"
+#include "../context/ExecutionContext.hpp"
 
 namespace Nadir::src::exec::primitive::fiber {
     struct Fiber {
@@ -17,13 +17,15 @@ namespace Nadir::src::exec::primitive::fiber {
             FINISHED = 4
         };
 
+
         typedef void (*FiberEnterCallback)(void* inExternal);
+
 
         enum State state;
 
         alignas(8) u64 ownerThreadId;
 
-        alignas(16) struct backend::ExecutionContext executionContext;
+        alignas(16) struct context::ExecutionContext::ExecutionContext executionContext;
 
         struct Fiber* resumerFiber;
     };
@@ -31,6 +33,7 @@ namespace Nadir::src::exec::primitive::fiber {
 
     auto Fiber_init(struct Fiber* inSelf) -> void;
     auto Fiber_destroy(struct Fiber* inSelf) -> void;
+
 
     auto Fiber_start(
         struct Fiber* inSelf,

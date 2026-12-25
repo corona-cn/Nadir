@@ -30,10 +30,12 @@ namespace Nadir::src::number::primitive::multiprecision {
     auto BigInt_getSign(const struct BigInt* inSelf) -> i32;
     auto BigInt_isZero(const struct BigInt* inSelf) -> bool;
     auto BigInt_bitlen(const struct BigInt* inSelf) -> u64;
+
     auto BigInt_compare(const struct BigInt* inSelf, const struct BigInt* inOther) -> i32;
 
     auto BigInt_neg(struct BigInt* inSelf) -> void;
     auto BigInt_abs(struct BigInt* inSelf) -> void;
+
     auto BigInt_add(struct BigInt* inSelf, const struct BigInt* inOther) -> void;
     auto BigInt_sub(struct BigInt* inSelf, const struct BigInt* inOther) -> void;
     auto BigInt_mul(struct BigInt* inSelf, const struct BigInt* inOther) -> void;

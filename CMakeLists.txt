@@ -104,6 +104,7 @@ add_library(Nadir STATIC
 	src/nadir/number/primitive/multiprecision/BigInt.hpp
 	src/nadir/number/primitive/multiprecision/BigInt.cpp
 	include/nadir/number/primitive/multiprecision/BigInt.hpp
+	include/nadir/exec/context/ExecutionContext.hpp
 )
 target_include_directories(Nadir PUBLIC
 	${CMAKE_CURRENT_SOURCE_DIR}/include
@@ -117,7 +118,7 @@ elseif(MSVC)
 	if(CMAKE_CXX_COMPILER_ARCHITECTURE_ID STREQUAL "x64")
 		# Windows x64
 		target_sources(Nadir PRIVATE
-			src/nadir/exec/primitive/fiber/backend/Backend.hpp
+			src/nadir/exec/primitive/context/ExecutionContext.hpp
 			src/nadir/exec/primitive/fiber/Fiber.hpp
 			src/nadir/exec/primitive/fiber/Fiber.cpp
 			include/nadir/exec/primitive/fiber/Fiber.hpp
@@ -125,7 +126,7 @@ elseif(MSVC)
 	elseif(CMAKE_CXX_COMPILER_ARCHITECTURE_ID STREQUAL "X86")
 		# Windows x86
 		target_sources(Nadir PRIVATE
-			src/nadir/exec/primitive/fiber/backend/Backend.hpp
+			src/nadir/exec/primitive/context/ExecutionContext.hpp
 			src/nadir/exec/primitive/fiber/Fiber.hpp
 			src/nadir/exec/primitive/fiber/Fiber.cpp
 			include/nadir/exec/primitive/fiber/Fiber.hpp
@@ -133,7 +134,7 @@ elseif(MSVC)
 	elseif(CMAKE_CXX_COMPILER_ARCHITECTURE_ID STREQUAL "ARM64")
 		# Windows ARM64
 		target_sources(Nadir PRIVATE
-			src/nadir/exec/primitive/fiber/backend/Backend.hpp
+			src/nadir/exec/primitive/context/ExecutionContext.hpp
 			src/nadir/exec/primitive/fiber/Fiber.hpp
 			src/nadir/exec/primitive/fiber/Fiber.cpp
 			include/nadir/exec/primitive/fiber/Fiber.hpp
@@ -141,7 +142,7 @@ elseif(MSVC)
 	elseif(CMAKE_CXX_COMPILER_ARCHITECTURE_ID MATCHES "^ARMV")
 		# Windows ARM32
 		target_sources(Nadir PRIVATE
-			src/nadir/exec/primitive/fiber/backend/Backend.hpp
+			src/nadir/exec/primitive/context/ExecutionContext.hpp
 			src/nadir/exec/primitive/fiber/Fiber.hpp
 			src/nadir/exec/primitive/fiber/Fiber.cpp
 			include/nadir/exec/primitive/fiber/Fiber.hpp
@@ -153,7 +154,7 @@ else()
 	if(CMAKE_OSX_ARCHITECTURES MATCHES "^(x86_64|amd64)$" OR (NOT CMAKE_OSX_ARCHITECTURES AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|amd64)$"))
 		# Linux / macOS / Android / BSD x86_64
 		target_sources(Nadir PRIVATE
-			src/nadir/exec/primitive/fiber/backend/Backend.hpp
+			src/nadir/exec/primitive/context/ExecutionContext.hpp
 			src/nadir/exec/primitive/fiber/Fiber.hpp
 			src/nadir/exec/primitive/fiber/Fiber.cpp
 			include/nadir/exec/primitive/fiber/Fiber.hpp
@@ -161,7 +162,7 @@ else()
 	elseif(CMAKE_OSX_ARCHITECTURES MATCHES "^(i[3-6]86|x86)$" OR (NOT CMAKE_OSX_ARCHITECTURES AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(i[3-6]86|x86)$"))
 		# Linux / macOS / Android / BSD x86
 		target_sources(Nadir PRIVATE
-			src/nadir/exec/primitive/fiber/backend/Backend.hpp
+			src/nadir/exec/primitive/context/ExecutionContext.hpp
 			src/nadir/exec/primitive/fiber/Fiber.hpp
 			src/nadir/exec/primitive/fiber/Fiber.cpp
 			include/nadir/exec/primitive/fiber/Fiber.hpp
@@ -169,7 +170,7 @@ else()
 	elseif(CMAKE_OSX_ARCHITECTURES MATCHES "^(aarch64|arm64)$" OR (NOT CMAKE_OSX_ARCHITECTURES AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64)$"))
 		# Linux / macOS / Android / BSD ARM64
 		target_sources(Nadir PRIVATE
-			src/nadir/exec/primitive/fiber/backend/Backend.hpp
+			src/nadir/exec/primitive/context/ExecutionContext.hpp
 			src/nadir/exec/primitive/fiber/Fiber.hpp
 			src/nadir/exec/primitive/fiber/Fiber.cpp
 			include/nadir/exec/primitive/fiber/Fiber.hpp
@@ -177,7 +178,7 @@ else()
 	elseif(CMAKE_OSX_ARCHITECTURES MATCHES "^(arm|armv[0-9].*)$" OR (NOT CMAKE_OSX_ARCHITECTURES AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(arm|armv[0-9].*)$"))
 		# Linux / macOS / Android / BSD ARM32
 		target_sources(Nadir PRIVATE
-			src/nadir/exec/primitive/fiber/backend/Backend.hpp
+			src/nadir/exec/primitive/context/ExecutionContext.hpp
 			src/nadir/exec/primitive/fiber/Fiber.hpp
 			src/nadir/exec/primitive/fiber/Fiber.cpp
 			include/nadir/exec/primitive/fiber/Fiber.hpp
@@ -193,22 +194,22 @@ elseif(MSVC)
 	if(CMAKE_CXX_COMPILER_ARCHITECTURE_ID STREQUAL "x64")
 		# Windows x64
 		target_sources(Nadir PRIVATE
-			src/nadir/exec/primitive/fiber/backend/x86_64/MSVC.asm
+			src/nadir/exec/primitive/context/backend/x86_64/MSVC.asm
 		)
 	elseif(CMAKE_CXX_COMPILER_ARCHITECTURE_ID STREQUAL "X86")
 		# Windows x86
 		target_sources(Nadir PRIVATE
-			src/nadir/exec/primitive/fiber/backend/x86/MSVC.asm
+			src/nadir/exec/primitive/context/backend/x86/MSVC.asm
 		)
 	elseif(CMAKE_CXX_COMPILER_ARCHITECTURE_ID STREQUAL "ARM64")
 		# Windows ARM64
 		target_sources(Nadir PRIVATE
-			src/nadir/exec/primitive/fiber/backend/arm64/MSVC.asm
+			src/nadir/exec/primitive/context/backend/arm64/MSVC.asm
 		)
 	elseif(CMAKE_CXX_COMPILER_ARCHITECTURE_ID MATCHES "^ARMV")
 		# Windows ARM32
 		target_sources(Nadir PRIVATE
-			src/nadir/exec/primitive/fiber/backend/arm32/MSVC.asm
+			src/nadir/exec/primitive/context/backend/arm32/MSVC.asm
 		)
 	else()
 		message(FATAL_ERROR "Unsupported MSVC architecture '${CMAKE_CXX_COMPILER_ARCHITECTURE_ID}'.")
@@ -217,22 +218,22 @@ else()
 	if(CMAKE_OSX_ARCHITECTURES MATCHES "^(x86_64|amd64)$" OR (NOT CMAKE_OSX_ARCHITECTURES AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|amd64)$"))
 		# Linux / macOS / Android / BSD x86_64
 		target_sources(Nadir PRIVATE
-			src/nadir/exec/primitive/fiber/backend/x86_64/GNU.S
+			src/nadir/exec/primitive/context/backend/x86_64/GNU.S
 		)
 	elseif(CMAKE_OSX_ARCHITECTURES MATCHES "^(i[3-6]86|x86)$" OR (NOT CMAKE_OSX_ARCHITECTURES AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(i[3-6]86|x86)$"))
 		# Linux / macOS / Android / BSD x86
 		target_sources(Nadir PRIVATE
-			src/nadir/exec/primitive/fiber/backend/x86/GNU.S
+			src/nadir/exec/primitive/context/backend/x86/GNU.S
 		)
 	elseif(CMAKE_OSX_ARCHITECTURES MATCHES "^(aarch64|arm64)$" OR (NOT CMAKE_OSX_ARCHITECTURES AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64)$"))
 		# Linux / macOS / Android / BSD ARM64
 		target_sources(Nadir PRIVATE
-			src/nadir/exec/primitive/fiber/backend/arm64/GNU.S
+			src/nadir/exec/primitive/context/backend/arm64/GNU.S
 		)
 	elseif(CMAKE_OSX_ARCHITECTURES MATCHES "^(arm|armv[0-9].*)$" OR (NOT CMAKE_OSX_ARCHITECTURES AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(arm|armv[0-9].*)$"))
 		# Linux / macOS / Android / BSD ARM32
 		target_sources(Nadir PRIVATE
-			src/nadir/exec/primitive/fiber/backend/arm32/GNU.S
+			src/nadir/exec/primitive/context/backend/arm32/GNU.S
 		)
 	else()
 		message(FATAL_ERROR "Unsupported architecture '${CMAKE_SYSTEM_PROCESSOR}'.")
@@ -287,6 +288,8 @@ if(PROJECT_IS_TOP_LEVEL)
 		test/nadir/exec/primitive/machine/Machine.cpp
 		include/nadir/number/primitive/multiprecision/BigInt.hpp
 		test/nadir/number/primitive/multiprecision/BigInt.cpp
+		include/nadir/exec/context/ExecutionContext.hpp
+		test/nadir/exec/context/ExecutionContext.cpp
 	)
 
 	# 项目测试目标平台 #
@@ -378,6 +381,7 @@ if(PROJECT_IS_TOP_LEVEL)
 		include/nadir/sync/pattern/latch/Latch.hpp
 		include/nadir/exec/primitive/machine/Machine.hpp
 		include/nadir/number/primitive/multiprecision/BigInt.hpp
+		include/nadir/exec/context/ExecutionContext.hpp
 	)
 
 	# 项目基准目标平台 #

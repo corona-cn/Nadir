@@ -10,6 +10,7 @@ namespace Nadir::src::sync::pattern::once {
             SEALED = 2,
         };
 
+
         bool valid;
 
         bool sealed;

@@ -8,12 +8,12 @@ namespace Nadir::include::exec::primitive::fiber {
     class Fiber {
         public:
             Fiber() {
-                memset(&this->storage, 0, sizeof(this->storage));
+                memset(&(this->storage), 0, sizeof(this->storage));
 
-                src::exec::primitive::fiber::Fiber_init(&this->storage);
+                src::exec::primitive::fiber::Fiber_init(&(this->storage));
             }
             ~Fiber() {
-                src::exec::primitive::fiber::Fiber_destroy(&this->storage);
+                src::exec::primitive::fiber::Fiber_destroy(&(this->storage));
             }
             Fiber(const class Fiber&) = delete;
             Fiber(class Fiber&&) = delete;
@@ -26,13 +26,13 @@ namespace Nadir::include::exec::primitive::fiber {
                 const src::exec::primitive::fiber::Fiber::FiberEnterCallback inFiberEnterCallback, void* const inExternal
             ) -> void {
                 src::exec::primitive::fiber::Fiber_start(
-                    &this->storage,
+                    &(this->storage),
                     inStack, inStackSize,
                     inFiberEnterCallback, inExternal
                 );
             }
             auto resume() -> void {
-                src::exec::primitive::fiber::Fiber_resume(&this->storage);
+                src::exec::primitive::fiber::Fiber_resume(&(this->storage));
             }
             static auto suspend() -> void {
                 src::exec::primitive::fiber::Fiber_suspend();
@@ -43,13 +43,13 @@ namespace Nadir::include::exec::primitive::fiber {
             }
 
             auto valid() const -> bool {
-                return src::exec::primitive::fiber::Fiber_valid(&this->storage);
+                return src::exec::primitive::fiber::Fiber_valid(&(this->storage));
             }
             auto started() const -> bool {
-                return src::exec::primitive::fiber::Fiber_started(&this->storage);
+                return src::exec::primitive::fiber::Fiber_started(&(this->storage));
             }
             auto finished() const -> bool {
-                return src::exec::primitive::fiber::Fiber_finished(&this->storage);
+                return src::exec::primitive::fiber::Fiber_finished(&(this->storage));
             }
         private:
             struct src::exec::primitive::fiber::Fiber storage;

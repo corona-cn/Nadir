@@ -90,6 +90,7 @@ namespace Nadir::include::number::primitive::multiprecision {
             auto bitlen() const -> u64 {
                 return src::number::primitive::multiprecision::BigInt_bitlen(&this->storage);
             }
+
             auto compare(const struct BigInt& inOther) const -> i32 {
                 return src::number::primitive::multiprecision::BigInt_compare(&this->storage, &inOther.storage);
             }
@@ -108,6 +109,7 @@ namespace Nadir::include::number::primitive::multiprecision {
 
                 return result;
             }
+
             auto add(const class BigInt& inOther) const -> class BigInt {
                 auto result = BigInt(*this);
 

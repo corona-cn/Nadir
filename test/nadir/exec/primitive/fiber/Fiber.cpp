@@ -359,6 +359,98 @@ namespace Nadir::test::exec::primitive::fiber {
                 }
             }
 
+            namespace {
+                struct EntryReuseContext {
+                    Fiber* fiber;
+                    u32 stage;
+                    u32 startCount;
+                    u32 resumeCount;
+                    bool currentMatchedBeforeSuspend;
+                    bool currentMatchedAfterResume;
+                };
+
+                auto entryReuseCallback(void* inExternal) -> void {
+                    auto* const context = (EntryReuseContext*) inExternal;
+
+                    context->startCount += 1;
+                    context->stage = 1;
+                    context->currentMatchedBeforeSuspend = Fiber::current() == context->fiber;
+                    Fiber::suspend();
+                    context->stage = 2;
+                    context->currentMatchedAfterResume = Fiber::current() == context->fiber;
+                    context->resumeCount += 1;
+                }
+            }
+
+            namespace {
+                constexpr u32 CONCURRENT_THREAD_COUNT = 4;
+                constexpr u32 CONCURRENT_ITERATION_COUNT = 8;
+
+                struct ConcurrentContext {
+                    alignas(16) u8 stack[STACK_SIZE];
+                    u32 iterations;
+                    bool rootCurrentIsNull;
+                    bool insideCurrentMatched;
+                    bool afterResumeCurrentMatched;
+                    bool afterStartCurrentIsNull;
+                    bool afterResumeCurrentIsNull;
+                    bool afterStartStarted;
+                    bool afterStartFinished;
+                    bool afterResumeFinished;
+                    u32 enteredCount;
+                    u32 resumedCount;
+                    Fiber* observedCurrent;
+                    Fiber* observedCurrentAfterResume;
+                };
+
+                auto concurrentFiberCallback(void* inExternal) -> void {
+                    auto* const context = (ConcurrentContext*) inExternal;
+
+                    context->enteredCount += 1;
+                    context->observedCurrent = Fiber::current();
+
+                    Fiber::suspend();
+
+                    context->resumedCount += 1;
+                    context->observedCurrentAfterResume = Fiber::current();
+                }
+
+                auto concurrentThreadCallback(void* inExternal) -> void {
+                    auto* const context = (ConcurrentContext*) inExternal;
+
+                    context->rootCurrentIsNull = (Fiber::current() == nullptr);
+
+                    for (u32 iteration = 0; iteration < context->iterations; iteration++) {
+                        Fiber fiber;
+
+                        fiber.start(context->stack, sizeof(context->stack), &concurrentFiberCallback, context);
+                        if (Fiber::current() != nullptr) {
+                            context->afterStartCurrentIsNull = false;
+                        }
+                        if (!fiber.started()) {
+                            context->afterStartStarted = false;
+                        }
+                        if (context->observedCurrent != &fiber) {
+                            context->insideCurrentMatched = false;
+                        }
+                        if (fiber.finished()) {
+                            context->afterStartFinished = true;
+                        }
+
+                        fiber.resume();
+                        if (Fiber::current() != nullptr) {
+                            context->afterResumeCurrentIsNull = false;
+                        }
+                        if (context->observedCurrentAfterResume != &fiber) {
+                            context->afterResumeCurrentMatched = false;
+                        }
+                        if (!fiber.finished()) {
+                            context->afterResumeFinished = false;
+                        }
+                    }
+                }
+            }
+
             auto testLifetime() -> void {
                 LOGGER_INDENT_BLOCK("生命周期") {
                     LOGGER_INDENT_BLOCK("构造后有效且未启动，根执行流 current 为空") {
@@ -1169,6 +1261,150 @@ namespace Nadir::test::exec::primitive::fiber {
                     }
                 }
             }
+            auto testEntryReuse() -> void {
+                LOGGER_INDENT_BLOCK("入口数据与根上下文复用") {
+                    LOGGER_INDENT_BLOCK("重复创建 Fiber 并回到根执行流") {
+                        constexpr u32 roundCount = 64;
+
+                        for (u32 round = 0; round < roundCount; round++) {
+                            alignas(16) u8 stack[STACK_SIZE];
+                            Fiber fiber;
+                            EntryReuseContext context = { &fiber, 0, 0, 0, false, false };
+
+                            fiber.start(stack, sizeof(stack), &entryReuseCallback, &context);
+
+                            if (context.startCount != 1) {
+                                LOGGER_LOG("❌ 第 %u 轮 start 后入口回调执行次数为 %u", round, context.startCount);
+                                abort();
+                            }
+                            if (context.stage != 1) {
+                                LOGGER_LOG("❌ 第 %u 轮 start 后 stage 为 %u，期望 1", round, context.stage);
+                                abort();
+                            }
+                            if (!context.currentMatchedBeforeSuspend) {
+                                LOGGER_LOG("❌ 第 %u 轮挂起前 current 返回的不是当前 Fiber", round);
+                                abort();
+                            }
+                            if (Fiber::current() != nullptr) {
+                                LOGGER_LOG("❌ 第 %u 轮 start 返回后 current 返回非空", round);
+                                abort();
+                            }
+                            if (!fiber.started() || fiber.finished()) {
+                                LOGGER_LOG("❌ 第 %u 轮 suspend 后状态不符合预期", round);
+                                abort();
+                            }
+
+                            fiber.resume();
+
+                            if (context.startCount != 1) {
+                                LOGGER_LOG("❌ 第 %u 轮 resume 后入口回调被重复执行", round);
+                                abort();
+                            }
+                            if (context.resumeCount != 1) {
+                                LOGGER_LOG("❌ 第 %u 轮 resume 后恢复次数为 %u，期望 1", round, context.resumeCount);
+                                abort();
+                            }
+                            if (context.stage != 2) {
+                                LOGGER_LOG("❌ 第 %u 轮 resume 后 stage 为 %u，期望 2", round, context.stage);
+                                abort();
+                            }
+                            if (!context.currentMatchedAfterResume) {
+                                LOGGER_LOG("❌ 第 %u 轮恢复后 current 返回的不是当前 Fiber", round);
+                                abort();
+                            }
+                            if (Fiber::current() != nullptr) {
+                                LOGGER_LOG("❌ 第 %u 轮 resume 返回后 current 返回非空", round);
+                                abort();
+                            }
+                            if (!fiber.finished()) {
+                                LOGGER_LOG("❌ 第 %u 轮 resume 后 finished 返回 false", round);
+                                abort();
+                            }
+                        }
+                        LOGGER_LOG("✔ 已通过");
+                    }
+                }
+            }
+            auto testConcurrentThreads() -> void {
+                LOGGER_INDENT_BLOCK("多线程隔离") {
+                    LOGGER_INDENT_BLOCK("多个线程同时运行各自的 Fiber 时线程表相互隔离") {
+                        ConcurrentContext contexts[CONCURRENT_THREAD_COUNT] = {};
+
+                        for (u32 index = 0; index < CONCURRENT_THREAD_COUNT; index++) {
+                            contexts[index].iterations = CONCURRENT_ITERATION_COUNT;
+                            contexts[index].insideCurrentMatched = true;
+                            contexts[index].afterResumeCurrentMatched = true;
+                            contexts[index].afterStartCurrentIsNull = true;
+                            contexts[index].afterResumeCurrentIsNull = true;
+                            contexts[index].afterStartStarted = true;
+                            contexts[index].afterStartFinished = false;
+                            contexts[index].afterResumeFinished = true;
+                        }
+
+                        Thread workers[CONCURRENT_THREAD_COUNT];
+
+                        for (u32 index = 0; index < CONCURRENT_THREAD_COUNT; index++) {
+                            if (!workers[index].start(&concurrentThreadCallback, &contexts[index])) {
+                                LOGGER_LOG("❌ worker 线程 %u 启动失败", index);
+                                abort();
+                            }
+                        }
+
+                        for (u32 index = 0; index < CONCURRENT_THREAD_COUNT; index++) {
+                            workers[index].join();
+                        }
+
+                        for (u32 index = 0; index < CONCURRENT_THREAD_COUNT; index++) {
+                            if (!contexts[index].rootCurrentIsNull) {
+                                LOGGER_LOG("❌ worker 线程 %u 根执行流上 current 返回非空", index);
+                                abort();
+                            }
+                            if (!contexts[index].insideCurrentMatched) {
+                                LOGGER_LOG("❌ worker 线程 %u Fiber 内 current 返回的不是自身", index);
+                                abort();
+                            }
+                            if (!contexts[index].afterResumeCurrentMatched) {
+                                LOGGER_LOG("❌ worker 线程 %u 恢复后 current 返回的不是自身", index);
+                                abort();
+                            }
+                            if (!contexts[index].afterStartCurrentIsNull) {
+                                LOGGER_LOG("❌ worker 线程 %u start 返回后 current 返回非空", index);
+                                abort();
+                            }
+                            if (!contexts[index].afterResumeCurrentIsNull) {
+                                LOGGER_LOG("❌ worker 线程 %u resume 返回后 current 返回非空", index);
+                                abort();
+                            }
+                            if (!contexts[index].afterStartStarted) {
+                                LOGGER_LOG("❌ worker 线程 %u start 返回后 started 返回 false", index);
+                                abort();
+                            }
+                            if (contexts[index].afterStartFinished) {
+                                LOGGER_LOG("❌ worker 线程 %u 首次 suspend 后 finished 返回 true", index);
+                                abort();
+                            }
+                            if (!contexts[index].afterResumeFinished) {
+                                LOGGER_LOG("❌ worker 线程 %u resume 后 finished 返回 false", index);
+                                abort();
+                            }
+                            if (contexts[index].enteredCount != CONCURRENT_ITERATION_COUNT) {
+                                LOGGER_LOG("❌ worker 线程 %u 入口回调执行次数为 %u，期望 %u", index, contexts[index].enteredCount, CONCURRENT_ITERATION_COUNT);
+                                abort();
+                            }
+                            if (contexts[index].resumedCount != CONCURRENT_ITERATION_COUNT) {
+                                LOGGER_LOG("❌ worker 线程 %u 恢复次数为 %u，期望 %u", index, contexts[index].resumedCount, CONCURRENT_ITERATION_COUNT);
+                                abort();
+                            }
+                        }
+
+                        if (Fiber::current() != nullptr) {
+                            LOGGER_LOG("❌ 主线程根执行流上 current 返回非空");
+                            abort();
+                        }
+                        LOGGER_LOG("✔ 已通过");
+                    }
+                }
+            }
         }
     }
 
@@ -1188,6 +1424,8 @@ namespace Nadir::test::exec::primitive::fiber {
             Internal::testDeepCurrent();
             Internal::testDeepStack();
             Internal::testDeepDestroy();
+            Internal::testEntryReuse();
+            Internal::testConcurrentThreads();
         }
     }
 }

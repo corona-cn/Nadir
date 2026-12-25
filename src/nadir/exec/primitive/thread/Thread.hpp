@@ -5,9 +5,11 @@ namespace Nadir::src::exec::primitive::thread {
     struct Thread {
         typedef void (*ThreadEnterCallback)(void* inExternal);
 
+
         bool valid;
 
         alignas(16) u8 storage[32];
+
         bool started;
     };
 

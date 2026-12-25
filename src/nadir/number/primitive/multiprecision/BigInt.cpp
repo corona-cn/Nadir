@@ -47,6 +47,7 @@ namespace Nadir::src::number::primitive::multiprecision {
                     memset(inSelf->limbs + inSelf->limbCount, 0, (((usize) requiredLimbCount) - inSelf->limbCount) * sizeof(u32));
                     inSelf->limbCount = requiredLimbCount;
                 }
+
                 auto adoptMagnitude(struct BigInt* const inSelf, u32* const inLimbs, const u32 inLimbCapacity, const u32 inLimbCount, const i32 inSign) -> void {
                     free(inSelf->limbs);
 
@@ -189,6 +190,7 @@ namespace Nadir::src::number::primitive::multiprecision {
 
                     return -1;
                 }
+
                 auto divideByRadix(u32* const inLimbs, u32* const ioLimbCount, const u32 inRadix) -> u32 {
                     u32 radixRemainder = 0;
                     for (u32 i = *ioLimbCount; i > 0; i--) {
@@ -896,6 +898,7 @@ namespace Nadir::src::number::primitive::multiprecision {
 
         return (((u64) (inSelf->limbCount - 1)) * ((u64) Internal::LIMB_BIT_COUNT)) + ((u64) topBitCount);
     }
+
     auto BigInt_compare(const struct BigInt* const inSelf, const struct BigInt* const inOther) -> i32 {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
@@ -932,6 +935,7 @@ namespace Nadir::src::number::primitive::multiprecision {
             inSelf->sign = 1;
         }
     }
+
     auto BigInt_add(struct BigInt* const inSelf, const struct BigInt* const inOther) -> void {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);

@@ -1,22 +1,286 @@
 #include "Fiber.hpp"
 #include "../thread/CurrentThread.hpp"
+#include "../../../sync/primitive/Atomic.hpp"
+#include "../../../sync/primitive/lock/SpinLock.hpp"
 #include "../../../../../common/CommonMacro.hpp"
 
+#include <stdlib.h>
 #include <string.h>
+
+#if defined(_MSC_VER)
+    #include <malloc.h>
+#endif
 
 
 namespace Nadir::src::exec::primitive::fiber {
     namespace {
         namespace Internal {
             namespace {
-                struct FiberEntry {
-                    Fiber::FiberEnterCallback fiberEnterCallback;
-                    void* external;
+                constexpr u32 THREAD_SHARD_BITS = 6;
+                constexpr u32 THREAD_SHARD_COUNT = 1U << THREAD_SHARD_BITS;
+                constexpr u32 THREAD_SHARD_INITIAL_BUCKET_COUNT = 8;
+            }
+
+            namespace {
+                struct ThreadNode {
+                    u64 threadId;
+
+                    struct Fiber* current;
+
+                    struct context::ExecutionContext::ExecutionContext rootContext;
+
+                    Fiber::FiberEnterCallback entryCallback;
+                    void* entryExternal;
+
+                    struct ThreadNode* next;
                 };
 
-                thread_local backend::ExecutionContext ownerThreadExecutionContext;
-                thread_local struct Fiber* currentFiber;
-                thread_local FiberEntry fiberEntry;
+                struct ThreadShard {
+                    struct sync::primitive::lock::SpinLock lock;
+
+                    struct ThreadNode** buckets;
+                    u32 bucketCount;
+                    u32 nodeCount;
+
+                    struct ThreadNode* freeList;
+                };
+
+                struct ThreadShard threadShards[THREAD_SHARD_COUNT];
+                u32 threadTableState = 0;
+            }
+
+            namespace {
+                auto initializeThreadTable() -> void {
+                    for (u32 index = 0; index < THREAD_SHARD_COUNT; index++) {
+                        sync::primitive::lock::SpinLock_init(&(threadShards[index].lock));
+                        threadShards[index].buckets = nullptr;
+                        threadShards[index].bucketCount = 0;
+                        threadShards[index].nodeCount = 0;
+                        threadShards[index].freeList = nullptr;
+                    }
+                }
+                auto ensureThreadTableInitialized() -> void {
+                    if (sync::primitive::Atomic32_get(&threadTableState, sync::primitive::Atomic_MemoryOrder::ACQUIRE) == 2) {
+                        return;
+                    }
+                    if (sync::primitive::Atomic32_tryset(&threadTableState, 1, 0, sync::primitive::Atomic_MemoryOrder::ACQUIRE_RELEASE)) {
+                        initializeThreadTable();
+                        sync::primitive::Atomic32_set(&threadTableState, 2, sync::primitive::Atomic_MemoryOrder::RELEASE);
+                        return;
+                    }
+
+                    while (sync::primitive::Atomic32_get(&threadTableState, sync::primitive::Atomic_MemoryOrder::ACQUIRE) != 2) {
+                    }
+                }
+            }
+
+            namespace {
+                auto hashThreadId(const u64 inThreadId) -> u64 {
+                    u64 value = inThreadId;
+
+                    value ^= value >> 30;
+                    value *= 0xBF58476D1CE4E5B9ULL;
+                    value ^= value >> 27;
+                    value *= 0x94D049BB133111EBULL;
+                    value ^= value >> 31;
+
+                    return value;
+                }
+                auto selectThreadShard(const u64 inHash) -> struct ThreadShard* {
+                    return &(threadShards[inHash & ((u64) (THREAD_SHARD_COUNT - 1))]);
+                }
+                auto selectBucketIndex(const u64 inHash, const u32 inBucketCount) -> u32 {
+                    return (u32) ((inHash >> THREAD_SHARD_BITS) & ((u64) (inBucketCount - 1)));
+                }
+            }
+
+            namespace {
+                auto acquireThreadNode(struct ThreadShard* const inShard) -> struct ThreadNode* {
+                    if (inShard->freeList) {
+                        struct ThreadNode* const node = inShard->freeList;
+                        inShard->freeList = node->next;
+                        node->next = nullptr;
+                        return node;
+                    }
+
+                    #if defined(_MSC_VER)
+                        struct ThreadNode* const node = (struct ThreadNode*) _aligned_malloc(sizeof(struct ThreadNode), 16);
+                        MACRO_ENFORCE(node);
+                    #else
+                        void* raw = nullptr;
+                        const int result = posix_memalign(&raw, 16, sizeof(struct ThreadNode));
+                        MACRO_ENFORCE(result == 0);
+                        MACRO_ENFORCE(raw);
+
+                        struct ThreadNode* const node = (struct ThreadNode*) raw;
+                    #endif
+
+                    node->next = nullptr;
+
+                    return node;
+                }
+
+                auto rehashThreadShard(struct ThreadShard* const inShard, const u32 inNewBucketCount) -> void {
+                    MACRO_ENFORCE(inNewBucketCount > 0);
+
+                    struct ThreadNode** const newBuckets = (struct ThreadNode**) calloc((usize) inNewBucketCount, sizeof(struct ThreadNode*));
+                    MACRO_ENFORCE(newBuckets);
+
+                    if (inShard->buckets) {
+                        for (u32 index = 0; index < inShard->bucketCount; index++) {
+                            struct ThreadNode* current = inShard->buckets[index];
+                            while (current) {
+                                struct ThreadNode* const next = current->next;
+                                const u32 newIndex = selectBucketIndex(hashThreadId(current->threadId), inNewBucketCount);
+
+                                current->next = newBuckets[newIndex];
+                                newBuckets[newIndex] = current;
+                                current = next;
+                            }
+                        }
+
+                        free(inShard->buckets);
+                    }
+
+                    inShard->buckets = newBuckets;
+                    inShard->bucketCount = inNewBucketCount;
+                }
+                auto ensureThreadShardCapacity(struct ThreadShard* const inShard) -> void {
+                    if (inShard->bucketCount == 0) {
+                        rehashThreadShard(inShard, THREAD_SHARD_INITIAL_BUCKET_COUNT);
+                        return;
+                    }
+                    if (inShard->nodeCount + 1 > inShard->bucketCount) {
+                        rehashThreadShard(inShard, inShard->bucketCount * 2);
+                    }
+                }
+            }
+
+            namespace {
+                auto findThreadNode(const u64 inThreadId) -> struct ThreadNode* {
+                    ensureThreadTableInitialized();
+
+                    const u64 hash = hashThreadId(inThreadId);
+                    struct ThreadShard* const shard = selectThreadShard(hash);
+
+                    sync::primitive::lock::SpinLock_lock(&(shard->lock));
+
+                    struct ThreadNode* node = nullptr;
+                    if (shard->bucketCount != 0) {
+                        const u32 bucketIndex = selectBucketIndex(hash, shard->bucketCount);
+                        for (struct ThreadNode* cursor = shard->buckets[bucketIndex]; cursor; cursor = cursor->next) {
+                            if (cursor->threadId == inThreadId) {
+                                node = cursor;
+                                break;
+                            }
+                        }
+                    }
+
+                    sync::primitive::lock::SpinLock_unlock(&(shard->lock));
+
+                    return node;
+                }
+
+                auto acquireThreadNodeForThread(const u64 inThreadId) -> struct ThreadNode* {
+                    ensureThreadTableInitialized();
+
+                    const u64 hash = hashThreadId(inThreadId);
+                    struct ThreadShard* const shard = selectThreadShard(hash);
+
+                    sync::primitive::lock::SpinLock_lock(&(shard->lock));
+
+                    struct ThreadNode* node = nullptr;
+                    if (shard->bucketCount != 0) {
+                        const u32 bucketIndex = selectBucketIndex(hash, shard->bucketCount);
+                        for (struct ThreadNode* cursor = shard->buckets[bucketIndex]; cursor; cursor = cursor->next) {
+                            if (cursor->threadId == inThreadId) {
+                                node = cursor;
+                                break;
+                            }
+                        }
+                    }
+
+                    if (!node) {
+                        ensureThreadShardCapacity(shard);
+
+                        node = acquireThreadNode(shard);
+                        node->threadId = inThreadId;
+                        node->current = nullptr;
+                        node->entryCallback = nullptr;
+                        node->entryExternal = nullptr;
+
+                        const u32 bucketIndex = selectBucketIndex(hash, shard->bucketCount);
+                        node->next = shard->buckets[bucketIndex];
+                        shard->buckets[bucketIndex] = node;
+                        shard->nodeCount++;
+                    }
+
+                    sync::primitive::lock::SpinLock_unlock(&(shard->lock));
+
+                    return node;
+                }
+                auto removeThreadNode(struct ThreadNode* const inNode) -> void {
+                    MACRO_ENFORCE(inNode);
+
+                    ensureThreadTableInitialized();
+
+                    const u64 hash = hashThreadId(inNode->threadId);
+                    struct ThreadShard* const shard = selectThreadShard(hash);
+
+                    bool removed = false;
+
+                    sync::primitive::lock::SpinLock_lock(&(shard->lock));
+
+                    if (shard->bucketCount != 0) {
+                        const u32 bucketIndex = selectBucketIndex(hash, shard->bucketCount);
+                        struct ThreadNode** link = &(shard->buckets[bucketIndex]);
+
+                        while (*link && (*link != inNode)) {
+                            link = &((*link)->next);
+                        }
+
+                        if (*link == inNode) {
+                            *link = inNode->next;
+                            inNode->next = shard->freeList;
+                            shard->freeList = inNode;
+                            shard->nodeCount--;
+
+                            inNode->current = nullptr;
+                            inNode->entryCallback = nullptr;
+                            inNode->entryExternal = nullptr;
+
+                            removed = true;
+                        }
+                    }
+
+                    sync::primitive::lock::SpinLock_unlock(&(shard->lock));
+
+                    MACRO_ENFORCE(removed);
+                }
+            }
+
+            namespace {
+                auto readFiberState(struct Fiber* const inSelf) -> enum Fiber::State {
+                    volatile enum Fiber::State* const pointer = (volatile enum Fiber::State*) &(inSelf->state);
+
+                    return *pointer;
+                }
+
+                auto readNodeCurrent(struct ThreadNode* const inNode) -> struct Fiber* {
+                    struct Fiber* volatile* const pointer = (struct Fiber* volatile*) &(inNode->current);
+
+                    return *pointer;
+                }
+                auto readNodeEntryCallback(struct ThreadNode* const inNode) -> Fiber::FiberEnterCallback {
+                    Fiber::FiberEnterCallback volatile* const pointer = (Fiber::FiberEnterCallback volatile*) &(inNode->entryCallback);
+
+                    return *pointer;
+                }
+                auto readNodeEntryExternal(struct ThreadNode* const inNode) -> void* {
+                    void* volatile* const pointer = (void* volatile*) &(inNode->entryExternal);
+
+                    return *pointer;
+                }
             }
 
             namespace {
@@ -25,16 +289,21 @@ namespace Nadir::src::exec::primitive::fiber {
                 }
 
                 auto fiberTrampoline() -> void {
-                    struct Fiber* const self = currentFiber;
+                    const u64 threadId = thread::CurrentThread_id();
+                    struct ThreadNode* const node = findThreadNode(threadId);
+                    MACRO_ENFORCE(node);
+
+                    struct Fiber* const self = node->current;
                     MACRO_ENFORCE(self);
                     MACRO_ENFORCE(self->state == Fiber::RUNNING);
+                    MACRO_ENFORCE(self->ownerThreadId == threadId);
 
-                    const Fiber::FiberEnterCallback fiberEnterCallback = fiberEntry.fiberEnterCallback;
-                    void* const external = fiberEntry.external;
+                    const Fiber::FiberEnterCallback fiberEnterCallback = node->entryCallback;
+                    void* const external = node->entryExternal;
                     MACRO_ENFORCE(fiberEnterCallback);
 
-                    fiberEntry.fiberEnterCallback = nullptr;
-                    fiberEntry.external = nullptr;
+                    node->entryCallback = nullptr;
+                    node->entryExternal = nullptr;
 
                     try {
                         fiberEnterCallback(external);
@@ -46,12 +315,22 @@ namespace Nadir::src::exec::primitive::fiber {
 
                     struct Fiber* const resumer = self->resumerFiber;
                     self->resumerFiber = nullptr;
-                    currentFiber = resumer;
 
-                    backend::Extern_ExecutionContext_transfer(
-                        &self->executionContext,
-                        resumer ? &resumer->executionContext : &ownerThreadExecutionContext
-                    );
+                    if (resumer) {
+                        node->current = resumer;
+
+                        context::ExecutionContext::Extern_ExecutionContext_transfer(
+                            &(self->executionContext),
+                            &(resumer->executionContext)
+                        );
+                    } else {
+                        node->current = nullptr;
+
+                        context::ExecutionContext::Extern_ExecutionContext_transfer(
+                            &(self->executionContext),
+                            &(node->rootContext)
+                        );
+                    }
 
                     MACRO_ENFORCE(false);
                 }
@@ -61,7 +340,7 @@ namespace Nadir::src::exec::primitive::fiber {
                 auto prepareExecutionContext(struct Fiber* const inSelf, void* const inStack, const usize inStackSize) -> void {
                     const addr stackBegin = (addr) inStack;
                     const addr stackEnd = stackBegin + inStackSize;
-                    const addr stackTop = stackEnd & ~(addr) 15;
+                    const addr stackTop = stackEnd & ~((addr) 15);
 
                     MACRO_ENFORCE(stackTop > stackBegin);
 
@@ -83,6 +362,8 @@ namespace Nadir::src::exec::primitive::fiber {
                         #endif
                     #elif defined(_M_IX86) || defined(__i386__)
                         #if defined(_MSC_VER)
+                            MACRO_ENFORCE(stackTop - stackBegin >= 8);
+
                             *((addr*) (stackTop - 8)) = (addr) fiberTrampoline;
                             *((addr*) (stackTop - 4)) = (addr) fiberBackstop;
 
@@ -91,6 +372,8 @@ namespace Nadir::src::exec::primitive::fiber {
                             inSelf->executionContext.stackBase = (u32) stackEnd;
                             inSelf->executionContext.stackLimit = (u32) stackBegin;
                         #else
+                            MACRO_ENFORCE(stackTop - stackBegin >= 8);
+
                             *((addr*) (stackTop - 8)) = (addr) fiberTrampoline;
                             *((addr*) (stackTop - 4)) = (addr) fiberBackstop;
 
@@ -128,7 +411,7 @@ namespace Nadir::src::exec::primitive::fiber {
         MACRO_ENFORCE(inSelf->state == Fiber::INVALID);
 
         inSelf->ownerThreadId = 0;
-        memset(&inSelf->executionContext, 0, sizeof(inSelf->executionContext));
+        memset(&(inSelf->executionContext), 0, sizeof(inSelf->executionContext));
         inSelf->resumerFiber = nullptr;
         inSelf->state = Fiber::UNSTARTED;
     }
@@ -139,6 +422,7 @@ namespace Nadir::src::exec::primitive::fiber {
 
         inSelf->state = Fiber::INVALID;
     }
+
 
     auto Fiber_start(
         struct Fiber* const inSelf,
@@ -152,69 +436,119 @@ namespace Nadir::src::exec::primitive::fiber {
         MACRO_ENFORCE((((addr) inStack) % 16) == 0);
         MACRO_ENFORCE(inFiberEnterCallback);
 
-        inSelf->ownerThreadId = thread::CurrentThread_id();
+        const u64 threadId = thread::CurrentThread_id();
+
+        inSelf->ownerThreadId = threadId;
 
         Internal::prepareExecutionContext(inSelf, inStack, inStackSize);
 
-        Internal::fiberEntry.fiberEnterCallback = inFiberEnterCallback;
-        Internal::fiberEntry.external = inExternal;
+        struct Internal::ThreadNode* const node = Internal::acquireThreadNodeForThread(threadId);
+        struct Fiber* const resumer = node->current;
 
-        struct Fiber* const resumer = Internal::currentFiber;
+        MACRO_ENFORCE(node->entryCallback == nullptr);
+        MACRO_ENFORCE(node->entryExternal == nullptr);
+
+        node->entryCallback = inFiberEnterCallback;
+        node->entryExternal = inExternal;
+        node->current = inSelf;
 
         inSelf->resumerFiber = resumer;
         inSelf->state = Fiber::RUNNING;
-        Internal::currentFiber = inSelf;
 
-        backend::Extern_ExecutionContext_transfer(
-            resumer ? &resumer->executionContext : &Internal::ownerThreadExecutionContext,
-            &inSelf->executionContext
+        context::ExecutionContext::Extern_ExecutionContext_transfer(
+            resumer ? &(resumer->executionContext) : &(node->rootContext),
+            &(inSelf->executionContext)
         );
 
-        MACRO_ENFORCE(Internal::currentFiber == resumer);
-        MACRO_ENFORCE(Internal::fiberEntry.fiberEnterCallback == nullptr);
-        MACRO_ENFORCE(inSelf->state == Fiber::SUSPENDED || inSelf->state == Fiber::FINISHED);
+        const enum Fiber::State stateAfterTransfer = Internal::readFiberState(inSelf);
+        MACRO_ENFORCE((stateAfterTransfer == Fiber::SUSPENDED) || (stateAfterTransfer == Fiber::FINISHED));
+        MACRO_ENFORCE(Internal::readNodeEntryCallback(node) == nullptr);
+        MACRO_ENFORCE(Internal::readNodeEntryExternal(node) == nullptr);
+
+        if (resumer) {
+            MACRO_ENFORCE(Internal::readNodeCurrent(node) == resumer);
+        } else {
+            MACRO_ENFORCE(Internal::readNodeCurrent(node) == nullptr);
+
+            Internal::removeThreadNode(node);
+        }
     }
     auto Fiber_resume(struct Fiber* const inSelf) -> void {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->state == Fiber::SUSPENDED);
-        MACRO_ENFORCE(inSelf->ownerThreadId == thread::CurrentThread_id());
 
-        struct Fiber* const resumer = Internal::currentFiber;
+        const u64 threadId = thread::CurrentThread_id();
+
+        MACRO_ENFORCE(inSelf->ownerThreadId == threadId);
+
+        struct Internal::ThreadNode* const node = Internal::acquireThreadNodeForThread(threadId);
+        struct Fiber* const resumer = node->current;
+
+        MACRO_ENFORCE(node->entryCallback == nullptr);
+        MACRO_ENFORCE(node->entryExternal == nullptr);
+
+        node->current = inSelf;
 
         inSelf->resumerFiber = resumer;
         inSelf->state = Fiber::RUNNING;
-        Internal::currentFiber = inSelf;
 
-        backend::Extern_ExecutionContext_transfer(
-            resumer ? &resumer->executionContext : &Internal::ownerThreadExecutionContext,
-            &inSelf->executionContext
+        context::ExecutionContext::Extern_ExecutionContext_transfer(
+            resumer ? &(resumer->executionContext) : &(node->rootContext),
+            &(inSelf->executionContext)
         );
 
-        MACRO_ENFORCE(Internal::currentFiber == resumer);
-        MACRO_ENFORCE(inSelf->state == Fiber::SUSPENDED || inSelf->state == Fiber::FINISHED);
+        const enum Fiber::State stateAfterTransfer = Internal::readFiberState(inSelf);
+        MACRO_ENFORCE((stateAfterTransfer == Fiber::SUSPENDED) || (stateAfterTransfer == Fiber::FINISHED));
+
+        if (resumer) {
+            MACRO_ENFORCE(Internal::readNodeCurrent(node) == resumer);
+        } else {
+            MACRO_ENFORCE(Internal::readNodeCurrent(node) == nullptr);
+
+            Internal::removeThreadNode(node);
+        }
     }
     auto Fiber_suspend() -> void {
-        struct Fiber* const self = Internal::currentFiber;
+        const u64 threadId = thread::CurrentThread_id();
+
+        struct Internal::ThreadNode* const node = Internal::findThreadNode(threadId);
+        MACRO_ENFORCE(node);
+
+        struct Fiber* const self = node->current;
         MACRO_ENFORCE(self);
         MACRO_ENFORCE(self->state == Fiber::RUNNING);
-        MACRO_ENFORCE(self->ownerThreadId == thread::CurrentThread_id());
+        MACRO_ENFORCE(self->ownerThreadId == threadId);
 
         struct Fiber* const resumer = self->resumerFiber;
         self->resumerFiber = nullptr;
         self->state = Fiber::SUSPENDED;
-        Internal::currentFiber = resumer;
 
-        backend::Extern_ExecutionContext_transfer(
-            &self->executionContext,
-            resumer ? &resumer->executionContext : &Internal::ownerThreadExecutionContext
-        );
+        if (resumer) {
+            node->current = resumer;
 
-        MACRO_ENFORCE(Internal::currentFiber == self);
-        MACRO_ENFORCE(self->state == Fiber::RUNNING);
+            context::ExecutionContext::Extern_ExecutionContext_transfer(
+                &(self->executionContext),
+                &(resumer->executionContext)
+            );
+        } else {
+            node->current = nullptr;
+
+            context::ExecutionContext::Extern_ExecutionContext_transfer(
+                &(self->executionContext),
+                &(node->rootContext)
+            );
+        }
+
+        struct Internal::ThreadNode* const resumedNode = Internal::findThreadNode(thread::CurrentThread_id());
+        MACRO_ENFORCE(resumedNode);
+        MACRO_ENFORCE(Internal::readNodeCurrent(resumedNode) == self);
+        MACRO_ENFORCE(Internal::readFiberState(self) == Fiber::RUNNING);
     }
 
     auto Fiber_current() -> struct Fiber* {
-        return Internal::currentFiber;
+        struct Internal::ThreadNode* const node = Internal::findThreadNode(thread::CurrentThread_id());
+
+        return node ? Internal::readNodeCurrent(node) : nullptr;
     }
 
     auto Fiber_valid(const struct Fiber* const inSelf) -> bool {
@@ -225,7 +559,7 @@ namespace Nadir::src::exec::primitive::fiber {
     auto Fiber_started(const struct Fiber* const inSelf) -> bool {
         MACRO_ENFORCE(inSelf);
 
-        return inSelf->state != Fiber::INVALID && inSelf->state != Fiber::UNSTARTED;
+        return (inSelf->state != Fiber::INVALID) && (inSelf->state != Fiber::UNSTARTED);
     }
     auto Fiber_finished(const struct Fiber* const inSelf) -> bool {
         MACRO_ENFORCE(inSelf);
