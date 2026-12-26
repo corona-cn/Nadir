@@ -1,10 +1,10 @@
-#include "../../../../include/nadir/exec/context/ExecutionContext.hpp"
-#include "../../../../common/CommonLogger.hpp"
+#include "../../../../../include/nadir/exec/primitive/context/ExecutionContext.hpp"
+#include "../../../../../common/CommonLogger.hpp"
 
 #include <stdlib.h>
 #include <string.h>
 
-namespace Nadir::test::exec::context {
+namespace Nadir::test::exec::primitive::context {
     namespace {
         namespace Internal {
             namespace {

@@ -10,12 +10,12 @@ namespace Nadir::include::sync::pattern::latch {
     class Latch {
         public:
             explicit Latch(const u32 inCount) {
-                memset(&this->storage, 0, sizeof(this->storage));
+                memset(&(this->storage), 0, sizeof(this->storage));
 
-                src::sync::pattern::latch::Latch_init(&this->storage, inCount);
+                src::sync::pattern::latch::Latch_init(&(this->storage), inCount);
             }
             ~Latch() {
-                src::sync::pattern::latch::Latch_destroy(&this->storage);
+                src::sync::pattern::latch::Latch_destroy(&(this->storage));
             }
             Latch(const class Latch&) = delete;
             Latch(class Latch&&) = delete;
@@ -24,19 +24,19 @@ namespace Nadir::include::sync::pattern::latch {
 
 
             auto countdown() -> void {
-                src::sync::pattern::latch::Latch_countdown(&this->storage);
+                src::sync::pattern::latch::Latch_countdown(&(this->storage));
             }
             auto wait() -> void {
-                src::sync::pattern::latch::Latch_wait(&this->storage);
+                src::sync::pattern::latch::Latch_wait(&(this->storage));
             }
             auto tryWait() const -> bool {
-                return src::sync::pattern::latch::Latch_tryWait(&this->storage);
+                return src::sync::pattern::latch::Latch_tryWait(&(this->storage));
             }
             auto waitFor(const chrono::primitive::Duration& inTimeout) -> bool {
-                return src::sync::pattern::latch::Latch_waitFor(&this->storage, src::chrono::primitive::Duration_fromns(inTimeout.tons()));
+                return src::sync::pattern::latch::Latch_waitFor(&(this->storage), src::chrono::primitive::Duration_fromns(inTimeout.tons()));
             }
             auto waitUntil(const chrono::primitive::MonotonicInstant& inDeadline) -> bool {
-                return src::sync::pattern::latch::Latch_waitUntil(&this->storage, src::chrono::primitive::MonotonicInstant_fromns(inDeadline.tons()));
+                return src::sync::pattern::latch::Latch_waitUntil(&(this->storage), src::chrono::primitive::MonotonicInstant_fromns(inDeadline.tons()));
             }
         private:
             struct src::sync::pattern::latch::Latch storage;

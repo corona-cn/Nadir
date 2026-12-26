@@ -64,22 +64,22 @@ namespace Nadir::src::sync::primitive {
             return;
         }
 
-        u32 observedEpoch = Atomic32_get(&inSelf->epoch, Atomic_MemoryOrder::ACQUIRE);
+        u32 observedEpoch = Atomic32_get(&(inSelf->epoch), Atomic_MemoryOrder::ACQUIRE);
         while (!AtomicBool_get(inPassCondition, Atomic_MemoryOrder::ACQUIRE)) {
             #ifdef _WIN32
                 u32 assumption = observedEpoch;
-                WaitOnAddress((volatile VOID*) &inSelf->epoch, &assumption, sizeof(u32), INFINITE);
+                WaitOnAddress((volatile VOID*) &(inSelf->epoch), &assumption, sizeof(u32), INFINITE);
             #elif defined(__linux__)
-                syscall(SYS_futex, &inSelf->epoch, FUTEX_WAIT_PRIVATE, (int) observedEpoch, nullptr, nullptr, 0);
+                syscall(SYS_futex, &(inSelf->epoch), FUTEX_WAIT_PRIVATE, (int) observedEpoch, nullptr, nullptr, 0);
             #elif defined(__wasm__)
                 #if defined(__wasm_atomics__) || defined(__EMSCRIPTEN_PTHREADS__)
-                    __builtin_wasm_memory_atomic_wait32((int*) &inSelf->epoch, (int) observedEpoch, -1);
+                    __builtin_wasm_memory_atomic_wait32((int*) &(inSelf->epoch), (int) observedEpoch, -1);
                 #endif
             #else
                 const int locked = pthread_mutex_lock(&Internal::screenMutex);
                 MACRO_ENFORCE(locked == 0);
 
-                while (Atomic32_get(&inSelf->epoch, Atomic_MemoryOrder::ACQUIRE) == observedEpoch) {
+                while (Atomic32_get(&(inSelf->epoch), Atomic_MemoryOrder::ACQUIRE) == observedEpoch) {
                     const int waited = pthread_cond_wait(&Internal::screenCond, &Internal::screenMutex);
                     MACRO_ENFORCE(waited == 0);
                 }
@@ -88,7 +88,7 @@ namespace Nadir::src::sync::primitive {
                 MACRO_ENFORCE(unlocked == 0);
             #endif
 
-            observedEpoch = Atomic32_get(&inSelf->epoch, Atomic_MemoryOrder::ACQUIRE);
+            observedEpoch = Atomic32_get(&(inSelf->epoch), Atomic_MemoryOrder::ACQUIRE);
         }
     }
     auto Screener_screenFor(struct Screener* const inSelf, const bool* const inPassCondition, const struct chrono::primitive::Duration inTimeout) -> bool {
@@ -101,7 +101,7 @@ namespace Nadir::src::sync::primitive {
         }
 
         const struct chrono::primitive::MonotonicInstant deadline = chrono::primitive::MonotonicInstant_add(chrono::primitive::MonotonicInstant_now(), inTimeout);
-        u32 observedEpoch = Atomic32_get(&inSelf->epoch, Atomic_MemoryOrder::ACQUIRE);
+        u32 observedEpoch = Atomic32_get(&(inSelf->epoch), Atomic_MemoryOrder::ACQUIRE);
         while (!AtomicBool_get(inPassCondition, Atomic_MemoryOrder::ACQUIRE)) {
             const struct chrono::primitive::MonotonicInstant now = chrono::primitive::MonotonicInstant_now();
             if (!chrono::primitive::MonotonicInstant_less(now, deadline)) {
@@ -111,18 +111,18 @@ namespace Nadir::src::sync::primitive {
             const struct chrono::primitive::Duration remaining = chrono::primitive::MonotonicInstant_diff(deadline, now);
 
             #ifdef _WIN32
-                const i64 milliseconds = remaining.nanoseconds / 1000000 + (remaining.nanoseconds % 1000000 != 0 ? 1 : 0);
-                const DWORD timeout = (DWORD) (milliseconds > 0xFFFFFFFELL ? 0xFFFFFFFELL : milliseconds);
+                const i64 milliseconds = (remaining.nanoseconds / 1000000) + ((remaining.nanoseconds % 1000000 != 0) ? 1 : 0);
+                const DWORD timeout = (DWORD) ((milliseconds > 0xFFFFFFFELL) ? 0xFFFFFFFELL : milliseconds);
                 u32 assumption = observedEpoch;
-                WaitOnAddress((volatile VOID*) &inSelf->epoch, &assumption, sizeof(u32), timeout);
+                WaitOnAddress((volatile VOID*) &(inSelf->epoch), &assumption, sizeof(u32), timeout);
             #elif defined(__linux__)
                 struct timespec timeout;
                 timeout.tv_sec = (time_t) (remaining.nanoseconds / 1000000000);
                 timeout.tv_nsec = (long) (remaining.nanoseconds % 1000000000);
-                syscall(SYS_futex, &inSelf->epoch, FUTEX_WAIT_PRIVATE, (int) observedEpoch, &timeout, nullptr, 0);
+                syscall(SYS_futex, &(inSelf->epoch), FUTEX_WAIT_PRIVATE, (int) observedEpoch, &timeout, nullptr, 0);
             #elif defined(__wasm__)
                 #if defined(__wasm_atomics__) || defined(__EMSCRIPTEN_PTHREADS__)
-                    __builtin_wasm_memory_atomic_wait32((int*) &inSelf->epoch, (int) observedEpoch, (long long) remaining.nanoseconds);
+                    __builtin_wasm_memory_atomic_wait32((int*) &(inSelf->epoch), (int) observedEpoch, (long long) remaining.nanoseconds);
                 #endif
             #else
                 struct timespec deadlineTime;
@@ -139,7 +139,7 @@ namespace Nadir::src::sync::primitive {
                 const int locked = pthread_mutex_lock(&Internal::screenMutex);
                 MACRO_ENFORCE(locked == 0);
 
-                if (Atomic32_get(&inSelf->epoch, Atomic_MemoryOrder::ACQUIRE) == observedEpoch) {
+                if (Atomic32_get(&(inSelf->epoch), Atomic_MemoryOrder::ACQUIRE) == observedEpoch) {
                     pthread_cond_timedwait(&Internal::screenCond, &Internal::screenMutex, &deadlineTime);
                 }
 
@@ -147,7 +147,7 @@ namespace Nadir::src::sync::primitive {
                 MACRO_ENFORCE(unlocked == 0);
             #endif
 
-            observedEpoch = Atomic32_get(&inSelf->epoch, Atomic_MemoryOrder::ACQUIRE);
+            observedEpoch = Atomic32_get(&(inSelf->epoch), Atomic_MemoryOrder::ACQUIRE);
         }
 
         return true;
@@ -168,15 +168,15 @@ namespace Nadir::src::sync::primitive {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
 
-        Atomic32_add(&inSelf->epoch, 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
+        Atomic32_add(&(inSelf->epoch), 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
 
         #ifdef _WIN32
-            WakeByAddressAll((PVOID) &inSelf->epoch);
+            WakeByAddressAll((PVOID) &(inSelf->epoch));
         #elif defined(__linux__)
-            syscall(SYS_futex, &inSelf->epoch, FUTEX_WAKE_PRIVATE, 0x7FFFFFFF, nullptr, nullptr, 0);
+            syscall(SYS_futex, &(inSelf->epoch), FUTEX_WAKE_PRIVATE, 0x7FFFFFFF, nullptr, nullptr, 0);
         #elif defined(__wasm__)
             #if defined(__wasm_atomics__) || defined(__EMSCRIPTEN_PTHREADS__)
-                __builtin_wasm_memory_atomic_notify((int*) &inSelf->epoch, 0x7FFFFFFF);
+                __builtin_wasm_memory_atomic_notify((int*) &(inSelf->epoch), 0x7FFFFFFF);
             #endif
         #else
             const int locked = pthread_mutex_lock(&Internal::screenMutex);

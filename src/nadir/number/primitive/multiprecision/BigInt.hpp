@@ -5,10 +5,11 @@ namespace Nadir::src::number::primitive::multiprecision {
     struct BigInt {
         bool valid;
 
-        i32 sign;
         u32* limbs;
         u32 limbCount;
         u32 limbCapacity;
+
+        i32 sign;
     };
 
 

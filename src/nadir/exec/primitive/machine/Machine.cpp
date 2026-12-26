@@ -17,8 +17,8 @@ namespace Nadir::src::exec::primitive::machine {
             MACRO_ENFORCE(result != 0);
 
             u32 count = 0;
-            for (u32 index = 0; index < (u32) (sizeof(DWORD_PTR) * 8); index += 1) {
-                if ((processMask & ((DWORD_PTR) 1 << index)) != 0) {
+            for (u32 index = 0; index < ((u32) (sizeof(DWORD_PTR) * 8)); index += 1) {
+                if ((processMask & (((DWORD_PTR) 1) << index)) != 0) {
                     count += 1;
                 }
             }
@@ -35,7 +35,7 @@ namespace Nadir::src::exec::primitive::machine {
             MACRO_ENFORCE(result == 0);
 
             u32 count = 0;
-            for (u32 index = 0; (long) index < (long) CPU_SETSIZE; index += 1) {
+            for (u32 index = 0; ((long) index) < ((long) CPU_SETSIZE); index += 1) {
                 if (CPU_ISSET((int) index, &set)) {
                     count += 1;
                 }

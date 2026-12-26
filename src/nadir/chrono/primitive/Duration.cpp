@@ -21,14 +21,14 @@ namespace Nadir::src::chrono::primitive {
         return result;
     }
     auto Duration_fromus(const i64 inMicroseconds) -> struct Duration {
-        MACRO_ENFORCE(inMicroseconds >= INT64_MIN / Internal::NANOSECONDS_PER_MICROSECOND);
-        MACRO_ENFORCE(inMicroseconds <= INT64_MAX / Internal::NANOSECONDS_PER_MICROSECOND);
+        MACRO_ENFORCE(inMicroseconds >= (INT64_MIN / Internal::NANOSECONDS_PER_MICROSECOND));
+        MACRO_ENFORCE(inMicroseconds <= (INT64_MAX / Internal::NANOSECONDS_PER_MICROSECOND));
 
         return Duration_fromns(inMicroseconds * Internal::NANOSECONDS_PER_MICROSECOND);
     }
     auto Duration_fromms(const i64 inMilliseconds) -> struct Duration {
-        MACRO_ENFORCE(inMilliseconds >= INT64_MIN / Internal::NANOSECONDS_PER_MILLISECOND);
-        MACRO_ENFORCE(inMilliseconds <= INT64_MAX / Internal::NANOSECONDS_PER_MILLISECOND);
+        MACRO_ENFORCE(inMilliseconds >= (INT64_MIN / Internal::NANOSECONDS_PER_MILLISECOND));
+        MACRO_ENFORCE(inMilliseconds <= (INT64_MAX / Internal::NANOSECONDS_PER_MILLISECOND));
 
         return Duration_fromns(inMilliseconds * Internal::NANOSECONDS_PER_MILLISECOND);
     }
@@ -45,14 +45,14 @@ namespace Nadir::src::chrono::primitive {
     }
 
     auto Duration_add(const struct Duration inLeft, const struct Duration inRight) -> struct Duration {
-        MACRO_ENFORCE(!(inRight.nanoseconds > 0 && inLeft.nanoseconds > INT64_MAX - inRight.nanoseconds));
-        MACRO_ENFORCE(!(inRight.nanoseconds < 0 && inLeft.nanoseconds < INT64_MIN - inRight.nanoseconds));
+        MACRO_ENFORCE(!((inRight.nanoseconds > 0) && (inLeft.nanoseconds > (INT64_MAX - inRight.nanoseconds))));
+        MACRO_ENFORCE(!((inRight.nanoseconds < 0) && (inLeft.nanoseconds < (INT64_MIN - inRight.nanoseconds))));
 
         return Duration_fromns(inLeft.nanoseconds + inRight.nanoseconds);
     }
     auto Duration_sub(const struct Duration inLeft, const struct Duration inRight) -> struct Duration {
-        MACRO_ENFORCE(!(inRight.nanoseconds > 0 && inLeft.nanoseconds < INT64_MIN + inRight.nanoseconds));
-        MACRO_ENFORCE(!(inRight.nanoseconds < 0 && inLeft.nanoseconds > INT64_MAX + inRight.nanoseconds));
+        MACRO_ENFORCE(!((inRight.nanoseconds > 0) && (inLeft.nanoseconds < (INT64_MIN + inRight.nanoseconds))));
+        MACRO_ENFORCE(!((inRight.nanoseconds < 0) && (inLeft.nanoseconds > (INT64_MAX + inRight.nanoseconds))));
 
         return Duration_fromns(inLeft.nanoseconds - inRight.nanoseconds);
     }

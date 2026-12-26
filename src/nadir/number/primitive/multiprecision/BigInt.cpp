@@ -15,19 +15,19 @@ namespace Nadir::src::number::primitive::multiprecision {
                 constexpr usize MAXIMUM_ALLOCATABLE_LIMB_COUNT = ((usize) -1) / sizeof(u32);
                 constexpr u32 LIMB_TOP_BIT = 0x80000000U;
                 constexpr u32 LIMB_ALL_ONES = 0xFFFFFFFFU;
-                constexpr u64 MAXIMUM_USABLE_LIMB_COUNT = ((u64) MAXIMUM_ALLOCATABLE_LIMB_COUNT) < MAXIMUM_LIMB_COUNT ? ((u64) MAXIMUM_ALLOCATABLE_LIMB_COUNT) : MAXIMUM_LIMB_COUNT;
+                constexpr u64 MAXIMUM_USABLE_LIMB_COUNT = (((u64) MAXIMUM_ALLOCATABLE_LIMB_COUNT) < MAXIMUM_LIMB_COUNT) ? ((u64) MAXIMUM_ALLOCATABLE_LIMB_COUNT) : MAXIMUM_LIMB_COUNT;
             }
 
             namespace {
                 auto ensureLimbCapacity(struct BigInt* const inSelf, const u64 inRequiredLimbCount) -> void {
-                    if (inRequiredLimbCount <= (u64) inSelf->limbCapacity) {
+                    if (inRequiredLimbCount <= ((u64) inSelf->limbCapacity)) {
                         return;
                     }
 
                     MACRO_ENFORCE(inRequiredLimbCount <= MAXIMUM_USABLE_LIMB_COUNT);
 
                     const u64 doubledCapacity = ((u64) inSelf->limbCapacity) * 2ULL;
-                    const u64 chosenCapacity = inRequiredLimbCount > doubledCapacity ? inRequiredLimbCount : doubledCapacity;
+                    const u64 chosenCapacity = (inRequiredLimbCount > doubledCapacity) ? inRequiredLimbCount : doubledCapacity;
                     MACRO_ENFORCE(chosenCapacity <= MAXIMUM_USABLE_LIMB_COUNT);
 
                     u32* const grownLimbs = (u32*) realloc(inSelf->limbs, ((usize) chosenCapacity) * sizeof(u32));
@@ -37,7 +37,7 @@ namespace Nadir::src::number::primitive::multiprecision {
                     inSelf->limbCapacity = (u32) chosenCapacity;
                 }
                 auto extendZeroedLimbs(struct BigInt* const inSelf, const u64 inRequiredLimbCount) -> void {
-                    if (inRequiredLimbCount <= (u64) inSelf->limbCount) {
+                    if (inRequiredLimbCount <= ((u64) inSelf->limbCount)) {
                         return;
                     }
 
@@ -48,33 +48,43 @@ namespace Nadir::src::number::primitive::multiprecision {
                     inSelf->limbCount = requiredLimbCount;
                 }
 
-                auto adoptMagnitude(struct BigInt* const inSelf, u32* const inLimbs, const u32 inLimbCapacity, const u32 inLimbCount, const i32 inSign) -> void {
+                auto adoptMagnitude(
+                    struct BigInt* const inSelf,
+                    u32* const inLimbs, const u32 inLimbCapacity, const u32 inLimbCount,
+                    const i32 inSign
+                ) -> void {
                     free(inSelf->limbs);
 
                     inSelf->limbs = inLimbs;
                     inSelf->limbCapacity = inLimbCapacity;
                     inSelf->limbCount = inLimbCount;
-                    inSelf->sign = inLimbCount == 0 ? 0 : inSign;
+                    inSelf->sign = (inLimbCount == 0) ? 0 : inSign;
                 }
             }
 
             namespace {
-                auto compareMagnitudeLimbs(const u32* const inLeft, const u32 inLeftCount, const u32* const inRight, const u32 inRightCount) -> i32 {
+                auto compareMagnitudeLimbs(
+                    const u32* const inLeft, const u32 inLeftCount,
+                    const u32* const inRight, const u32 inRightCount
+                ) -> i32 {
                     if (inLeftCount != inRightCount) {
-                        return inLeftCount < inRightCount ? -1 : 1;
+                        return (inLeftCount < inRightCount) ? -1 : 1;
                     }
 
-                    for (u32 i = inLeftCount; i > 0; i--) {
+                    for (u32 i = inLeftCount; i > 0; --i) {
                         const u32 index = i - 1;
                         if (inLeft[index] != inRight[index]) {
-                            return inLeft[index] < inRight[index] ? -1 : 1;
+                            return (inLeft[index] < inRight[index]) ? -1 : 1;
                         }
                     }
 
                     return 0;
                 }
                 auto compareMagnitude(const struct BigInt* const inLeft, const struct BigInt* const inRight) -> i32 {
-                    return compareMagnitudeLimbs(inLeft->limbs, inLeft->limbCount, inRight->limbs, inRight->limbCount);
+                    return compareMagnitudeLimbs(
+                        inLeft->limbs, inLeft->limbCount,
+                        inRight->limbs, inRight->limbCount
+                    );
                 }
             }
 
@@ -82,13 +92,13 @@ namespace Nadir::src::number::primitive::multiprecision {
                 auto addMagnitude(struct BigInt* const inSelf, const struct BigInt* const inOther) -> void {
                     const u32 selfLimbCount = inSelf->limbCount;
                     const u32 otherLimbCount = inOther->limbCount;
-                    const u32 widerLimbCount = selfLimbCount > otherLimbCount ? selfLimbCount : otherLimbCount;
+                    const u32 widerLimbCount = (selfLimbCount > otherLimbCount) ? selfLimbCount : otherLimbCount;
                     ensureLimbCapacity(inSelf, ((u64) widerLimbCount) + 1ULL);
 
                     u64 carry = 0;
-                    for (u32 i = 0; i < widerLimbCount; i++) {
-                        const u32 selfLimb = i < selfLimbCount ? inSelf->limbs[i] : 0;
-                        const u32 otherLimb = i < otherLimbCount ? inOther->limbs[i] : 0;
+                    for (u32 i = 0; i < widerLimbCount; ++i) {
+                        const u32 selfLimb = (i < selfLimbCount) ? inSelf->limbs[i] : 0;
+                        const u32 otherLimb = (i < otherLimbCount) ? inOther->limbs[i] : 0;
                         const u64 sum = ((u64) selfLimb) + ((u64) otherLimb) + carry;
                         inSelf->limbs[i] = (u32) sum;
                         carry = sum >> LIMB_BIT_COUNT;
@@ -97,7 +107,7 @@ namespace Nadir::src::number::primitive::multiprecision {
                     u32 resultLimbCount = widerLimbCount;
                     if (carry != 0) {
                         inSelf->limbs[resultLimbCount] = (u32) carry;
-                        resultLimbCount++;
+                        ++resultLimbCount;
                     }
                     inSelf->limbCount = resultLimbCount;
                 }
@@ -106,9 +116,9 @@ namespace Nadir::src::number::primitive::multiprecision {
                     const u32 otherLimbCount = inOther->limbCount;
 
                     u32 borrow = 0;
-                    for (u32 i = 0; i < selfLimbCount; i++) {
+                    for (u32 i = 0; i < selfLimbCount; ++i) {
                         const u32 selfLimb = inSelf->limbs[i];
-                        const u32 otherLimb = i < otherLimbCount ? inOther->limbs[i] : 0;
+                        const u32 otherLimb = (i < otherLimbCount) ? inOther->limbs[i] : 0;
                         const u64 subtrahend = ((u64) otherLimb) + ((u64) borrow);
                         if (((u64) selfLimb) >= subtrahend) {
                             inSelf->limbs[i] = (u32) (((u64) selfLimb) - subtrahend);
@@ -120,8 +130,8 @@ namespace Nadir::src::number::primitive::multiprecision {
                     }
 
                     u32 resultLimbCount = selfLimbCount;
-                    while (resultLimbCount > 0 && inSelf->limbs[resultLimbCount - 1] == 0) {
-                        resultLimbCount--;
+                    while ((resultLimbCount > 0) && (inSelf->limbs[resultLimbCount - 1] == 0)) {
+                        --resultLimbCount;
                     }
                     inSelf->limbCount = resultLimbCount;
                 }
@@ -131,9 +141,9 @@ namespace Nadir::src::number::primitive::multiprecision {
                     ensureLimbCapacity(inSelf, (u64) otherLimbCount);
 
                     u32 borrow = 0;
-                    for (u32 i = 0; i < otherLimbCount; i++) {
+                    for (u32 i = 0; i < otherLimbCount; ++i) {
                         const u32 otherLimb = inOther->limbs[i];
-                        const u32 selfLimb = i < selfLimbCount ? inSelf->limbs[i] : 0;
+                        const u32 selfLimb = (i < selfLimbCount) ? inSelf->limbs[i] : 0;
                         const u64 subtrahend = ((u64) selfLimb) + ((u64) borrow);
                         if (((u64) otherLimb) >= subtrahend) {
                             inSelf->limbs[i] = (u32) (((u64) otherLimb) - subtrahend);
@@ -145,8 +155,8 @@ namespace Nadir::src::number::primitive::multiprecision {
                     }
 
                     u32 resultLimbCount = otherLimbCount;
-                    while (resultLimbCount > 0 && inSelf->limbs[resultLimbCount - 1] == 0) {
-                        resultLimbCount--;
+                    while ((resultLimbCount > 0) && (inSelf->limbs[resultLimbCount - 1] == 0)) {
+                        --resultLimbCount;
                     }
                     inSelf->limbCount = resultLimbCount;
                 }
@@ -162,7 +172,7 @@ namespace Nadir::src::number::primitive::multiprecision {
 
                     const u32 lowLimb = (u32) inMagnitude;
                     const u32 highLimb = (u32) (inMagnitude >> LIMB_BIT_COUNT);
-                    const u32 requiredLimbCount = highLimb != 0 ? 2 : 1;
+                    const u32 requiredLimbCount = (highLimb != 0) ? 2 : 1;
                     ensureLimbCapacity(inSelf, (u64) requiredLimbCount);
 
                     inSelf->limbs[0] = lowLimb;
@@ -178,13 +188,13 @@ namespace Nadir::src::number::primitive::multiprecision {
                 constexpr u64 MAXIMUM_STRING_LEN = 0xFFFFFFFEULL;
 
                 auto parseDigit(const char inChar) -> i32 {
-                    if (inChar >= '0' && inChar <= '9') {
+                    if ((inChar >= '0') && (inChar <= '9')) {
                         return (i32) (inChar - '0');
                     }
-                    if (inChar >= 'a' && inChar <= 'z') {
+                    if ((inChar >= 'a') && (inChar <= 'z')) {
                         return ((i32) (inChar - 'a')) + 10;
                     }
-                    if (inChar >= 'A' && inChar <= 'Z') {
+                    if ((inChar >= 'A') && (inChar <= 'Z')) {
                         return ((i32) (inChar - 'A')) + 10;
                     }
 
@@ -193,7 +203,7 @@ namespace Nadir::src::number::primitive::multiprecision {
 
                 auto divideByRadix(u32* const inLimbs, u32* const ioLimbCount, const u32 inRadix) -> u32 {
                     u32 radixRemainder = 0;
-                    for (u32 i = *ioLimbCount; i > 0; i--) {
+                    for (u32 i = *ioLimbCount; i > 0; --i) {
                         const u32 index = i - 1;
                         const u64 windowValue = (((u64) radixRemainder) << LIMB_BIT_COUNT) | ((u64) inLimbs[index]);
                         inLimbs[index] = (u32) (windowValue / ((u64) inRadix));
@@ -201,8 +211,8 @@ namespace Nadir::src::number::primitive::multiprecision {
                     }
 
                     u32 limbCount = *ioLimbCount;
-                    while (limbCount > 0 && inLimbs[limbCount - 1] == 0) {
-                        limbCount--;
+                    while ((limbCount > 0) && (inLimbs[limbCount - 1] == 0)) {
+                        --limbCount;
                     }
                     *ioLimbCount = limbCount;
 
@@ -219,7 +229,7 @@ namespace Nadir::src::number::primitive::multiprecision {
                     u64 digitCount = 0;
                     while (remainingLimbCount > 0) {
                         (void) divideByRadix(magnitudeCopy, &remainingLimbCount, inRadix);
-                        digitCount++;
+                        ++digitCount;
                     }
 
                     free(magnitudeCopy);
@@ -230,9 +240,9 @@ namespace Nadir::src::number::primitive::multiprecision {
             namespace {
                 auto convertToTwosComplement(const struct BigInt* const inSelf, u32* const outTwos, const u32 inTwosLimbCount) -> void {
                     const u32 selfLimbCount = inSelf->limbCount;
-                    u64 carry = inSelf->sign < 0 ? 1ULL : 0ULL;
-                    for (u32 i = 0; i < inTwosLimbCount; i++) {
-                        const u32 magnitudeLimb = i < selfLimbCount ? inSelf->limbs[i] : 0;
+                    u64 carry = (inSelf->sign < 0) ? 1ULL : 0ULL;
+                    for (u32 i = 0; i < inTwosLimbCount; ++i) {
+                        const u32 magnitudeLimb = (i < selfLimbCount) ? inSelf->limbs[i] : 0;
                         if (inSelf->sign < 0) {
                             const u64 sum = ((u64) (magnitudeLimb ^ LIMB_ALL_ONES)) + carry;
                             outTwos[i] = (u32) sum;
@@ -243,10 +253,10 @@ namespace Nadir::src::number::primitive::multiprecision {
                     }
                 }
                 auto adoptTwosComplement(struct BigInt* const inSelf, u32* const inTwos, const u32 inTwosLimbCount) -> void {
-                    const i32 resultSign = (inTwos[inTwosLimbCount - 1] & LIMB_TOP_BIT) != 0 ? -1 : 1;
+                    const i32 resultSign = ((inTwos[inTwosLimbCount - 1] & LIMB_TOP_BIT) != 0) ? -1 : 1;
                     if (resultSign < 0) {
                         u64 negateCarry = 1;
-                        for (u32 i = 0; i < inTwosLimbCount; i++) {
+                        for (u32 i = 0; i < inTwosLimbCount; ++i) {
                             const u64 sum = ((u64) (inTwos[i] ^ LIMB_ALL_ONES)) + negateCarry;
                             inTwos[i] = (u32) sum;
                             negateCarry = sum >> LIMB_BIT_COUNT;
@@ -254,11 +264,15 @@ namespace Nadir::src::number::primitive::multiprecision {
                     }
 
                     u32 resultLimbCount = inTwosLimbCount;
-                    while (resultLimbCount > 0 && inTwos[resultLimbCount - 1] == 0) {
-                        resultLimbCount--;
+                    while ((resultLimbCount > 0) && (inTwos[resultLimbCount - 1] == 0)) {
+                        --resultLimbCount;
                     }
 
-                    adoptMagnitude(inSelf, inTwos, inTwosLimbCount, resultLimbCount, resultSign);
+                    adoptMagnitude(
+                        inSelf,
+                        inTwos, inTwosLimbCount, resultLimbCount,
+                        resultSign
+                    );
                 }
             }
 
@@ -270,7 +284,7 @@ namespace Nadir::src::number::primitive::multiprecision {
                 auto applyBinaryBitwise(struct BigInt* const inSelf, const struct BigInt* const inOther, const enum BitwiseOperation inOperation) -> void {
                     const u32 selfLimbCount = inSelf->limbCount;
                     const u32 otherLimbCount = inOther->limbCount;
-                    const u32 widerLimbCount = selfLimbCount > otherLimbCount ? selfLimbCount : otherLimbCount;
+                    const u32 widerLimbCount = (selfLimbCount > otherLimbCount) ? selfLimbCount : otherLimbCount;
                     const u64 twosLimbCount64 = ((u64) widerLimbCount) + 1ULL;
                     MACRO_ENFORCE(twosLimbCount64 <= MAXIMUM_USABLE_LIMB_COUNT);
                     const u32 twosLimbCount = (u32) twosLimbCount64;
@@ -284,15 +298,15 @@ namespace Nadir::src::number::primitive::multiprecision {
                     convertToTwosComplement(inOther, otherTwos, twosLimbCount);
 
                     if (inOperation == BitwiseOperation::AND) {
-                        for (u32 i = 0; i < twosLimbCount; i++) {
+                        for (u32 i = 0; i < twosLimbCount; ++i) {
                             selfTwos[i] = selfTwos[i] & otherTwos[i];
                         }
                     } else if (inOperation == BitwiseOperation::OR) {
-                        for (u32 i = 0; i < twosLimbCount; i++) {
+                        for (u32 i = 0; i < twosLimbCount; ++i) {
                             selfTwos[i] = selfTwos[i] | otherTwos[i];
                         }
                     } else {
-                        for (u32 i = 0; i < twosLimbCount; i++) {
+                        for (u32 i = 0; i < twosLimbCount; ++i) {
                             selfTwos[i] = selfTwos[i] ^ otherTwos[i];
                         }
                     }
@@ -317,7 +331,11 @@ namespace Nadir::src::number::primitive::multiprecision {
                     QUOTIENT_ONLY, REMAINDER_ONLY, QUOTIENT_AND_REMAINDER,
                 };
 
-                auto divideMagnitude(const u32* const inDividend, const u32 inDividendCount, const u32* const inDivisor, const u32 inDivisorCount, const enum DivisionOutput inOutput) -> struct DivideResult {
+                auto divideMagnitude(
+                    const u32* const inDividend, const u32 inDividendCount,
+                    const u32* const inDivisor, const u32 inDivisorCount,
+                    const enum DivisionOutput inOutput
+                ) -> struct DivideResult {
                     struct DivideResult result;
                     result.quotientLimbs = nullptr;
                     result.quotientLimbCapacity = 0;
@@ -328,7 +346,10 @@ namespace Nadir::src::number::primitive::multiprecision {
 
                     const bool needQuotient = inOutput != DivisionOutput::REMAINDER_ONLY;
                     const bool needRemainder = inOutput != DivisionOutput::QUOTIENT_ONLY;
-                    const i32 magnitudeOrder = compareMagnitudeLimbs(inDividend, inDividendCount, inDivisor, inDivisorCount);
+                    const i32 magnitudeOrder = compareMagnitudeLimbs(
+                        inDividend, inDividendCount,
+                        inDivisor, inDivisorCount
+                    );
 
                     if (magnitudeOrder < 0) {
                         if (needRemainder) {
@@ -367,7 +388,7 @@ namespace Nadir::src::number::primitive::multiprecision {
                         }
 
                         u64 remainder = 0;
-                        for (u32 i = inDividendCount; i > 0; i--) {
+                        for (u32 i = inDividendCount; i > 0; --i) {
                             const u32 index = i - 1;
                             const u64 windowValue = (remainder << LIMB_BIT_COUNT) | ((u64) inDividend[index]);
                             if (needQuotient) {
@@ -378,8 +399,8 @@ namespace Nadir::src::number::primitive::multiprecision {
 
                         if (needQuotient) {
                             u32 quotientLimbCount = inDividendCount;
-                            while (quotientLimbCount > 0 && quotientLimbs[quotientLimbCount - 1] == 0) {
-                                quotientLimbCount--;
+                            while ((quotientLimbCount > 0) && (quotientLimbs[quotientLimbCount - 1] == 0)) {
+                                --quotientLimbCount;
                             }
 
                             if (quotientLimbCount == 0) {
@@ -391,7 +412,7 @@ namespace Nadir::src::number::primitive::multiprecision {
                             }
                         }
 
-                        if (needRemainder && remainder != 0) {
+                        if (needRemainder && (remainder != 0)) {
                             result.remainderLimbs = (u32*) malloc(sizeof(u32));
                             MACRO_ENFORCE(result.remainderLimbs);
                             result.remainderLimbs[0] = (u32) remainder;
@@ -406,7 +427,7 @@ namespace Nadir::src::number::primitive::multiprecision {
                     u32 topProbe = inDivisor[inDivisorCount - 1];
                     while ((topProbe & LIMB_TOP_BIT) == 0) {
                         topProbe <<= 1;
-                        normalizeShift++;
+                        ++normalizeShift;
                     }
 
                     const u64 normalizedDividendCapacity64 = ((u64) inDividendCount) + 1ULL;
@@ -425,14 +446,14 @@ namespace Nadir::src::number::primitive::multiprecision {
                     }
 
                     u32 shiftCarry = 0;
-                    for (u32 i = 0; i < inDivisorCount; i++) {
+                    for (u32 i = 0; i < inDivisorCount; ++i) {
                         const u64 shifted = ((((u64) inDivisor[i]) << normalizeShift) | ((u64) shiftCarry));
                         normalizedDivisorLimbs[i] = (u32) shifted;
                         shiftCarry = (u32) (shifted >> LIMB_BIT_COUNT);
                     }
 
                     shiftCarry = 0;
-                    for (u32 i = 0; i < inDividendCount; i++) {
+                    for (u32 i = 0; i < inDividendCount; ++i) {
                         const u64 shifted = ((((u64) inDividend[i]) << normalizeShift) | ((u64) shiftCarry));
                         normalizedDividendLimbs[i] = (u32) shifted;
                         shiftCarry = (u32) (shifted >> LIMB_BIT_COUNT);
@@ -440,17 +461,17 @@ namespace Nadir::src::number::primitive::multiprecision {
                     normalizedDividendLimbs[inDividendCount] = shiftCarry;
 
                     const u64 divisorTopLimb = (u64) normalizedDivisorLimbs[inDivisorCount - 1];
-                    for (u32 step = 0; step < quotientLimbLimit; step++) {
+                    for (u32 step = 0; step < quotientLimbLimit; ++step) {
                         const u32 j = (inDividendCount - inDivisorCount) - step;
                         const u64 dividendWindow = (((u64) normalizedDividendLimbs[j + inDivisorCount]) << LIMB_BIT_COUNT) | ((u64) normalizedDividendLimbs[j + inDivisorCount - 1]);
                         u64 quotientGuess = dividendWindow / divisorTopLimb;
                         u64 remainderGuess = dividendWindow % divisorTopLimb;
                         while (true) {
-                            if (quotientGuess < LIMB_BASE && (((u64) normalizedDivisorLimbs[inDivisorCount - 2]) * quotientGuess) <= ((remainderGuess << LIMB_BIT_COUNT) + ((u64) normalizedDividendLimbs[j + inDivisorCount - 2]))) {
+                            if ((quotientGuess < LIMB_BASE) && ((((u64) normalizedDivisorLimbs[inDivisorCount - 2]) * quotientGuess) <= ((remainderGuess << LIMB_BIT_COUNT) + ((u64) normalizedDividendLimbs[j + inDivisorCount - 2])))) {
                                 break;
                             }
 
-                            quotientGuess--;
+                            --quotientGuess;
                             remainderGuess += divisorTopLimb;
                             if (remainderGuess >= LIMB_BASE) {
                                 break;
@@ -459,7 +480,7 @@ namespace Nadir::src::number::primitive::multiprecision {
 
                         u32 multiplyCarry = 0;
                         u32 subtractBorrow = 0;
-                        for (u32 i = 0; i < inDivisorCount; i++) {
+                        for (u32 i = 0; i < inDivisorCount; ++i) {
                             const u64 product = (((u64) quotientGuess) * ((u64) normalizedDivisorLimbs[i])) + ((u64) multiplyCarry);
                             const u32 productLow = (u32) product;
                             multiplyCarry = (u32) (product >> LIMB_BIT_COUNT);
@@ -478,11 +499,11 @@ namespace Nadir::src::number::primitive::multiprecision {
                         const u64 topMinuend = (u64) normalizedDividendLimbs[j + inDivisorCount];
                         const u64 topSubtrahend = ((u64) multiplyCarry) + ((u64) subtractBorrow);
                         if (topMinuend < topSubtrahend) {
-                            quotientGuess--;
+                            --quotientGuess;
                             normalizedDividendLimbs[j + inDivisorCount] = (u32) ((topMinuend + LIMB_BASE) - topSubtrahend);
 
                             u32 addCarry = 0;
-                            for (u32 i = 0; i < inDivisorCount; i++) {
+                            for (u32 i = 0; i < inDivisorCount; ++i) {
                                 const u64 sum = (((u64) normalizedDividendLimbs[j + i]) + ((u64) normalizedDivisorLimbs[i])) + ((u64) addCarry);
                                 normalizedDividendLimbs[j + i] = (u32) sum;
                                 addCarry = (u32) (sum >> LIMB_BIT_COUNT);
@@ -499,8 +520,8 @@ namespace Nadir::src::number::primitive::multiprecision {
 
                     if (needQuotient) {
                         u32 quotientLimbCount = quotientLimbLimit;
-                        while (quotientLimbCount > 0 && quotientLimbs[quotientLimbCount - 1] == 0) {
-                            quotientLimbCount--;
+                        while ((quotientLimbCount > 0) && (quotientLimbs[quotientLimbCount - 1] == 0)) {
+                            --quotientLimbCount;
                         }
 
                         if (quotientLimbCount == 0) {
@@ -515,7 +536,7 @@ namespace Nadir::src::number::primitive::multiprecision {
                     if (needRemainder) {
                         if (normalizeShift != 0) {
                             u32 denormalizeCarry = 0;
-                            for (u32 i = inDivisorCount; i > 0; i--) {
+                            for (u32 i = inDivisorCount; i > 0; --i) {
                                 const u32 index = i - 1;
                                 const u32 limb = normalizedDividendLimbs[index];
                                 normalizedDividendLimbs[index] = (u32) ((limb >> normalizeShift) | denormalizeCarry);
@@ -524,8 +545,8 @@ namespace Nadir::src::number::primitive::multiprecision {
                         }
 
                         u32 remainderLimbCount = inDivisorCount;
-                        while (remainderLimbCount > 0 && normalizedDividendLimbs[remainderLimbCount - 1] == 0) {
-                            remainderLimbCount--;
+                        while ((remainderLimbCount > 0) && (normalizedDividendLimbs[remainderLimbCount - 1] == 0)) {
+                            --remainderLimbCount;
                         }
 
                         if (remainderLimbCount == 0) {
@@ -699,7 +720,7 @@ namespace Nadir::src::number::primitive::multiprecision {
         MACRO_ENFORCE(inSelf->valid);
         MACRO_ENFORCE(inText);
 
-        if (inRadix < 2 || inRadix > 36) {
+        if ((inRadix < 2) || (inRadix > 36)) {
             return false;
         }
 
@@ -707,7 +728,7 @@ namespace Nadir::src::number::primitive::multiprecision {
         i32 parsedSign = 1;
         if (*textCursor == '-') {
             parsedSign = -1;
-            textCursor++;
+            ++textCursor;
         }
         if (*textCursor == '\0') {
             return false;
@@ -715,11 +736,11 @@ namespace Nadir::src::number::primitive::multiprecision {
 
         while (*textCursor != '\0') {
             const i32 digitValue = Internal::parseDigit(*textCursor);
-            if (digitValue < 0 || ((u32) digitValue) >= inRadix) {
+            if ((digitValue < 0) || (((u32) digitValue) >= inRadix)) {
                 return false;
             }
 
-            textCursor++;
+            ++textCursor;
         }
 
         inSelf->sign = 0;
@@ -727,18 +748,18 @@ namespace Nadir::src::number::primitive::multiprecision {
 
         textCursor = inText;
         if (*textCursor == '-') {
-            textCursor++;
+            ++textCursor;
         }
         while (*textCursor != '\0') {
             const u32 columnValue = (u32) Internal::parseDigit(*textCursor);
-            if (inSelf->limbCount == 0 && columnValue == 0) {
-                textCursor++;
+            if ((inSelf->limbCount == 0) && (columnValue == 0)) {
+                ++textCursor;
                 continue;
             }
 
             const u32 currentLimbCount = inSelf->limbCount;
             u32 carry = columnValue;
-            for (u32 i = 0; i < currentLimbCount; i++) {
+            for (u32 i = 0; i < currentLimbCount; ++i) {
                 const u64 productColumn = (((u64) inSelf->limbs[i]) * ((u64) inRadix)) + ((u64) carry);
                 inSelf->limbs[i] = (u32) productColumn;
                 carry = (u32) (productColumn >> Internal::LIMB_BIT_COUNT);
@@ -752,7 +773,7 @@ namespace Nadir::src::number::primitive::multiprecision {
                 inSelf->limbCount = (u32) requiredLimbCount64;
             }
 
-            textCursor++;
+            ++textCursor;
         }
 
         if (inSelf->limbCount == 0) {
@@ -768,7 +789,7 @@ namespace Nadir::src::number::primitive::multiprecision {
         MACRO_ENFORCE(inSelf->valid);
         MACRO_ENFORCE(outBuffer);
 
-        if (inRadix < 2 || inRadix > 36) {
+        if ((inRadix < 2) || (inRadix > 36)) {
             return false;
         }
 
@@ -794,12 +815,12 @@ namespace Nadir::src::number::primitive::multiprecision {
         u32 radixProbe = inRadix;
         while (radixProbe != 0) {
             radixProbe >>= 1;
-            radixFloorBits++;
+            ++radixFloorBits;
         }
-        radixFloorBits--;
+        --radixFloorBits;
 
         const u64 digitMaxLen = (bitLen / ((u64) radixFloorBits)) + 1ULL;
-        const u64 digitCapacity64 = digitMaxLen > Internal::MAXIMUM_STRING_LEN ? Internal::MAXIMUM_STRING_LEN : digitMaxLen;
+        const u64 digitCapacity64 = (digitMaxLen > Internal::MAXIMUM_STRING_LEN) ? Internal::MAXIMUM_STRING_LEN : digitMaxLen;
         const u32 digitCapacity = (u32) digitCapacity64;
 
         char* const reversedDigits = (char*) malloc((usize) digitCapacity);
@@ -815,12 +836,12 @@ namespace Nadir::src::number::primitive::multiprecision {
             }
 
             const u32 radixRemainder = Internal::divideByRadix(magnitudeCopy, &remainingLimbCount, inRadix);
-            reversedDigits[digitCount] = radixRemainder < 10U ? (char) ('0' + radixRemainder) : (char) ('a' + (radixRemainder - 10U));
-            digitCount++;
+            reversedDigits[digitCount] = (radixRemainder < 10U) ? ((char) ('0' + radixRemainder)) : ((char) ('a' + (radixRemainder - 10U)));
+            ++digitCount;
         }
 
-        const u64 totalLen = ((u64) digitCount) + (inSelf->sign < 0 ? 1ULL : 0ULL);
-        if (totalLen > Internal::MAXIMUM_STRING_LEN || ((u64) inCapacity) < totalLen + 1ULL) {
+        const u64 totalLen = ((u64) digitCount) + ((inSelf->sign) < 0 ? 1ULL : 0ULL);
+        if ((totalLen > Internal::MAXIMUM_STRING_LEN) || (((u64) inCapacity) < totalLen + 1ULL)) {
             free(reversedDigits);
             free(magnitudeCopy);
             return false;
@@ -828,13 +849,13 @@ namespace Nadir::src::number::primitive::multiprecision {
 
         u64 writeIndex = totalLen;
         outBuffer[writeIndex] = '\0';
-        for (u32 i = 0; i < digitCount; i++) {
-            writeIndex--;
+        for (u32 i = 0; i < digitCount; ++i) {
+            --writeIndex;
             outBuffer[writeIndex] = reversedDigits[i];
         }
 
         if (inSelf->sign < 0) {
-            writeIndex--;
+            --writeIndex;
             outBuffer[writeIndex] = '-';
         }
 
@@ -849,7 +870,7 @@ namespace Nadir::src::number::primitive::multiprecision {
         MACRO_ENFORCE(inSelf->valid);
         MACRO_ENFORCE(outLen);
 
-        if (inRadix < 2 || inRadix > 36) {
+        if ((inRadix < 2) || (inRadix > 36)) {
             return false;
         }
 
@@ -859,7 +880,7 @@ namespace Nadir::src::number::primitive::multiprecision {
         }
 
         const u64 digitCount = Internal::countRadixDigits(inSelf, inRadix);
-        const u64 totalLen = digitCount + (inSelf->sign < 0 ? 1ULL : 0ULL);
+        const u64 totalLen = digitCount + ((inSelf->sign < 0) ? 1ULL : 0ULL);
         if (totalLen > Internal::MAXIMUM_STRING_LEN) {
             return false;
         }
@@ -893,7 +914,7 @@ namespace Nadir::src::number::primitive::multiprecision {
         u32 probe = topLimb;
         while (probe != 0) {
             probe >>= 1;
-            topBitCount++;
+            ++topBitCount;
         }
 
         return (((u64) (inSelf->limbCount - 1)) * ((u64) Internal::LIMB_BIT_COUNT)) + ((u64) topBitCount);
@@ -906,7 +927,7 @@ namespace Nadir::src::number::primitive::multiprecision {
         MACRO_ENFORCE(inOther->valid);
 
         if (inSelf->sign != inOther->sign) {
-            return inSelf->sign < inOther->sign ? -1 : 1;
+            return (inSelf->sign < inOther->sign) ? -1 : 1;
         }
 
         if (inSelf->sign == 0) {
@@ -925,7 +946,7 @@ namespace Nadir::src::number::primitive::multiprecision {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
 
-        inSelf->sign = -inSelf->sign;
+        inSelf->sign = -(inSelf->sign);
     }
     auto BigInt_abs(struct BigInt* const inSelf) -> void {
         MACRO_ENFORCE(inSelf);
@@ -992,7 +1013,7 @@ namespace Nadir::src::number::primitive::multiprecision {
 
             memcpy(inSelf->limbs, inOther->limbs, ((usize) requiredLimbCount) * sizeof(u32));
             inSelf->limbCount = requiredLimbCount;
-            inSelf->sign = -inOther->sign;
+            inSelf->sign = -(inOther->sign);
             return;
         }
 
@@ -1014,7 +1035,7 @@ namespace Nadir::src::number::primitive::multiprecision {
         }
 
         Internal::subtractMagnitudeFromOther(inSelf, inOther);
-        inSelf->sign = -inOther->sign;
+        inSelf->sign = -(inOther->sign);
     }
     auto BigInt_mul(struct BigInt* const inSelf, const struct BigInt* const inOther) -> void {
         MACRO_ENFORCE(inSelf);
@@ -1022,7 +1043,7 @@ namespace Nadir::src::number::primitive::multiprecision {
         MACRO_ENFORCE(inOther);
         MACRO_ENFORCE(inOther->valid);
 
-        if (inSelf->sign == 0 || inOther->sign == 0) {
+        if ((inSelf->sign == 0) || (inOther->sign == 0)) {
             inSelf->sign = 0;
             inSelf->limbCount = 0;
             return;
@@ -1037,10 +1058,10 @@ namespace Nadir::src::number::primitive::multiprecision {
         u32* const productLimbs = (u32*) calloc((usize) productLimbCount, sizeof(u32));
         MACRO_ENFORCE(productLimbs);
 
-        for (u32 i = 0; i < selfLimbCount; i++) {
+        for (u32 i = 0; i < selfLimbCount; ++i) {
             const u32 selfLimb = inSelf->limbs[i];
             u64 carry = 0;
-            for (u32 j = 0; j < otherLimbCount; j++) {
+            for (u32 j = 0; j < otherLimbCount; ++j) {
                 const u32 otherLimb = inOther->limbs[j];
                 const u64 productColumn = (((u64) selfLimb) * ((u64) otherLimb)) + ((u64) productLimbs[i + j]) + carry;
                 productLimbs[i + j] = (u32) productColumn;
@@ -1050,13 +1071,17 @@ namespace Nadir::src::number::primitive::multiprecision {
         }
 
         u32 resultLimbCount = productLimbCount;
-        while (resultLimbCount > 0 && productLimbs[resultLimbCount - 1] == 0) {
-            resultLimbCount--;
+        while ((resultLimbCount > 0) && (productLimbs[resultLimbCount - 1] == 0)) {
+            --resultLimbCount;
         }
 
         const i32 resultSign = inSelf->sign * inOther->sign;
 
-        Internal::adoptMagnitude(inSelf, productLimbs, productLimbCount, resultLimbCount, resultSign);
+        Internal::adoptMagnitude(
+            inSelf,
+            productLimbs, productLimbCount, resultLimbCount,
+            resultSign
+        );
     }
     auto BigInt_div(struct BigInt* const inSelf, const struct BigInt* const inDivisor) -> void {
         MACRO_ENFORCE(inSelf);
@@ -1072,10 +1097,18 @@ namespace Nadir::src::number::primitive::multiprecision {
             return;
         }
 
-        const struct Internal::DivideResult division = Internal::divideMagnitude(inSelf->limbs, inSelf->limbCount, inDivisor->limbs, inDivisor->limbCount, Internal::DivisionOutput::QUOTIENT_ONLY);
+        const struct Internal::DivideResult division = Internal::divideMagnitude(
+            inSelf->limbs, inSelf->limbCount,
+            inDivisor->limbs, inDivisor->limbCount,
+            Internal::DivisionOutput::QUOTIENT_ONLY
+        );
 
         free(division.remainderLimbs);
-        Internal::adoptMagnitude(inSelf, division.quotientLimbs, division.quotientLimbCapacity, division.quotientLimbCount, dividendSign * divisorSign);
+        Internal::adoptMagnitude(
+            inSelf,
+            division.quotientLimbs, division.quotientLimbCapacity, division.quotientLimbCount,
+            dividendSign * divisorSign
+        );
     }
     auto BigInt_mod(struct BigInt* const inSelf, const struct BigInt* const inDivisor) -> void {
         MACRO_ENFORCE(inSelf);
@@ -1090,10 +1123,18 @@ namespace Nadir::src::number::primitive::multiprecision {
             return;
         }
 
-        const struct Internal::DivideResult division = Internal::divideMagnitude(inSelf->limbs, inSelf->limbCount, inDivisor->limbs, inDivisor->limbCount, Internal::DivisionOutput::REMAINDER_ONLY);
+        const struct Internal::DivideResult division = Internal::divideMagnitude(
+            inSelf->limbs, inSelf->limbCount,
+            inDivisor->limbs, inDivisor->limbCount,
+            Internal::DivisionOutput::REMAINDER_ONLY
+        );
 
         free(division.quotientLimbs);
-        Internal::adoptMagnitude(inSelf, division.remainderLimbs, division.remainderLimbCapacity, division.remainderLimbCount, dividendSign);
+        Internal::adoptMagnitude(
+            inSelf,
+            division.remainderLimbs, division.remainderLimbCapacity, division.remainderLimbCount,
+            dividendSign
+        );
     }
     auto BigInt_divmod(struct BigInt* const inSelf, struct BigInt* const outRemainder, const struct BigInt* const inDivisor) -> void {
         MACRO_ENFORCE(inSelf);
@@ -1117,17 +1158,29 @@ namespace Nadir::src::number::primitive::multiprecision {
             return;
         }
 
-        const struct Internal::DivideResult division = Internal::divideMagnitude(inSelf->limbs, inSelf->limbCount, inDivisor->limbs, inDivisor->limbCount, Internal::DivisionOutput::QUOTIENT_AND_REMAINDER);
+        const struct Internal::DivideResult division = Internal::divideMagnitude(
+            inSelf->limbs, inSelf->limbCount,
+            inDivisor->limbs, inDivisor->limbCount,
+            Internal::DivisionOutput::QUOTIENT_AND_REMAINDER
+        );
 
-        Internal::adoptMagnitude(inSelf, division.quotientLimbs, division.quotientLimbCapacity, division.quotientLimbCount, dividendSign * divisorSign);
-        Internal::adoptMagnitude(outRemainder, division.remainderLimbs, division.remainderLimbCapacity, division.remainderLimbCount, dividendSign);
+        Internal::adoptMagnitude(
+            inSelf,
+            division.quotientLimbs, division.quotientLimbCapacity, division.quotientLimbCount,
+            dividendSign * divisorSign
+        );
+        Internal::adoptMagnitude(
+            outRemainder,
+            division.remainderLimbs, division.remainderLimbCapacity, division.remainderLimbCount,
+            dividendSign
+        );
     }
 
     auto BigInt_shl(struct BigInt* const inSelf, const u32 inBits) -> bool {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
 
-        if (inBits == 0 || inSelf->sign == 0) {
+        if ((inBits == 0) || (inSelf->sign == 0)) {
             return true;
         }
 
@@ -1150,12 +1203,12 @@ namespace Nadir::src::number::primitive::multiprecision {
             return false;
         }
 
-        if (resultLimbCount64 > (u64) inSelf->limbCapacity) {
+        if (resultLimbCount64 > ((u64) inSelf->limbCapacity)) {
             Internal::ensureLimbCapacity(inSelf, resultLimbCount64);
         }
 
         const u32 resultLimbCount = (u32) resultLimbCount64;
-        for (u32 i = resultLimbCount; i > 0; i--) {
+        for (u32 i = resultLimbCount; i > 0; --i) {
             const u32 destIndex = i - 1;
             u32 value = 0;
             if (destIndex >= limbShift) {
@@ -1163,7 +1216,7 @@ namespace Nadir::src::number::primitive::multiprecision {
                 if (sourceIndex < previousLimbCount) {
                     value = inSelf->limbs[sourceIndex] << bitShift;
                 }
-                if (bitShift != 0 && sourceIndex > 0 && (sourceIndex - 1) < previousLimbCount) {
+                if ((bitShift != 0) && (sourceIndex > 0) && ((sourceIndex - 1) < previousLimbCount)) {
                     value |= inSelf->limbs[sourceIndex - 1] >> (Internal::LIMB_BIT_COUNT - bitShift);
                 }
             }
@@ -1177,7 +1230,7 @@ namespace Nadir::src::number::primitive::multiprecision {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
 
-        if (inBits == 0 || inSelf->sign == 0) {
+        if ((inBits == 0) || (inSelf->sign == 0)) {
             return;
         }
 
@@ -1194,20 +1247,20 @@ namespace Nadir::src::number::primitive::multiprecision {
 
             const u32 resultLimbCount = previousLimbCount - limbShift;
             if (bitShift == 0) {
-                for (u32 i = 0; i < resultLimbCount; i++) {
+                for (u32 i = 0; i < resultLimbCount; ++i) {
                     inSelf->limbs[i] = inSelf->limbs[i + limbShift];
                 }
             } else {
-                for (u32 i = 0; i < resultLimbCount; i++) {
+                for (u32 i = 0; i < resultLimbCount; ++i) {
                     const u32 lowerPart = inSelf->limbs[i + limbShift] >> bitShift;
-                    const u32 upperPart = (i + limbShift + 1 < previousLimbCount) ? (inSelf->limbs[i + limbShift + 1] << (Internal::LIMB_BIT_COUNT - bitShift)) : 0;
+                    const u32 upperPart = ((i + limbShift + 1) < previousLimbCount) ? (inSelf->limbs[i + limbShift + 1] << (Internal::LIMB_BIT_COUNT - bitShift)) : 0;
                     inSelf->limbs[i] = lowerPart | upperPart;
                 }
             }
 
             u32 trimmedCount = resultLimbCount;
-            while (trimmedCount > 0 && inSelf->limbs[trimmedCount - 1] == 0) {
-                trimmedCount--;
+            while ((trimmedCount > 0) && (inSelf->limbs[trimmedCount - 1] == 0)) {
+                --trimmedCount;
             }
 
             inSelf->limbCount = trimmedCount;
@@ -1221,7 +1274,7 @@ namespace Nadir::src::number::primitive::multiprecision {
         if (limbShift >= previousLimbCount) {
             shiftedOutNonZero = true;
         } else {
-            for (u32 i = 0; i < limbShift; i++) {
+            for (u32 i = 0; i < limbShift; ++i) {
                 if (inSelf->limbs[i] != 0) {
                     shiftedOutNonZero = true;
                     break;
@@ -1239,20 +1292,20 @@ namespace Nadir::src::number::primitive::multiprecision {
         if (limbShift < previousLimbCount) {
             resultLimbCount = previousLimbCount - limbShift;
             if (bitShift == 0) {
-                for (u32 i = 0; i < resultLimbCount; i++) {
+                for (u32 i = 0; i < resultLimbCount; ++i) {
                     inSelf->limbs[i] = inSelf->limbs[i + limbShift];
                 }
             } else {
-                for (u32 i = 0; i < resultLimbCount; i++) {
+                for (u32 i = 0; i < resultLimbCount; ++i) {
                     const u32 lowerPart = inSelf->limbs[i + limbShift] >> bitShift;
-                    const u32 upperPart = (i + limbShift + 1 < previousLimbCount) ? (inSelf->limbs[i + limbShift + 1] << (Internal::LIMB_BIT_COUNT - bitShift)) : 0;
+                    const u32 upperPart = ((i + limbShift + 1) < previousLimbCount) ? (inSelf->limbs[i + limbShift + 1] << (Internal::LIMB_BIT_COUNT - bitShift)) : 0;
                     inSelf->limbs[i] = lowerPart | upperPart;
                 }
             }
         }
 
-        while (resultLimbCount > 0 && inSelf->limbs[resultLimbCount - 1] == 0) {
-            resultLimbCount--;
+        while ((resultLimbCount > 0) && (inSelf->limbs[resultLimbCount - 1] == 0)) {
+            --resultLimbCount;
         }
 
         if (shiftedOutNonZero) {
@@ -1263,14 +1316,14 @@ namespace Nadir::src::number::primitive::multiprecision {
             while (addValue != 0) {
                 if (addIndex >= resultLimbCount) {
                     inSelf->limbs[addIndex] = (u32) addValue;
-                    resultLimbCount++;
+                    ++resultLimbCount;
                     break;
                 }
 
                 const u64 sum = ((u64) inSelf->limbs[addIndex]) + addValue;
                 inSelf->limbs[addIndex] = (u32) sum;
                 addValue = sum >> Internal::LIMB_BIT_COUNT;
-                addIndex++;
+                ++addIndex;
             }
         }
 
@@ -1314,7 +1367,7 @@ namespace Nadir::src::number::primitive::multiprecision {
         MACRO_ENFORCE(selfTwos);
 
         Internal::convertToTwosComplement(inSelf, selfTwos, twosLimbCount);
-        for (u32 i = 0; i < twosLimbCount; i++) {
+        for (u32 i = 0; i < twosLimbCount; ++i) {
             selfTwos[i] = ~selfTwos[i];
         }
 
@@ -1329,19 +1382,19 @@ namespace Nadir::src::number::primitive::multiprecision {
         const u32 targetBitIndex = (u32) (inIndex % ((u64) Internal::LIMB_BIT_COUNT));
 
         if (inSelf->sign >= 0) {
-            if (targetLimbIndex >= (u64) inSelf->limbCount) {
+            if (targetLimbIndex >= ((u64) inSelf->limbCount)) {
                 return false;
             }
 
-            return (((inSelf->limbs[(u32) targetLimbIndex] >> targetBitIndex) & 1U) != 0);
+            return ((inSelf->limbs[(u32) targetLimbIndex] >> targetBitIndex) & 1U) != 0;
         }
 
-        if (targetLimbIndex >= (u64) inSelf->limbCount) {
+        if (targetLimbIndex >= ((u64) inSelf->limbCount)) {
             return true;
         }
 
         u32 borrowInto = 1;
-        for (u32 i = 0; i < (u32) targetLimbIndex; i++) {
+        for (u32 i = 0; i < (u32) targetLimbIndex; ++i) {
             if (inSelf->limbs[i] != 0) {
                 borrowInto = 0;
                 break;
@@ -1351,7 +1404,7 @@ namespace Nadir::src::number::primitive::multiprecision {
         const u32 invertedLimb = ~inSelf->limbs[(u32) targetLimbIndex];
         const u32 targetLimb = invertedLimb + borrowInto;
 
-        return (((targetLimb >> targetBitIndex) & 1U) != 0);
+        return ((targetLimb >> targetBitIndex) & 1U) != 0;
     }
     auto BigInt_setBit(struct BigInt* const inSelf, const u64 inIndex) -> void {
         MACRO_ENFORCE(inSelf);
@@ -1387,13 +1440,13 @@ namespace Nadir::src::number::primitive::multiprecision {
                 }
 
                 inSelf->limbs[borrowIndex] = Internal::LIMB_ALL_ONES;
-                borrowIndex++;
+                ++borrowIndex;
             }
         }
 
         u32 resultLimbCount = inSelf->limbCount;
-        while (resultLimbCount > 0 && inSelf->limbs[resultLimbCount - 1] == 0) {
-            resultLimbCount--;
+        while ((resultLimbCount > 0) && (inSelf->limbs[resultLimbCount - 1] == 0)) {
+            --resultLimbCount;
         }
         inSelf->limbCount = resultLimbCount;
         if (resultLimbCount == 0) {
@@ -1415,8 +1468,8 @@ namespace Nadir::src::number::primitive::multiprecision {
             inSelf->limbs[(u32) targetLimbIndex64] &= ~(1U << targetBitIndex);
 
             u32 resultLimbCount = inSelf->limbCount;
-            while (resultLimbCount > 0 && inSelf->limbs[resultLimbCount - 1] == 0) {
-                resultLimbCount--;
+            while ((resultLimbCount > 0) && (inSelf->limbs[resultLimbCount - 1] == 0)) {
+                --resultLimbCount;
             }
             inSelf->limbCount = resultLimbCount;
             if (resultLimbCount == 0) {
@@ -1442,7 +1495,7 @@ namespace Nadir::src::number::primitive::multiprecision {
             const u64 sum = ((u64) inSelf->limbs[addIndex]) + addValue;
             inSelf->limbs[addIndex] = (u32) sum;
             addValue = sum >> Internal::LIMB_BIT_COUNT;
-            addIndex++;
+            ++addIndex;
         }
     }
 }

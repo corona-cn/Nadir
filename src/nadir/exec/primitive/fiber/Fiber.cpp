@@ -51,12 +51,12 @@ namespace Nadir::src::exec::primitive::fiber {
 
             namespace {
                 auto initializeThreadTable() -> void {
-                    for (u32 index = 0; index < THREAD_SHARD_COUNT; index++) {
-                        sync::primitive::lock::SpinLock_init(&(threadShards[index].lock));
-                        threadShards[index].buckets = nullptr;
-                        threadShards[index].bucketCount = 0;
-                        threadShards[index].nodeCount = 0;
-                        threadShards[index].freeList = nullptr;
+                    for (u32 i = 0; i < THREAD_SHARD_COUNT; ++i) {
+                        sync::primitive::lock::SpinLock_init(&(threadShards[i].lock));
+                        threadShards[i].buckets = nullptr;
+                        threadShards[i].bucketCount = 0;
+                        threadShards[i].nodeCount = 0;
+                        threadShards[i].freeList = nullptr;
                     }
                 }
                 auto ensureThreadTableInitialized() -> void {
@@ -69,8 +69,7 @@ namespace Nadir::src::exec::primitive::fiber {
                         return;
                     }
 
-                    while (sync::primitive::Atomic32_get(&threadTableState, sync::primitive::Atomic_MemoryOrder::ACQUIRE) != 2) {
-                    }
+                    while (sync::primitive::Atomic32_get(&threadTableState, sync::primitive::Atomic_MemoryOrder::ACQUIRE) != 2);
                 }
             }
 
@@ -127,8 +126,8 @@ namespace Nadir::src::exec::primitive::fiber {
                     MACRO_ENFORCE(newBuckets);
 
                     if (inShard->buckets) {
-                        for (u32 index = 0; index < inShard->bucketCount; index++) {
-                            struct ThreadNode* current = inShard->buckets[index];
+                        for (u32 i = 0; i < inShard->bucketCount; ++i) {
+                            struct ThreadNode* current = inShard->buckets[i];
                             while (current) {
                                 struct ThreadNode* const next = current->next;
                                 const u32 newIndex = selectBucketIndex(hashThreadId(current->threadId), inNewBucketCount);
@@ -150,7 +149,7 @@ namespace Nadir::src::exec::primitive::fiber {
                         rehashThreadShard(inShard, THREAD_SHARD_INITIAL_BUCKET_COUNT);
                         return;
                     }
-                    if (inShard->nodeCount + 1 > inShard->bucketCount) {
+                    if ((inShard->nodeCount + 1) > inShard->bucketCount) {
                         rehashThreadShard(inShard, inShard->bucketCount * 2);
                     }
                 }
@@ -212,7 +211,7 @@ namespace Nadir::src::exec::primitive::fiber {
                         const u32 bucketIndex = selectBucketIndex(hash, shard->bucketCount);
                         node->next = shard->buckets[bucketIndex];
                         shard->buckets[bucketIndex] = node;
-                        shard->nodeCount++;
+                        ++shard->nodeCount;
                     }
 
                     sync::primitive::lock::SpinLock_unlock(&(shard->lock));
@@ -243,7 +242,7 @@ namespace Nadir::src::exec::primitive::fiber {
                             *link = inNode->next;
                             inNode->next = shard->freeList;
                             shard->freeList = inNode;
-                            shard->nodeCount--;
+                            --shard->nodeCount;
 
                             inNode->current = nullptr;
                             inNode->entryCallback = nullptr;
@@ -261,25 +260,25 @@ namespace Nadir::src::exec::primitive::fiber {
 
             namespace {
                 auto readFiberState(struct Fiber* const inSelf) -> enum Fiber::State {
-                    volatile enum Fiber::State* const pointer = (volatile enum Fiber::State*) &(inSelf->state);
+                    volatile enum Fiber::State* const ptr = (volatile enum Fiber::State*) &(inSelf->state);
 
-                    return *pointer;
+                    return *ptr;
                 }
 
                 auto readNodeCurrent(struct ThreadNode* const inNode) -> struct Fiber* {
-                    struct Fiber* volatile* const pointer = (struct Fiber* volatile*) &(inNode->current);
+                    struct Fiber* volatile* const ptr = (struct Fiber* volatile*) &(inNode->current);
 
-                    return *pointer;
+                    return *ptr;
                 }
                 auto readNodeEntryCallback(struct ThreadNode* const inNode) -> Fiber::FiberEnterCallback {
-                    Fiber::FiberEnterCallback volatile* const pointer = (Fiber::FiberEnterCallback volatile*) &(inNode->entryCallback);
+                    Fiber::FiberEnterCallback volatile* const ptr = (Fiber::FiberEnterCallback volatile*) &(inNode->entryCallback);
 
-                    return *pointer;
+                    return *ptr;
                 }
                 auto readNodeEntryExternal(struct ThreadNode* const inNode) -> void* {
-                    void* volatile* const pointer = (void* volatile*) &(inNode->entryExternal);
+                    void* volatile* const ptr = (void* volatile*) &(inNode->entryExternal);
 
-                    return *pointer;
+                    return *ptr;
                 }
             }
 
@@ -346,7 +345,7 @@ namespace Nadir::src::exec::primitive::fiber {
 
                     #if defined(_M_X64) || defined(__x86_64__)
                         #if defined(_MSC_VER)
-                            MACRO_ENFORCE(stackTop - stackBegin >= 48);
+                            MACRO_ENFORCE((stackTop - stackBegin) >= 48);
 
                             *((addr*) (stackTop - 48)) = (addr) fiberTrampoline;
                             *((addr*) (stackTop - 40)) = (addr) fiberBackstop;
@@ -362,7 +361,7 @@ namespace Nadir::src::exec::primitive::fiber {
                         #endif
                     #elif defined(_M_IX86) || defined(__i386__)
                         #if defined(_MSC_VER)
-                            MACRO_ENFORCE(stackTop - stackBegin >= 8);
+                            MACRO_ENFORCE((stackTop - stackBegin) >= 8);
 
                             *((addr*) (stackTop - 8)) = (addr) fiberTrampoline;
                             *((addr*) (stackTop - 4)) = (addr) fiberBackstop;
@@ -372,7 +371,7 @@ namespace Nadir::src::exec::primitive::fiber {
                             inSelf->executionContext.stackBase = (u32) stackEnd;
                             inSelf->executionContext.stackLimit = (u32) stackBegin;
                         #else
-                            MACRO_ENFORCE(stackTop - stackBegin >= 8);
+                            MACRO_ENFORCE((stackTop - stackBegin) >= 8);
 
                             *((addr*) (stackTop - 8)) = (addr) fiberTrampoline;
                             *((addr*) (stackTop - 4)) = (addr) fiberBackstop;

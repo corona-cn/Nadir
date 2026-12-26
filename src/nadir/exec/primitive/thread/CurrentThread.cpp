@@ -42,7 +42,7 @@ namespace Nadir::src::exec::primitive::thread {
             const i64 chunk = remaining > 86400000000000LL ? 86400000000000LL : remaining;
 
             #ifdef _WIN32
-                Sleep((DWORD) (chunk / 1000000 + (chunk % 1000000 != 0 ? 1 : 0)));
+                Sleep((DWORD) ((chunk / 1000000) + (((chunk % 1000000) != 0) ? 1 : 0)));
             #else
                 struct timespec ts;
                 ts.tv_sec = (time_t) (chunk / 1000000000);

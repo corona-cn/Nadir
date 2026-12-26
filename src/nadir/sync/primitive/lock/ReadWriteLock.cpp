@@ -96,10 +96,10 @@ namespace Nadir::src::sync::primitive::lock {
                 }
 
                 if (spinCount < Internal::READ_WRITE_LOCK_SPIN_LIMIT) {
-                    spinCount++;
+                    ++spinCount;
                 } else {
                     #if defined(__wasm_atomics__) || defined(__EMSCRIPTEN_PTHREADS__)
-                        if ((current & Internal::READ_WRITE_LOCK_WRITER_BIT) != 0 || (current & Internal::READ_WRITE_LOCK_READER_MASK) == Internal::READ_WRITE_LOCK_READER_MASK) {
+                        if (((current & Internal::READ_WRITE_LOCK_WRITER_BIT) != 0) || ((current & Internal::READ_WRITE_LOCK_READER_MASK) == Internal::READ_WRITE_LOCK_READER_MASK)) {
                             __builtin_wasm_memory_atomic_wait32((int*) state, (int) current, -1);
                         }
                     #endif
@@ -176,7 +176,7 @@ namespace Nadir::src::sync::primitive::lock {
                 }
 
                 if (spinCount < Internal::READ_WRITE_LOCK_SPIN_LIMIT) {
-                    spinCount++;
+                    ++spinCount;
                 } else {
                     #if defined(__wasm_atomics__) || defined(__EMSCRIPTEN_PTHREADS__)
                         const u32 current = primitive::Atomic32_get(state, primitive::Atomic_MemoryOrder::RELAXED);

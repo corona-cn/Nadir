@@ -17,8 +17,7 @@ namespace Nadir::src::exec::primitive::fiber {
             FINISHED = 4
         };
 
-
-        typedef void (*FiberEnterCallback)(void* inExternal);
+        using FiberEnterCallback = void (*)(void* inExternal);
 
 
         enum State state;

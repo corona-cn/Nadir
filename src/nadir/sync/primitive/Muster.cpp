@@ -133,42 +133,42 @@ namespace Nadir::src::sync::primitive {
         #ifdef _WIN32
             (void) EnterSynchronizationBarrier((SYNCHRONIZATION_BARRIER*) inSelf->storage, 0);
         #elif defined(__wasm__)
-            const u32 observedGeneration = Atomic32_get(&inSelf->generation, Atomic_MemoryOrder::RELAXED);
-            const u32 previousCount = Atomic32_addret(&inSelf->arrivedCount, 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
+            const u32 observedGeneration = Atomic32_get(&(inSelf->generation), Atomic_MemoryOrder::RELAXED);
+            const u32 previousCount = Atomic32_addret(&(inSelf->arrivedCount), 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
             MACRO_ENFORCE(previousCount < inSelf->totalCount);
 
             if (previousCount + 1 == inSelf->totalCount) {
-                Atomic32_set(&inSelf->arrivedCount, 0, Atomic_MemoryOrder::RELAXED);
-                Atomic32_add(&inSelf->generation, 1, Atomic_MemoryOrder::RELEASE);
+                Atomic32_set(&(inSelf->arrivedCount), 0, Atomic_MemoryOrder::RELAXED);
+                Atomic32_add(&(inSelf->generation), 1, Atomic_MemoryOrder::RELEASE);
 
                 #if defined(__wasm_atomics__) || defined(__EMSCRIPTEN_PTHREADS__)
-                    __builtin_wasm_memory_atomic_notify((int*) &inSelf->generation, 0x7FFFFFFF);
+                    __builtin_wasm_memory_atomic_notify((int*) &(inSelf->generation), 0x7FFFFFFF);
                 #endif
 
                 return;
             }
 
             u32 spinCount = 0;
-            while (Atomic32_get(&inSelf->generation, Atomic_MemoryOrder::ACQUIRE) == observedGeneration) {
+            while (Atomic32_get(&(inSelf->generation), Atomic_MemoryOrder::ACQUIRE) == observedGeneration) {
                 if (spinCount < Internal::MUSTER_SPIN_LIMIT) {
-                    spinCount++;
+                    ++spinCount;
                 } else {
                     #if defined(__wasm_atomics__) || defined(__EMSCRIPTEN_PTHREADS__)
-                        __builtin_wasm_memory_atomic_wait32((int*) &inSelf->generation, (int) observedGeneration, -1);
+                        __builtin_wasm_memory_atomic_wait32((int*) &(inSelf->generation), (int) observedGeneration, -1);
                     #endif
                 }
             }
         #elif defined(__APPLE__) || (defined(__ANDROID__) && (__ANDROID_API__ < 24))
-            const u32 observedGeneration = Atomic32_get(&inSelf->generation, Atomic_MemoryOrder::RELAXED);
-            const u32 previousCount = Atomic32_addret(&inSelf->arrivedCount, 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
+            const u32 observedGeneration = Atomic32_get(&(inSelf->generation), Atomic_MemoryOrder::RELAXED);
+            const u32 previousCount = Atomic32_addret(&(inSelf->arrivedCount), 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
             MACRO_ENFORCE(previousCount < inSelf->totalCount);
 
             pthread_mutex_t* const mutex = (pthread_mutex_t*) inSelf->storage;
             pthread_cond_t* const cond = (pthread_cond_t*) (inSelf->storage + sizeof(pthread_mutex_t));
 
             if (previousCount + 1 == inSelf->totalCount) {
-                Atomic32_set(&inSelf->arrivedCount, 0, Atomic_MemoryOrder::RELAXED);
-                Atomic32_add(&inSelf->generation, 1, Atomic_MemoryOrder::RELEASE);
+                Atomic32_set(&(inSelf->arrivedCount), 0, Atomic_MemoryOrder::RELAXED);
+                Atomic32_add(&(inSelf->generation), 1, Atomic_MemoryOrder::RELEASE);
 
                 const int locked = pthread_mutex_lock(mutex);
                 MACRO_ENFORCE(locked == 0);
@@ -182,15 +182,15 @@ namespace Nadir::src::sync::primitive {
             }
 
             u32 spinCount = 0;
-            while (Atomic32_get(&inSelf->generation, Atomic_MemoryOrder::ACQUIRE) == observedGeneration) {
+            while (Atomic32_get(&(inSelf->generation), Atomic_MemoryOrder::ACQUIRE) == observedGeneration) {
                 if (spinCount < Internal::MUSTER_SPIN_LIMIT) {
                     Internal::applyPause();
-                    spinCount++;
+                    ++spinCount;
                 } else {
                     const int locked = pthread_mutex_lock(mutex);
                     MACRO_ENFORCE(locked == 0);
 
-                    if (Atomic32_get(&inSelf->generation, Atomic_MemoryOrder::ACQUIRE) == observedGeneration) {
+                    if (Atomic32_get(&(inSelf->generation), Atomic_MemoryOrder::ACQUIRE) == observedGeneration) {
                         const int waited = pthread_cond_wait(cond, mutex);
                         MACRO_ENFORCE(waited == 0);
                     }

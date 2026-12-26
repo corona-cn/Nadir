@@ -104,7 +104,7 @@ namespace Nadir::src::sync::primitive::lock {
                 }
 
                 if (spinCount < Internal::BLOCKING_SPIN_LIMIT) {
-                    spinCount++;
+                    ++spinCount;
                 } else {
                     #if defined(__wasm_atomics__) || defined(__EMSCRIPTEN_PTHREADS__)
                         __builtin_wasm_memory_atomic_wait32((int*) state, 1, -1);

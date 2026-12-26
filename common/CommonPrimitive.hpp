@@ -4,66 +4,50 @@
 //
 // 有符号整型
 //
-typedef int8_t
-    i8;
-typedef int16_t
-    i16;
-typedef int32_t
-    i32;
-typedef int64_t
-    i64;
+using i8 = int8_t;
+using i16 = int16_t;
+using i32 = int32_t;
+using i64 = int64_t;
 
 
 //
 // 无符号整型
 //
-typedef uint8_t
-    u8;
-typedef uint16_t
-    u16;
-typedef uint32_t
-    u32;
-typedef uint64_t
-    u64;
+using u8 = uint8_t;
+using u16 = uint16_t;
+using u32 = uint32_t;
+using u64 = uint64_t;
 
-typedef unsigned int
-    uint;
-typedef unsigned long
-    ulong;
-typedef unsigned long long
-    ull;
+using uint = unsigned int;
+using ulong = unsigned long;
+using ull = unsigned long long;
 
 
 //
 // 有符号大小整型
 //
-typedef ptrdiff_t
-    ssize;
+using ssize = ptrdiff_t;
 
 
 //
 // 无符号大小整型
 //
-typedef size_t
-    usize;
+using usize = size_t;
 
 
 //
 // 无符号地址整型
 //
-typedef uintptr_t
-    addr;
+using addr = uintptr_t;
 
 
 //
 // 有符号字符整型
 //
-typedef signed char
-    schar;
+using schar = signed char;
 
 
 //
 // 无符号字符整型
 //
-typedef unsigned char
-    uchar;
+using uchar = unsigned char;

@@ -14,7 +14,7 @@ namespace Nadir::src::sync::pattern::latch {
         inSelf->opened = inCount == 0;
         inSelf->waiterCount = 0;
 
-        primitive::Screener_init(&inSelf->screener);
+        primitive::Screener_init(&(inSelf->screener));
 
         inSelf->valid = true;
     }
@@ -25,7 +25,7 @@ namespace Nadir::src::sync::pattern::latch {
 
         inSelf->valid = false;
 
-        primitive::Screener_destroy(&inSelf->screener);
+        primitive::Screener_destroy(&(inSelf->screener));
     }
 
 
@@ -34,13 +34,13 @@ namespace Nadir::src::sync::pattern::latch {
         MACRO_ENFORCE(inSelf->valid);
 
         while (true) {
-            const u32 current = primitive::Atomic32_get(&inSelf->remainingCount, primitive::Atomic_MemoryOrder::RELAXED);
+            const u32 current = primitive::Atomic32_get(&(inSelf->remainingCount), primitive::Atomic_MemoryOrder::RELAXED);
             MACRO_ENFORCE(current > 0);
 
-            if (primitive::Atomic32_tryset(&inSelf->remainingCount, current - 1, current, primitive::Atomic_MemoryOrder::ACQUIRE_RELEASE)) {
+            if (primitive::Atomic32_tryset(&(inSelf->remainingCount), current - 1, current, primitive::Atomic_MemoryOrder::ACQUIRE_RELEASE)) {
                 if (current == 1) {
-                    primitive::AtomicBool_set(&inSelf->opened, true, primitive::Atomic_MemoryOrder::RELEASE);
-                    primitive::Screener_rescreen(&inSelf->screener);
+                    primitive::AtomicBool_set(&(inSelf->opened), true, primitive::Atomic_MemoryOrder::RELEASE);
+                    primitive::Screener_rescreen(&(inSelf->screener));
                 }
 
                 return;
@@ -51,35 +51,35 @@ namespace Nadir::src::sync::pattern::latch {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
 
-        if (primitive::AtomicBool_get(&inSelf->opened, primitive::Atomic_MemoryOrder::ACQUIRE)) {
+        if (primitive::AtomicBool_get(&(inSelf->opened), primitive::Atomic_MemoryOrder::ACQUIRE)) {
             return;
         }
 
-        primitive::Atomic64_add(&inSelf->waiterCount, 1, primitive::Atomic_MemoryOrder::ACQUIRE_RELEASE);
+        primitive::Atomic64_add(&(inSelf->waiterCount), 1, primitive::Atomic_MemoryOrder::ACQUIRE_RELEASE);
 
-        primitive::Screener_screen(&inSelf->screener, &inSelf->opened);
+        primitive::Screener_screen(&(inSelf->screener), &(inSelf->opened));
 
-        primitive::Atomic64_sub(&inSelf->waiterCount, 1, primitive::Atomic_MemoryOrder::ACQUIRE_RELEASE);
+        primitive::Atomic64_sub(&(inSelf->waiterCount), 1, primitive::Atomic_MemoryOrder::ACQUIRE_RELEASE);
     }
     auto Latch_tryWait(const struct Latch* const inSelf) -> bool {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
 
-        return primitive::AtomicBool_get(&inSelf->opened, primitive::Atomic_MemoryOrder::ACQUIRE);
+        return primitive::AtomicBool_get(&(inSelf->opened), primitive::Atomic_MemoryOrder::ACQUIRE);
     }
     auto Latch_waitFor(struct Latch* const inSelf, const struct chrono::primitive::Duration inTimeout) -> bool {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
 
-        if (primitive::AtomicBool_get(&inSelf->opened, primitive::Atomic_MemoryOrder::ACQUIRE)) {
+        if (primitive::AtomicBool_get(&(inSelf->opened), primitive::Atomic_MemoryOrder::ACQUIRE)) {
             return true;
         }
 
-        primitive::Atomic64_add(&inSelf->waiterCount, 1, primitive::Atomic_MemoryOrder::ACQUIRE_RELEASE);
+        primitive::Atomic64_add(&(inSelf->waiterCount), 1, primitive::Atomic_MemoryOrder::ACQUIRE_RELEASE);
 
-        const bool opened = primitive::Screener_screenFor(&inSelf->screener, &inSelf->opened, inTimeout);
+        const bool opened = primitive::Screener_screenFor(&(inSelf->screener), &(inSelf->opened), inTimeout);
 
-        primitive::Atomic64_sub(&inSelf->waiterCount, 1, primitive::Atomic_MemoryOrder::ACQUIRE_RELEASE);
+        primitive::Atomic64_sub(&(inSelf->waiterCount), 1, primitive::Atomic_MemoryOrder::ACQUIRE_RELEASE);
 
         return opened;
     }
@@ -87,15 +87,15 @@ namespace Nadir::src::sync::pattern::latch {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
 
-        if (primitive::AtomicBool_get(&inSelf->opened, primitive::Atomic_MemoryOrder::ACQUIRE)) {
+        if (primitive::AtomicBool_get(&(inSelf->opened), primitive::Atomic_MemoryOrder::ACQUIRE)) {
             return true;
         }
 
-        primitive::Atomic64_add(&inSelf->waiterCount, 1, primitive::Atomic_MemoryOrder::ACQUIRE_RELEASE);
+        primitive::Atomic64_add(&(inSelf->waiterCount), 1, primitive::Atomic_MemoryOrder::ACQUIRE_RELEASE);
 
-        const bool opened = primitive::Screener_screenUntil(&inSelf->screener, &inSelf->opened, inDeadline);
+        const bool opened = primitive::Screener_screenUntil(&(inSelf->screener), &(inSelf->opened), inDeadline);
 
-        primitive::Atomic64_sub(&inSelf->waiterCount, 1, primitive::Atomic_MemoryOrder::ACQUIRE_RELEASE);
+        primitive::Atomic64_sub(&(inSelf->waiterCount), 1, primitive::Atomic_MemoryOrder::ACQUIRE_RELEASE);
 
         return opened;
     }

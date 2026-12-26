@@ -75,7 +75,7 @@ namespace Nadir::src::sync::primitive {
     auto Permit_destroy(struct Permit* const inSelf) -> void {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
-        MACRO_ENFORCE(Atomic32_get(&inSelf->waiters, Atomic_MemoryOrder::ACQUIRE) == 0);
+        MACRO_ENFORCE(Atomic32_get(&(inSelf->waiters), Atomic_MemoryOrder::ACQUIRE) == 0);
 
         #ifdef _WIN32
             inSelf->valid = false;
@@ -105,9 +105,9 @@ namespace Nadir::src::sync::primitive {
         #ifdef _WIN32
             u32 spinCount = 0;
             while (true) {
-                const u32 current = Atomic32_get(&inSelf->count, Atomic_MemoryOrder::RELAXED);
+                const u32 current = Atomic32_get(&(inSelf->count), Atomic_MemoryOrder::RELAXED);
                 if (current > 0) {
-                    if (Atomic32_tryset(&inSelf->count, current - 1, current, Atomic_MemoryOrder::ACQUIRE)) {
+                    if (Atomic32_tryset(&(inSelf->count), current - 1, current, Atomic_MemoryOrder::ACQUIRE)) {
                         return;
                     }
 
@@ -115,25 +115,25 @@ namespace Nadir::src::sync::primitive {
                 }
 
                 if (spinCount < Internal::PERMIT_SPIN_LIMIT) {
-                    spinCount++;
+                    ++spinCount;
                     continue;
                 }
 
-                Atomic32_add(&inSelf->waiters, 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
+                Atomic32_add(&(inSelf->waiters), 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
 
                 u32 assumption = current;
-                WaitOnAddress((volatile VOID*) &inSelf->count, &assumption, sizeof(u32), INFINITE);
+                WaitOnAddress((volatile VOID*) &(inSelf->count), &assumption, sizeof(u32), INFINITE);
 
-                Atomic32_sub(&inSelf->waiters, 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
+                Atomic32_sub(&(inSelf->waiters), 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
 
                 spinCount = 0;
             }
         #elif defined(__linux__)
             u32 spinCount = 0;
             while (true) {
-                const u32 current = Atomic32_get(&inSelf->count, Atomic_MemoryOrder::RELAXED);
+                const u32 current = Atomic32_get(&(inSelf->count), Atomic_MemoryOrder::RELAXED);
                 if (current > 0) {
-                    if (Atomic32_tryset(&inSelf->count, current - 1, current, Atomic_MemoryOrder::ACQUIRE)) {
+                    if (Atomic32_tryset(&(inSelf->count), current - 1, current, Atomic_MemoryOrder::ACQUIRE)) {
                         return;
                     }
 
@@ -141,24 +141,24 @@ namespace Nadir::src::sync::primitive {
                 }
 
                 if (spinCount < Internal::PERMIT_SPIN_LIMIT) {
-                    spinCount++;
+                    ++spinCount;
                     continue;
                 }
 
-                Atomic32_add(&inSelf->waiters, 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
+                Atomic32_add(&(inSelf->waiters), 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
 
-                syscall(SYS_futex, &inSelf->count, FUTEX_WAIT_PRIVATE, 0, nullptr, nullptr, 0);
+                syscall(SYS_futex, &(inSelf->count), FUTEX_WAIT_PRIVATE, 0, nullptr, nullptr, 0);
 
-                Atomic32_sub(&inSelf->waiters, 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
+                Atomic32_sub(&(inSelf->waiters), 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
 
                 spinCount = 0;
             }
         #elif defined(__wasm__)
             u32 spinCount = 0;
             while (true) {
-                const u32 current = Atomic32_get(&inSelf->count, Atomic_MemoryOrder::RELAXED);
+                const u32 current = Atomic32_get(&(inSelf->count), Atomic_MemoryOrder::RELAXED);
                 if (current > 0) {
-                    if (Atomic32_tryset(&inSelf->count, current - 1, current, Atomic_MemoryOrder::ACQUIRE)) {
+                    if (Atomic32_tryset(&(inSelf->count), current - 1, current, Atomic_MemoryOrder::ACQUIRE)) {
                         return;
                     }
 
@@ -166,17 +166,17 @@ namespace Nadir::src::sync::primitive {
                 }
 
                 if (spinCount < Internal::PERMIT_SPIN_LIMIT) {
-                    spinCount++;
+                    ++spinCount;
                     continue;
                 }
 
-                Atomic32_add(&inSelf->waiters, 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
+                Atomic32_add(&(inSelf->waiters), 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
 
                 #if defined(__wasm_atomics__) || defined(__EMSCRIPTEN_PTHREADS__)
-                    __builtin_wasm_memory_atomic_wait32((int*) &inSelf->count, 0, -1);
+                    __builtin_wasm_memory_atomic_wait32((int*) &(inSelf->count), 0, -1);
                 #endif
 
-                Atomic32_sub(&inSelf->waiters, 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
+                Atomic32_sub(&(inSelf->waiters), 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
 
                 spinCount = 0;
             }
@@ -187,16 +187,16 @@ namespace Nadir::src::sync::primitive {
             const int locked = pthread_mutex_lock(mutex);
             MACRO_ENFORCE(locked == 0);
 
-            while (Atomic32_get(&inSelf->count, Atomic_MemoryOrder::ACQUIRE) == 0) {
-                Atomic32_add(&inSelf->waiters, 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
+            while (Atomic32_get(&(inSelf->count), Atomic_MemoryOrder::ACQUIRE) == 0) {
+                Atomic32_add(&(inSelf->waiters), 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
 
                 const int waited = pthread_cond_wait(cond, mutex);
                 MACRO_ENFORCE(waited == 0);
 
-                Atomic32_sub(&inSelf->waiters, 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
+                Atomic32_sub(&(inSelf->waiters), 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
             }
 
-            Atomic32_sub(&inSelf->count, 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
+            Atomic32_sub(&(inSelf->count), 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
 
             const int unlocked = pthread_mutex_unlock(mutex);
             MACRO_ENFORCE(unlocked == 0);
@@ -208,34 +208,34 @@ namespace Nadir::src::sync::primitive {
 
         #ifdef _WIN32
             while (true) {
-                const u32 current = Atomic32_get(&inSelf->count, Atomic_MemoryOrder::RELAXED);
+                const u32 current = Atomic32_get(&(inSelf->count), Atomic_MemoryOrder::RELAXED);
                 if (current == 0) {
                     return false;
                 }
 
-                if (Atomic32_tryset(&inSelf->count, current - 1, current, Atomic_MemoryOrder::ACQUIRE)) {
+                if (Atomic32_tryset(&(inSelf->count), current - 1, current, Atomic_MemoryOrder::ACQUIRE)) {
                     return true;
                 }
             }
         #elif defined(__linux__)
             while (true) {
-                const u32 current = Atomic32_get(&inSelf->count, Atomic_MemoryOrder::RELAXED);
+                const u32 current = Atomic32_get(&(inSelf->count), Atomic_MemoryOrder::RELAXED);
                 if (current == 0) {
                     return false;
                 }
 
-                if (Atomic32_tryset(&inSelf->count, current - 1, current, Atomic_MemoryOrder::ACQUIRE)) {
+                if (Atomic32_tryset(&(inSelf->count), current - 1, current, Atomic_MemoryOrder::ACQUIRE)) {
                     return true;
                 }
             }
         #elif defined(__wasm__)
             while (true) {
-                const u32 current = Atomic32_get(&inSelf->count, Atomic_MemoryOrder::RELAXED);
+                const u32 current = Atomic32_get(&(inSelf->count), Atomic_MemoryOrder::RELAXED);
                 if (current == 0) {
                     return false;
                 }
 
-                if (Atomic32_tryset(&inSelf->count, current - 1, current, Atomic_MemoryOrder::ACQUIRE)) {
+                if (Atomic32_tryset(&(inSelf->count), current - 1, current, Atomic_MemoryOrder::ACQUIRE)) {
                     return true;
                 }
             }
@@ -245,14 +245,14 @@ namespace Nadir::src::sync::primitive {
             const int locked = pthread_mutex_lock(mutex);
             MACRO_ENFORCE(locked == 0);
 
-            if (Atomic32_get(&inSelf->count, Atomic_MemoryOrder::ACQUIRE) == 0) {
+            if (Atomic32_get(&(inSelf->count), Atomic_MemoryOrder::ACQUIRE) == 0) {
                 const int unlocked = pthread_mutex_unlock(mutex);
                 MACRO_ENFORCE(unlocked == 0);
 
                 return false;
             }
 
-            Atomic32_sub(&inSelf->count, 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
+            Atomic32_sub(&(inSelf->count), 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
 
             const int unlocked = pthread_mutex_unlock(mutex);
             MACRO_ENFORCE(unlocked == 0);
@@ -269,9 +269,9 @@ namespace Nadir::src::sync::primitive {
         #ifdef _WIN32
             u32 spinCount = 0;
             while (true) {
-                const u32 current = Atomic32_get(&inSelf->count, Atomic_MemoryOrder::RELAXED);
+                const u32 current = Atomic32_get(&(inSelf->count), Atomic_MemoryOrder::RELAXED);
                 if (current > 0) {
-                    if (Atomic32_tryset(&inSelf->count, current - 1, current, Atomic_MemoryOrder::ACQUIRE)) {
+                    if (Atomic32_tryset(&(inSelf->count), current - 1, current, Atomic_MemoryOrder::ACQUIRE)) {
                         return true;
                     }
 
@@ -284,29 +284,29 @@ namespace Nadir::src::sync::primitive {
                 }
 
                 if (spinCount < Internal::PERMIT_SPIN_LIMIT) {
-                    spinCount++;
+                    ++spinCount;
                     continue;
                 }
 
                 const struct chrono::primitive::Duration remaining = chrono::primitive::MonotonicInstant_diff(deadline, now);
-                const i64 milliseconds = remaining.nanoseconds / 1000000 + (remaining.nanoseconds % 1000000 != 0 ? 1 : 0);
-                const DWORD timeout = (DWORD) (milliseconds > 0xFFFFFFFELL ? 0xFFFFFFFELL : milliseconds);
+                const i64 milliseconds = (remaining.nanoseconds / 1000000) + ((remaining.nanoseconds % 1000000 != 0) ? 1 : 0);
+                const DWORD timeout = (DWORD) ((milliseconds > 0xFFFFFFFELL) ? 0xFFFFFFFELL : milliseconds);
 
-                Atomic32_add(&inSelf->waiters, 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
+                Atomic32_add(&(inSelf->waiters), 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
 
                 u32 assumption = current;
-                WaitOnAddress((volatile VOID*) &inSelf->count, &assumption, sizeof(u32), timeout);
+                WaitOnAddress((volatile VOID*) &(inSelf->count), &assumption, sizeof(u32), timeout);
 
-                Atomic32_sub(&inSelf->waiters, 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
+                Atomic32_sub(&(inSelf->waiters), 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
 
                 spinCount = 0;
             }
         #elif defined(__linux__)
             u32 spinCount = 0;
             while (true) {
-                const u32 current = Atomic32_get(&inSelf->count, Atomic_MemoryOrder::RELAXED);
+                const u32 current = Atomic32_get(&(inSelf->count), Atomic_MemoryOrder::RELAXED);
                 if (current > 0) {
-                    if (Atomic32_tryset(&inSelf->count, current - 1, current, Atomic_MemoryOrder::ACQUIRE)) {
+                    if (Atomic32_tryset(&(inSelf->count), current - 1, current, Atomic_MemoryOrder::ACQUIRE)) {
                         return true;
                     }
 
@@ -319,7 +319,7 @@ namespace Nadir::src::sync::primitive {
                 }
 
                 if (spinCount < Internal::PERMIT_SPIN_LIMIT) {
-                    spinCount++;
+                    ++spinCount;
                     continue;
                 }
 
@@ -329,20 +329,20 @@ namespace Nadir::src::sync::primitive {
                 timeout.tv_sec = (time_t) (remaining.nanoseconds / 1000000000);
                 timeout.tv_nsec = (long) (remaining.nanoseconds % 1000000000);
 
-                Atomic32_add(&inSelf->waiters, 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
+                Atomic32_add(&(inSelf->waiters), 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
 
-                syscall(SYS_futex, &inSelf->count, FUTEX_WAIT_PRIVATE, 0, &timeout, nullptr, 0);
+                syscall(SYS_futex, &(inSelf->count), FUTEX_WAIT_PRIVATE, 0, &timeout, nullptr, 0);
 
-                Atomic32_sub(&inSelf->waiters, 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
+                Atomic32_sub(&(inSelf->waiters), 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
 
                 spinCount = 0;
             }
         #elif defined(__wasm__)
             u32 spinCount = 0;
             while (true) {
-                const u32 current = Atomic32_get(&inSelf->count, Atomic_MemoryOrder::RELAXED);
+                const u32 current = Atomic32_get(&(inSelf->count), Atomic_MemoryOrder::RELAXED);
                 if (current > 0) {
-                    if (Atomic32_tryset(&inSelf->count, current - 1, current, Atomic_MemoryOrder::ACQUIRE)) {
+                    if (Atomic32_tryset(&(inSelf->count), current - 1, current, Atomic_MemoryOrder::ACQUIRE)) {
                         return true;
                     }
 
@@ -355,19 +355,19 @@ namespace Nadir::src::sync::primitive {
                 }
 
                 if (spinCount < Internal::PERMIT_SPIN_LIMIT) {
-                    spinCount++;
+                    ++spinCount;
                     continue;
                 }
 
                 const struct chrono::primitive::Duration remaining = chrono::primitive::MonotonicInstant_diff(deadline, now);
 
-                Atomic32_add(&inSelf->waiters, 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
+                Atomic32_add(&(inSelf->waiters), 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
 
                 #if defined(__wasm_atomics__) || defined(__EMSCRIPTEN_PTHREADS__)
-                    __builtin_wasm_memory_atomic_wait32((int*) &inSelf->count, 0, (long long) remaining.nanoseconds);
+                    __builtin_wasm_memory_atomic_wait32((int*) &(inSelf->count), 0, (long long) remaining.nanoseconds);
                 #endif
 
-                Atomic32_sub(&inSelf->waiters, 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
+                Atomic32_sub(&(inSelf->waiters), 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
 
                 spinCount = 0;
             }
@@ -378,7 +378,7 @@ namespace Nadir::src::sync::primitive {
             const int locked = pthread_mutex_lock(mutex);
             MACRO_ENFORCE(locked == 0);
 
-            while (Atomic32_get(&inSelf->count, Atomic_MemoryOrder::ACQUIRE) == 0) {
+            while (Atomic32_get(&(inSelf->count), Atomic_MemoryOrder::ACQUIRE) == 0) {
                 const struct chrono::primitive::MonotonicInstant now = chrono::primitive::MonotonicInstant_now();
                 if (!chrono::primitive::MonotonicInstant_less(now, deadline)) {
                     const int unlocked = pthread_mutex_unlock(mutex);
@@ -400,14 +400,14 @@ namespace Nadir::src::sync::primitive {
                     deadlineTime.tv_nsec -= 1000000000L;
                 }
 
-                Atomic32_add(&inSelf->waiters, 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
+                Atomic32_add(&(inSelf->waiters), 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
 
                 pthread_cond_timedwait(cond, mutex, &deadlineTime);
 
-                Atomic32_sub(&inSelf->waiters, 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
+                Atomic32_sub(&(inSelf->waiters), 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
             }
 
-            Atomic32_sub(&inSelf->count, 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
+            Atomic32_sub(&(inSelf->count), 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
 
             const int unlocked = pthread_mutex_unlock(mutex);
             MACRO_ENFORCE(unlocked == 0);
@@ -432,43 +432,43 @@ namespace Nadir::src::sync::primitive {
 
         #ifdef _WIN32
             while (true) {
-                const u32 current = Atomic32_get(&inSelf->count, Atomic_MemoryOrder::RELAXED);
+                const u32 current = Atomic32_get(&(inSelf->count), Atomic_MemoryOrder::RELAXED);
                 MACRO_ENFORCE(current < inSelf->capacity);
 
-                if (Atomic32_tryset(&inSelf->count, current + 1, current, Atomic_MemoryOrder::RELEASE)) {
+                if (Atomic32_tryset(&(inSelf->count), current + 1, current, Atomic_MemoryOrder::RELEASE)) {
                     break;
                 }
             }
 
-            if (Atomic32_get(&inSelf->waiters, Atomic_MemoryOrder::RELAXED) > 0) {
-                WakeByAddressSingle((PVOID) &inSelf->count);
+            if (Atomic32_get(&(inSelf->waiters), Atomic_MemoryOrder::RELAXED) > 0) {
+                WakeByAddressSingle((PVOID) &(inSelf->count));
             }
         #elif defined(__linux__)
             while (true) {
-                const u32 current = Atomic32_get(&inSelf->count, Atomic_MemoryOrder::RELAXED);
+                const u32 current = Atomic32_get(&(inSelf->count), Atomic_MemoryOrder::RELAXED);
                 MACRO_ENFORCE(current < inSelf->capacity);
 
-                if (Atomic32_tryset(&inSelf->count, current + 1, current, Atomic_MemoryOrder::RELEASE)) {
+                if (Atomic32_tryset(&(inSelf->count), current + 1, current, Atomic_MemoryOrder::RELEASE)) {
                     break;
                 }
             }
 
-            if (Atomic32_get(&inSelf->waiters, Atomic_MemoryOrder::RELAXED) > 0) {
-                syscall(SYS_futex, &inSelf->count, FUTEX_WAKE_PRIVATE, 1, nullptr, nullptr, 0);
+            if (Atomic32_get(&(inSelf->waiters), Atomic_MemoryOrder::RELAXED) > 0) {
+                syscall(SYS_futex, &(inSelf->count), FUTEX_WAKE_PRIVATE, 1, nullptr, nullptr, 0);
             }
         #elif defined(__wasm__)
             while (true) {
-                const u32 current = Atomic32_get(&inSelf->count, Atomic_MemoryOrder::RELAXED);
+                const u32 current = Atomic32_get(&(inSelf->count), Atomic_MemoryOrder::RELAXED);
                 MACRO_ENFORCE(current < inSelf->capacity);
 
-                if (Atomic32_tryset(&inSelf->count, current + 1, current, Atomic_MemoryOrder::RELEASE)) {
+                if (Atomic32_tryset(&(inSelf->count), current + 1, current, Atomic_MemoryOrder::RELEASE)) {
                     break;
                 }
             }
 
-            if (Atomic32_get(&inSelf->waiters, Atomic_MemoryOrder::RELAXED) > 0) {
+            if (Atomic32_get(&(inSelf->waiters), Atomic_MemoryOrder::RELAXED) > 0) {
                 #if defined(__wasm_atomics__) || defined(__EMSCRIPTEN_PTHREADS__)
-                    __builtin_wasm_memory_atomic_notify((int*) &inSelf->count, 1);
+                    __builtin_wasm_memory_atomic_notify((int*) &(inSelf->count), 1);
                 #endif
             }
         #else
@@ -478,10 +478,10 @@ namespace Nadir::src::sync::primitive {
             const int locked = pthread_mutex_lock(mutex);
             MACRO_ENFORCE(locked == 0);
 
-            const u32 current = Atomic32_get(&inSelf->count, Atomic_MemoryOrder::ACQUIRE);
+            const u32 current = Atomic32_get(&(inSelf->count), Atomic_MemoryOrder::ACQUIRE);
             MACRO_ENFORCE(current < inSelf->capacity);
 
-            Atomic32_add(&inSelf->count, 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
+            Atomic32_add(&(inSelf->count), 1, Atomic_MemoryOrder::ACQUIRE_RELEASE);
 
             const int signaled = pthread_cond_signal(cond);
             MACRO_ENFORCE(signaled == 0);

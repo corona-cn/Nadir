@@ -8,12 +8,12 @@ namespace Nadir::include::sync::primitive {
     class Muster {
         public:
             explicit Muster(const u32 inCount) {
-                memset(&this->storage, 0, sizeof(this->storage));
+                memset(&(this->storage), 0, sizeof(this->storage));
 
-                src::sync::primitive::Muster_init(&this->storage, inCount);
+                src::sync::primitive::Muster_init(&(this->storage), inCount);
             }
             ~Muster() {
-                src::sync::primitive::Muster_destroy(&this->storage);
+                src::sync::primitive::Muster_destroy(&(this->storage));
             }
             Muster(const class Muster&) = delete;
             Muster(class Muster&&) = delete;
@@ -22,7 +22,7 @@ namespace Nadir::include::sync::primitive {
 
 
             auto report() -> void {
-                src::sync::primitive::Muster_report(&this->storage);
+                src::sync::primitive::Muster_report(&(this->storage));
             }
         private:
             struct src::sync::primitive::Muster storage;

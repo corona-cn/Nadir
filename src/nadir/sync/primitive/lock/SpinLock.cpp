@@ -60,7 +60,7 @@ namespace Nadir::src::sync::primitive::lock {
     auto SpinLock_destroy(struct SpinLock* const inSelf) -> void {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
-        MACRO_ENFORCE(primitive::Atomic32_get(&inSelf->state, primitive::Atomic_MemoryOrder::RELAXED) == 0);
+        MACRO_ENFORCE(primitive::Atomic32_get(&(inSelf->state), primitive::Atomic_MemoryOrder::RELAXED) == 0);
 
         inSelf->valid = false;
     }
@@ -70,21 +70,21 @@ namespace Nadir::src::sync::primitive::lock {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
 
-        if (primitive::Atomic32_tryset(&inSelf->state, 1, 0, primitive::Atomic_MemoryOrder::ACQUIRE)) {
+        if (primitive::Atomic32_tryset(&(inSelf->state), 1, 0, primitive::Atomic_MemoryOrder::ACQUIRE)) {
             return;
         }
 
         u32 spinCount = 0;
         while (true) {
-            if (primitive::Atomic32_get(&inSelf->state, primitive::Atomic_MemoryOrder::RELAXED) == 0) {
-                if (primitive::Atomic32_tryset(&inSelf->state, 1, 0, primitive::Atomic_MemoryOrder::ACQUIRE)) {
+            if (primitive::Atomic32_get(&(inSelf->state), primitive::Atomic_MemoryOrder::RELAXED) == 0) {
+                if (primitive::Atomic32_tryset(&(inSelf->state), 1, 0, primitive::Atomic_MemoryOrder::ACQUIRE)) {
                     return;
                 }
             }
 
             if (spinCount < Internal::SPIN_PAUSE_LIMIT) {
                 Internal::applyPause();
-                spinCount++;
+                ++spinCount;
             } else {
                 Internal::applyYield();
                 spinCount = 0;
@@ -94,14 +94,14 @@ namespace Nadir::src::sync::primitive::lock {
     auto SpinLock_unlock(struct SpinLock* const inSelf) -> void {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
-        MACRO_ENFORCE(primitive::Atomic32_get(&inSelf->state, primitive::Atomic_MemoryOrder::RELAXED) == 1);
+        MACRO_ENFORCE(primitive::Atomic32_get(&(inSelf->state), primitive::Atomic_MemoryOrder::RELAXED) == 1);
 
-        primitive::Atomic32_set(&inSelf->state, 0, primitive::Atomic_MemoryOrder::RELEASE);
+        primitive::Atomic32_set(&(inSelf->state), 0, primitive::Atomic_MemoryOrder::RELEASE);
     }
     auto SpinLock_tryLock(struct SpinLock* const inSelf) -> bool {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
 
-        return primitive::Atomic32_tryset(&inSelf->state, 1, 0, primitive::Atomic_MemoryOrder::ACQUIRE);
+        return primitive::Atomic32_tryset(&(inSelf->state), 1, 0, primitive::Atomic_MemoryOrder::ACQUIRE);
     }
 }

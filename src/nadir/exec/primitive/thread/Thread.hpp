@@ -3,7 +3,7 @@
 
 namespace Nadir::src::exec::primitive::thread {
     struct Thread {
-        typedef void (*ThreadEnterCallback)(void* inExternal);
+        using ThreadEnterCallback = void (*)(void* inExternal);
 
 
         bool valid;
