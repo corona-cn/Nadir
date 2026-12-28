@@ -840,7 +840,7 @@ namespace Nadir::src::number::primitive::multiprecision {
             ++digitCount;
         }
 
-        const u64 totalLen = ((u64) digitCount) + ((inSelf->sign) < 0 ? 1ULL : 0ULL);
+        const u64 totalLen = ((u64) digitCount) + ((inSelf->sign < 0) ? 1ULL : 0ULL);
         if ((totalLen > Internal::MAXIMUM_STRING_LEN) || (((u64) inCapacity) < totalLen + 1ULL)) {
             free(reversedDigits);
             free(magnitudeCopy);

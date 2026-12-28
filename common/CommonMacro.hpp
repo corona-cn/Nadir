@@ -24,8 +24,8 @@
 //
 #if defined(NDEBUG)
     #define MACRO_ENFORCE(expression) \
-        ((expression) ? (void) 0 : (abort(), (void) 0))
+        ((expression) ? ((void) 0) : (abort(), (void) 0))
 #else
     #define MACRO_ENFORCE(expression) \
-        ((expression) ? (void) 0 : (assert(expression), abort(), (void) 0))
+        ((expression) ? ((void) 0) : (assert(expression), abort(), (void) 0))
 #endif

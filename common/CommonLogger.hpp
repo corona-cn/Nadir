@@ -40,22 +40,22 @@ namespace CommonLogger {
                 break;
             }
 
-            fileIndex++;
-            rootIndex++;
+            ++fileIndex;
+            ++rootIndex;
         }
 
         if (rootIndex < rootLength) {
             return inFile;
         }
 
-        while (inFile[fileIndex] == '/' || inFile[fileIndex] == '\\') {
-            fileIndex++;
+        while ((inFile[fileIndex] == '/') || (inFile[fileIndex] == '\\')) {
+            ++fileIndex;
         }
 
         usize outIndex = 0;
-        while (inFile[fileIndex] != '\0' && outIndex < sizeof(relativePath) - 1) {
-            relativePath[outIndex++] = inFile[fileIndex] == '\\' ? '/' : inFile[fileIndex];
-            fileIndex++;
+        while ((inFile[fileIndex] != '\0') && (outIndex < sizeof(relativePath) - 1)) {
+            relativePath[outIndex++] = (inFile[fileIndex] == '\\') ? '/' : inFile[fileIndex];
+            ++fileIndex;
         }
         relativePath[outIndex] = '\0';
 
@@ -72,17 +72,17 @@ namespace CommonLogger {
 
         const int prefixLength = snprintf(buffer, sizeof(buffer), "[%s:%05d] ", relativeFile(inFile), inLine);
         if (prefixLength > 0) {
-            used = (usize) prefixLength < sizeof(buffer) ? (usize) prefixLength : sizeof(buffer) - 1;
+            used = (((usize) prefixLength) < sizeof(buffer)) ? ((usize) prefixLength) : (sizeof(buffer) - 1);
         }
 
         if (inIndented) {
-            for (u32 index = 0; index < indentLevel && used + 3 < sizeof(buffer); ++index) {
+            for (u32 index = 0; (index < indentLevel) && ((used + 3) < sizeof(buffer)); ++index) {
                 buffer[used++] = ' ';
                 buffer[used++] = ' ';
                 buffer[used++] = '|';
             }
 
-            if (indentLevel > 0 && used + 1 < sizeof(buffer)) {
+            if ((indentLevel > 0) && ((used + 1) < sizeof(buffer))) {
                 buffer[used++] = ' ';
             }
         }
@@ -94,10 +94,10 @@ namespace CommonLogger {
 
         if (messageLength > 0) {
             const usize capacity = sizeof(buffer) - used;
-            used += (usize) messageLength < capacity ? (usize) messageLength : capacity - 1;
+            used += (((usize) messageLength) < capacity) ? ((usize) messageLength) : capacity - 1;
         }
 
-        if (used < sizeof(buffer) - 1) {
+        if (used < (sizeof(buffer) - 1)) {
             buffer[used++] = '\n';
         }
 
@@ -105,21 +105,21 @@ namespace CommonLogger {
     }
 
     inline auto indentPush() -> void {
-        indentLevel++;
+        ++indentLevel;
     }
     inline auto indentPop() -> void {
         if (indentLevel > 0) {
-            indentLevel--;
+            --indentLevel;
         }
     }
 
     inline auto blockBegin(const char* const inFile, const i32 inLine, const char* const inText) -> void {
         write(inFile, inLine, true, "—————— %s ——————", inText);
-        indentLevel++;
+        ++indentLevel;
     }
     inline auto blockEnd(const char* const inFile, const i32 inLine, const char* const inText) -> void {
         if (indentLevel > 0) {
-            indentLevel--;
+            --indentLevel;
         }
 
         write(inFile, inLine, true, "—————— %s ——————", inText);

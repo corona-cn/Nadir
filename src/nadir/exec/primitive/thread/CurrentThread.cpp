@@ -39,7 +39,7 @@ namespace Nadir::src::exec::primitive::thread {
 
         i64 remaining = inDuration.nanoseconds;
         while (remaining > 0) {
-            const i64 chunk = remaining > 86400000000000LL ? 86400000000000LL : remaining;
+            const i64 chunk = (remaining > 86400000000000LL) ? 86400000000000LL : remaining;
 
             #ifdef _WIN32
                 Sleep((DWORD) ((chunk / 1000000) + (((chunk % 1000000) != 0) ? 1 : 0)));
