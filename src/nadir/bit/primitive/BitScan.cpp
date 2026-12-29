@@ -9,82 +9,79 @@ namespace Nadir::src::bit::primitive {
     namespace {
         namespace Internal {
             namespace {
-                #if defined(_MSC_VER) && !defined(__clang__)
-                    auto countLeadingZero32(const u32 inValue) -> u32 {
+                auto countLeadingZero32(const u32 inValue) -> u32 {
+                    #if defined(_MSC_VER) && !defined(__clang__)
                         ulong bitIndex = 0;
                         const uchar found = _BitScanReverse(&bitIndex, (ulong) inValue);
                         MACRO_ENFORCE(found != 0);
 
                         return 31 - ((u32) bitIndex);
-                    }
-                    auto countTrailingZero32(const u32 inValue) -> u32 {
+                    #else
+                        MACRO_ENFORCE(inValue != 0);
+
+                        return (u32) __builtin_clz((uint) inValue);
+                    #endif
+                }
+                auto countTrailingZero32(const u32 inValue) -> u32 {
+                    #if defined(_MSC_VER) && !defined(__clang__)
                         ulong bitIndex = 0;
                         const uchar found = _BitScanForward(&bitIndex, (ulong) inValue);
                         MACRO_ENFORCE(found != 0);
 
                         return (u32) bitIndex;
-                    }
-                #else
-                    auto countLeadingZero32(const u32 inValue) -> u32 {
-                        MACRO_ENFORCE(inValue != 0);
-
-                        return (u32) __builtin_clz((uint) inValue);
-                    }
-                    auto countTrailingZero32(const u32 inValue) -> u32 {
+                    #else
                         MACRO_ENFORCE(inValue != 0);
 
                         return (u32) __builtin_ctz((uint) inValue);
-                    }
-                #endif
+                    #endif
+                }
             }
 
             namespace {
-                #if defined(_MSC_VER) && !defined(__clang__)
-                    #if defined(_M_X64) || defined(_M_ARM64)
-                        auto countLeadingZero64(const u64 inValue) -> u32 {
+                auto countLeadingZero64(const u64 inValue) -> u32 {
+                    #if defined(_MSC_VER) && !defined(__clang__)
+                        #if defined(_M_X64) || defined(_M_ARM64)
                             ulong bitIndex = 0;
                             const uchar found = _BitScanReverse64(&bitIndex, inValue);
                             MACRO_ENFORCE(found != 0);
 
                             return 63 - ((u32) bitIndex);
-                        }
-                        auto countTrailingZero64(const u64 inValue) -> u32 {
-                            ulong bitIndex = 0;
-                            const uchar found = _BitScanForward64(&bitIndex, inValue);
-                            MACRO_ENFORCE(found != 0);
-
-                            return (u32) bitIndex;
-                        }
-                    #else
-                        auto countLeadingZero64(const u64 inValue) -> u32 {
+                        #else
                             const u32 high = (u32) (inValue >> 32);
                             if (high != 0) {
                                 return countLeadingZero32(high);
                             }
 
                             return 32 + countLeadingZero32((u32) inValue);
-                        }
-                        auto countTrailingZero64(const u64 inValue) -> u32 {
+                        #endif
+                    #else
+                        MACRO_ENFORCE(inValue != 0);
+
+                        return (u32) __builtin_clzll((ull) inValue);
+                    #endif
+                }
+                auto countTrailingZero64(const u64 inValue) -> u32 {
+                    #if defined(_MSC_VER) && !defined(__clang__)
+                        #if defined(_M_X64) || defined(_M_ARM64)
+                            ulong bitIndex = 0;
+                            const uchar found = _BitScanForward64(&bitIndex, inValue);
+                            MACRO_ENFORCE(found != 0);
+
+                            return (u32) bitIndex;
+                        #else
                             const u32 low = (u32) inValue;
                             if (low != 0) {
                                 return countTrailingZero32(low);
                             }
 
                             return 32 + countTrailingZero32((u32) (inValue >> 32));
-                        }
-                    #endif
-                #else
-                    auto countLeadingZero64(const u64 inValue) -> u32 {
-                        MACRO_ENFORCE(inValue != 0);
-
-                        return (u32) __builtin_clzll((ull) inValue);
-                    }
-                    auto countTrailingZero64(const u64 inValue) -> u32 {
+                        #endif
+                    #else
                         MACRO_ENFORCE(inValue != 0);
 
                         return (u32) __builtin_ctzll((ull) inValue);
-                    }
-                #endif
+                    #endif
+                }
             }
         }
     }
