@@ -397,16 +397,18 @@ namespace Nadir::test::sync::primitive::lock {
     }
 
 
-    auto ReadWriteLock_test() -> void {
-        LOGGER_INDENT_BLOCK("ReadWriteLock 测试") {
-            Internal::testLifetime();
-            Internal::testReadLock();
-            Internal::testReadUnlock();
-            Internal::testTryReadLock();
-            Internal::testWriteLock();
-            Internal::testWriteUnlock();
-            Internal::testTryWriteLock();
-            Internal::testMutualExclusion();
+    namespace ReadWriteLock {
+        auto test() -> void {
+            LOGGER_INDENT_BLOCK("ReadWriteLock 测试") {
+                Internal::testLifetime();
+                Internal::testReadLock();
+                Internal::testReadUnlock();
+                Internal::testTryReadLock();
+                Internal::testWriteLock();
+                Internal::testWriteUnlock();
+                Internal::testTryWriteLock();
+                Internal::testMutualExclusion();
+            }
         }
     }
 }

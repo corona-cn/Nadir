@@ -186,13 +186,15 @@ namespace Nadir::test::sync::primitive::lock {
     }
 
 
-    auto BlockingLock_test() -> void {
-        LOGGER_INDENT_BLOCK("BlockingLock 测试") {
-            Internal::testLifetime();
-            Internal::testLock();
-            Internal::testUnlock();
-            Internal::testTryLock();
-            Internal::testMutualExclusion();
+    namespace BlockingLock {
+        auto test() -> void {
+            LOGGER_INDENT_BLOCK("BlockingLock 测试") {
+                Internal::testLifetime();
+                Internal::testLock();
+                Internal::testUnlock();
+                Internal::testTryLock();
+                Internal::testMutualExclusion();
+            }
         }
     }
 }

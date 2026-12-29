@@ -1049,14 +1049,16 @@ namespace Nadir::test::sync::primitive {
     }
 
 
-    auto Atomic_test() -> void {
-        LOGGER_INDENT_BLOCK("Atomic 测试") {
-            Internal::testAtomic8();
-            Internal::testAtomic16();
-            Internal::testAtomic32();
-            Internal::testAtomic64();
-            Internal::testAtomicPtr();
-            Internal::testAtomicBool();
+    namespace Atomic {
+        auto test() -> void {
+            LOGGER_INDENT_BLOCK("Atomic 测试") {
+                Internal::testAtomic8();
+                Internal::testAtomic16();
+                Internal::testAtomic32();
+                Internal::testAtomic64();
+                Internal::testAtomicPtr();
+                Internal::testAtomicBool();
+            }
         }
     }
 }

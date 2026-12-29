@@ -83,13 +83,15 @@ namespace Nadir::test::chrono::primitive::clock {
     }
 
 
-    auto RealtimeClock_test() -> void {
-        LOGGER_INDENT_BLOCK("RealtimeClock 测试") {
-            Internal::testLifetime();
-            Internal::testNowns();
-            Internal::testNowus();
-            Internal::testNowms();
-            Internal::testResolutionNs();
+    namespace RealtimeClock {
+        auto test() -> void {
+            LOGGER_INDENT_BLOCK("RealtimeClock 测试") {
+                Internal::testLifetime();
+                Internal::testNowns();
+                Internal::testNowus();
+                Internal::testNowms();
+                Internal::testResolutionNs();
+            }
         }
     }
 }

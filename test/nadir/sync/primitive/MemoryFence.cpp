@@ -165,11 +165,13 @@ namespace Nadir::test::sync::primitive {
     }
 
 
-    auto MemoryFence_test() -> void {
-        LOGGER_INDENT_BLOCK("MemoryFence 测试") {
-            Internal::testLifetime();
-            Internal::testSeqcst();
-            Internal::testPairing();
+    namespace MemoryFence {
+        auto test() -> void {
+            LOGGER_INDENT_BLOCK("MemoryFence 测试") {
+                Internal::testLifetime();
+                Internal::testSeqcst();
+                Internal::testPairing();
+            }
         }
     }
 }

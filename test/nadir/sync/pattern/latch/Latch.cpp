@@ -368,14 +368,16 @@ namespace Nadir::test::sync::pattern::latch {
     }
 
 
-    auto Latch_test() -> void {
-        LOGGER_INDENT_BLOCK("Latch 测试") {
-            Internal::testLifetime();
-            Internal::testCountdown();
-            Internal::testWait();
-            Internal::testTryWait();
-            Internal::testWaitFor();
-            Internal::testWaitUntil();
+    namespace Latch {
+        auto test() -> void {
+            LOGGER_INDENT_BLOCK("Latch 测试") {
+                Internal::testLifetime();
+                Internal::testCountdown();
+                Internal::testWait();
+                Internal::testTryWait();
+                Internal::testWaitFor();
+                Internal::testWaitUntil();
+            }
         }
     }
 }

@@ -346,14 +346,16 @@ namespace Nadir::test::chrono::primitive {
     }
 
 
-    auto Duration_test() -> void {
-        LOGGER_INDENT_BLOCK("Duration 测试") {
-            Internal::testLifetime();
-            Internal::testFrom();
-            Internal::testTo();
-            Internal::testArithmetic();
-            Internal::testCompare();
-            Internal::testOperator();
+    namespace Duration {
+        auto test() -> void {
+            LOGGER_INDENT_BLOCK("Duration 测试") {
+                Internal::testLifetime();
+                Internal::testFrom();
+                Internal::testTo();
+                Internal::testArithmetic();
+                Internal::testCompare();
+                Internal::testOperator();
+            }
         }
     }
 }

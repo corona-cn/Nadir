@@ -38,9 +38,11 @@ namespace Nadir::test::exec::primitive::machine {
     }
 
 
-    auto Machine_test() -> void {
-        LOGGER_INDENT_BLOCK("Machine 测试") {
-            Internal::testLogicalProcessorCount();
+    namespace Machine {
+        auto test() -> void {
+            LOGGER_INDENT_BLOCK("Machine 测试") {
+                Internal::testLogicalProcessorCount();
+            }
         }
     }
 }

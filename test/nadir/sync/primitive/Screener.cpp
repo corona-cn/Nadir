@@ -404,13 +404,15 @@ namespace Nadir::test::sync::primitive {
     }
 
 
-    auto Screener_test() -> void {
-        LOGGER_INDENT_BLOCK("Screener 测试") {
-            Internal::testLifetime();
-            Internal::testScreen();
-            Internal::testScreenFor();
-            Internal::testScreenUntil();
-            Internal::testRescreen();
+    namespace Screener {
+        auto test() -> void {
+            LOGGER_INDENT_BLOCK("Screener 测试") {
+                Internal::testLifetime();
+                Internal::testScreen();
+                Internal::testScreenFor();
+                Internal::testScreenUntil();
+                Internal::testRescreen();
+            }
         }
     }
 }

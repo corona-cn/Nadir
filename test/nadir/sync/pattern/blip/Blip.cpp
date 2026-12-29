@@ -423,16 +423,18 @@ namespace Nadir::test::sync::pattern::blip {
     }
 
 
-    auto Blip_test() -> void {
-        LOGGER_INDENT_BLOCK("Blip 测试") {
-            Internal::testLifetime();
-            Internal::testRaise();
-            Internal::testClear();
-            Internal::testPeek();
-            Internal::testCatch();
-            Internal::testCatchFor();
-            Internal::testCatchUntil();
-            Internal::testDestroy();
+    namespace Blip {
+        auto test() -> void {
+            LOGGER_INDENT_BLOCK("Blip 测试") {
+                Internal::testLifetime();
+                Internal::testRaise();
+                Internal::testClear();
+                Internal::testPeek();
+                Internal::testCatch();
+                Internal::testCatchFor();
+                Internal::testCatchUntil();
+                Internal::testDestroy();
+            }
         }
     }
 }

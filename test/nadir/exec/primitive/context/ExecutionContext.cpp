@@ -264,9 +264,11 @@ namespace Nadir::test::exec::primitive::context {
     }
 
 
-    auto ExecutionContext_test() -> void {
-        LOGGER_INDENT_BLOCK("ExecutionContext 测试") {
-            Internal::testTransfer();
+    namespace ExecutionContext {
+        auto test() -> void {
+            LOGGER_INDENT_BLOCK("ExecutionContext 测试") {
+                Internal::testTransfer();
+            }
         }
     }
 }

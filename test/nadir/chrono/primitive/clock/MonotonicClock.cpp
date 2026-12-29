@@ -136,14 +136,16 @@ namespace Nadir::test::chrono::primitive::clock {
     }
 
 
-    auto MonotonicClock_test() -> void {
-        LOGGER_INDENT_BLOCK("MonotonicClock 测试") {
-            Internal::testLifetime();
-            Internal::testNowns();
-            Internal::testNowus();
-            Internal::testNowms();
-            Internal::testUnitConsistency();
-            Internal::testResolutionNs();
+    namespace MonotonicClock {
+        auto test() -> void {
+            LOGGER_INDENT_BLOCK("MonotonicClock 测试") {
+                Internal::testLifetime();
+                Internal::testNowns();
+                Internal::testNowus();
+                Internal::testNowms();
+                Internal::testUnitConsistency();
+                Internal::testResolutionNs();
+            }
         }
     }
 }

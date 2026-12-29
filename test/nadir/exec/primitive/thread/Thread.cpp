@@ -156,13 +156,15 @@ namespace Nadir::test::exec::primitive::thread {
     }
 
 
-    auto Thread_test() -> void {
-        LOGGER_INDENT_BLOCK("Thread 测试") {
-            Internal::testLifetime();
-            Internal::testStart();
-            Internal::testJoin();
-            Internal::testDetach();
-            Internal::testDestroy();
+    namespace Thread {
+        auto test() -> void {
+            LOGGER_INDENT_BLOCK("Thread 测试") {
+                Internal::testLifetime();
+                Internal::testStart();
+                Internal::testJoin();
+                Internal::testDetach();
+                Internal::testDestroy();
+            }
         }
     }
 }

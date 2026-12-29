@@ -2646,19 +2646,21 @@ namespace Nadir::test::number::primitive::multiprecision {
     }
 
 
-    auto BigInt_test() -> void {
-        LOGGER_INDENT_BLOCK("BigInt 测试") {
-            Internal::testLifetime();
-            Internal::testFrom();
-            Internal::testTo();
-            Internal::testString();
-            Internal::testQuery();
-            Internal::testArithmetic();
-            Internal::testDivision();
-            Internal::testShift();
-            Internal::testBitwise();
-            Internal::testBitAccess();
-            Internal::testOperator();
+    namespace BigInt {
+        auto test() -> void {
+            LOGGER_INDENT_BLOCK("BigInt 测试") {
+                Internal::testLifetime();
+                Internal::testFrom();
+                Internal::testTo();
+                Internal::testString();
+                Internal::testQuery();
+                Internal::testArithmetic();
+                Internal::testDivision();
+                Internal::testShift();
+                Internal::testBitwise();
+                Internal::testBitAccess();
+                Internal::testOperator();
+            }
         }
     }
 }

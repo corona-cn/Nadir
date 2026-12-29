@@ -377,14 +377,16 @@ namespace Nadir::test::sync::primitive {
     }
 
 
-    auto Permit_test() -> void {
-        LOGGER_INDENT_BLOCK("Permit 测试") {
-            Internal::testLifetime();
-            Internal::testTake();
-            Internal::testTryTake();
-            Internal::testTakeFor();
-            Internal::testTakeUntil();
-            Internal::testGive();
+    namespace Permit {
+        auto test() -> void {
+            LOGGER_INDENT_BLOCK("Permit 测试") {
+                Internal::testLifetime();
+                Internal::testTake();
+                Internal::testTryTake();
+                Internal::testTakeFor();
+                Internal::testTakeUntil();
+                Internal::testGive();
+            }
         }
     }
 }

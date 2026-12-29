@@ -1409,23 +1409,25 @@ namespace Nadir::test::exec::primitive::fiber {
     }
 
 
-    auto Fiber_test() -> void {
-        LOGGER_INDENT_BLOCK("Fiber 测试") {
-            Internal::testLifetime();
-            Internal::testStartSuspendResume();
-            Internal::testCurrent();
-            Internal::testStack();
-            Internal::testNested();
-            Internal::testInterleave();
-            Internal::testDirectResume();
-            Internal::testDestroySuspended();
-            Internal::testThreadAffinity();
-            Internal::testDeepSuspendResume();
-            Internal::testDeepCurrent();
-            Internal::testDeepStack();
-            Internal::testDeepDestroy();
-            Internal::testEntryReuse();
-            Internal::testConcurrentThreads();
+    namespace Fiber {
+        auto test() -> void {
+            LOGGER_INDENT_BLOCK("Fiber 测试") {
+                Internal::testLifetime();
+                Internal::testStartSuspendResume();
+                Internal::testCurrent();
+                Internal::testStack();
+                Internal::testNested();
+                Internal::testInterleave();
+                Internal::testDirectResume();
+                Internal::testDestroySuspended();
+                Internal::testThreadAffinity();
+                Internal::testDeepSuspendResume();
+                Internal::testDeepCurrent();
+                Internal::testDeepStack();
+                Internal::testDeepDestroy();
+                Internal::testEntryReuse();
+                Internal::testConcurrentThreads();
+            }
         }
     }
 }

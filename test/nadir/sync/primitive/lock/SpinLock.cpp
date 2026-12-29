@@ -185,14 +185,15 @@ namespace Nadir::test::sync::primitive::lock {
         }
     }
 
-
-    auto SpinLock_test() -> void {
-        LOGGER_INDENT_BLOCK("SpinLock 测试") {
-            Internal::testLifetime();
-            Internal::testLock();
-            Internal::testUnlock();
-            Internal::testTryLock();
-            Internal::testMutualExclusion();
+    namespace SpinLock {
+        auto test() -> void {
+            LOGGER_INDENT_BLOCK("SpinLock 测试") {
+                Internal::testLifetime();
+                Internal::testLock();
+                Internal::testUnlock();
+                Internal::testTryLock();
+                Internal::testMutualExclusion();
+            }
         }
     }
 }

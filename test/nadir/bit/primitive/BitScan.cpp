@@ -350,12 +350,14 @@ namespace Nadir::test::bit::primitive {
     }
 
 
-    auto BitScan_test() -> void {
-        LOGGER_INDENT_BLOCK("BitScan 测试") {
-            Internal::testBitScan8();
-            Internal::testBitScan16();
-            Internal::testBitScan32();
-            Internal::testBitScan64();
+    namespace BitScan {
+        auto test() -> void {
+            LOGGER_INDENT_BLOCK("BitScan 测试") {
+                Internal::testBitScan8();
+                Internal::testBitScan16();
+                Internal::testBitScan32();
+                Internal::testBitScan64();
+            }
         }
     }
 }

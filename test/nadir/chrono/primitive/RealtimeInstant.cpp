@@ -252,14 +252,16 @@ namespace Nadir::test::chrono::primitive {
     }
 
 
-    auto RealtimeInstant_test() -> void {
-        LOGGER_INDENT_BLOCK("RealtimeInstant 测试") {
-            Internal::testLifetime();
-            Internal::testNow();
-            Internal::testAddSub();
-            Internal::testDiff();
-            Internal::testCompare();
-            Internal::testOperator();
+    namespace RealtimeInstant {
+        auto test() -> void {
+            LOGGER_INDENT_BLOCK("RealtimeInstant 测试") {
+                Internal::testLifetime();
+                Internal::testNow();
+                Internal::testAddSub();
+                Internal::testDiff();
+                Internal::testCompare();
+                Internal::testOperator();
+            }
         }
     }
 }
