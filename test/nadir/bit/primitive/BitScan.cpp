@@ -68,6 +68,46 @@ namespace Nadir::test::bit::primitive {
                         LOGGER_LOG("✔ 已通过");
                     }
 
+                    LOGGER_INDENT_BLOCK("highestSetBitIndex") {
+                        if (include::bit::primitive::BitScan8::highestSetBitIndex(0x01) != 0) {
+                            LOGGER_LOG("❌ 0x01 最高置位位号为 %u，期望 0", include::bit::primitive::BitScan8::highestSetBitIndex(0x01));
+                            abort();
+                        }
+                        if (include::bit::primitive::BitScan8::highestSetBitIndex(0x80) != 7) {
+                            LOGGER_LOG("❌ 0x80 最高置位位号为 %u，期望 7", include::bit::primitive::BitScan8::highestSetBitIndex(0x80));
+                            abort();
+                        }
+                        if (include::bit::primitive::BitScan8::highestSetBitIndex(0x53) != 6) {
+                            LOGGER_LOG("❌ 0x53 最高置位位号为 %u，期望 6", include::bit::primitive::BitScan8::highestSetBitIndex(0x53));
+                            abort();
+                        }
+                        if (include::bit::primitive::BitScan8::highestSetBitIndex(0xFF) != 7) {
+                            LOGGER_LOG("❌ 0xFF 最高置位位号为 %u，期望 7", include::bit::primitive::BitScan8::highestSetBitIndex(0xFF));
+                            abort();
+                        }
+                        LOGGER_LOG("✔ 已通过");
+                    }
+
+                    LOGGER_INDENT_BLOCK("lowestSetBitIndex") {
+                        if (include::bit::primitive::BitScan8::lowestSetBitIndex(0x01) != 0) {
+                            LOGGER_LOG("❌ 0x01 最低置位位号为 %u，期望 0", include::bit::primitive::BitScan8::lowestSetBitIndex(0x01));
+                            abort();
+                        }
+                        if (include::bit::primitive::BitScan8::lowestSetBitIndex(0x80) != 7) {
+                            LOGGER_LOG("❌ 0x80 最低置位位号为 %u，期望 7", include::bit::primitive::BitScan8::lowestSetBitIndex(0x80));
+                            abort();
+                        }
+                        if (include::bit::primitive::BitScan8::lowestSetBitIndex(0x53) != 0) {
+                            LOGGER_LOG("❌ 0x53 最低置位位号为 %u，期望 0", include::bit::primitive::BitScan8::lowestSetBitIndex(0x53));
+                            abort();
+                        }
+                        if (include::bit::primitive::BitScan8::lowestSetBitIndex(0x08) != 3) {
+                            LOGGER_LOG("❌ 0x08 最低置位位号为 %u，期望 3", include::bit::primitive::BitScan8::lowestSetBitIndex(0x08));
+                            abort();
+                        }
+                        LOGGER_LOG("✔ 已通过");
+                    }
+
                     LOGGER_INDENT_BLOCK("全范围校验") {
                         for (u32 value = 1; value <= 0xFF; ++value) {
                             const u32 leading = include::bit::primitive::BitScan8::leadingZeroCount((u8) value);
@@ -164,6 +204,54 @@ namespace Nadir::test::bit::primitive {
                         }
                         if (include::bit::primitive::BitScan16::significantBitCount(0xFFFF) != 16) {
                             LOGGER_LOG("❌ 0xFFFF 有效位宽为 %u，期望 16", include::bit::primitive::BitScan16::significantBitCount(0xFFFF));
+                            abort();
+                        }
+                        LOGGER_LOG("✔ 已通过");
+                    }
+
+                    LOGGER_INDENT_BLOCK("highestSetBitIndex") {
+                        if (include::bit::primitive::BitScan16::highestSetBitIndex(0x0001) != 0) {
+                            LOGGER_LOG("❌ 0x0001 最高置位位号为 %u，期望 0", include::bit::primitive::BitScan16::highestSetBitIndex(0x0001));
+                            abort();
+                        }
+                        if (include::bit::primitive::BitScan16::highestSetBitIndex(0x8000) != 15) {
+                            LOGGER_LOG("❌ 0x8000 最高置位位号为 %u，期望 15", include::bit::primitive::BitScan16::highestSetBitIndex(0x8000));
+                            abort();
+                        }
+                        if (include::bit::primitive::BitScan16::highestSetBitIndex(0x00F0) != 7) {
+                            LOGGER_LOG("❌ 0x00F0 最高置位位号为 %u，期望 7", include::bit::primitive::BitScan16::highestSetBitIndex(0x00F0));
+                            abort();
+                        }
+                        if (include::bit::primitive::BitScan16::highestSetBitIndex(0x1234) != 12) {
+                            LOGGER_LOG("❌ 0x1234 最高置位位号为 %u，期望 12", include::bit::primitive::BitScan16::highestSetBitIndex(0x1234));
+                            abort();
+                        }
+                        if (include::bit::primitive::BitScan16::highestSetBitIndex(0xFFFF) != 15) {
+                            LOGGER_LOG("❌ 0xFFFF 最高置位位号为 %u，期望 15", include::bit::primitive::BitScan16::highestSetBitIndex(0xFFFF));
+                            abort();
+                        }
+                        LOGGER_LOG("✔ 已通过");
+                    }
+
+                    LOGGER_INDENT_BLOCK("lowestSetBitIndex") {
+                        if (include::bit::primitive::BitScan16::lowestSetBitIndex(0x0001) != 0) {
+                            LOGGER_LOG("❌ 0x0001 最低置位位号为 %u，期望 0", include::bit::primitive::BitScan16::lowestSetBitIndex(0x0001));
+                            abort();
+                        }
+                        if (include::bit::primitive::BitScan16::lowestSetBitIndex(0x8000) != 15) {
+                            LOGGER_LOG("❌ 0x8000 最低置位位号为 %u，期望 15", include::bit::primitive::BitScan16::lowestSetBitIndex(0x8000));
+                            abort();
+                        }
+                        if (include::bit::primitive::BitScan16::lowestSetBitIndex(0x00F0) != 4) {
+                            LOGGER_LOG("❌ 0x00F0 最低置位位号为 %u，期望 4", include::bit::primitive::BitScan16::lowestSetBitIndex(0x00F0));
+                            abort();
+                        }
+                        if (include::bit::primitive::BitScan16::lowestSetBitIndex(0x1234) != 2) {
+                            LOGGER_LOG("❌ 0x1234 最低置位位号为 %u，期望 2", include::bit::primitive::BitScan16::lowestSetBitIndex(0x1234));
+                            abort();
+                        }
+                        if (include::bit::primitive::BitScan16::lowestSetBitIndex(0xFFFF) != 0) {
+                            LOGGER_LOG("❌ 0xFFFF 最低置位位号为 %u，期望 0", include::bit::primitive::BitScan16::lowestSetBitIndex(0xFFFF));
                             abort();
                         }
                         LOGGER_LOG("✔ 已通过");
@@ -269,6 +357,54 @@ namespace Nadir::test::bit::primitive {
                         }
                         LOGGER_LOG("✔ 已通过");
                     }
+
+                    LOGGER_INDENT_BLOCK("highestSetBitIndex") {
+                        if (include::bit::primitive::BitScan32::highestSetBitIndex(0x00000001U) != 0) {
+                            LOGGER_LOG("❌ 0x00000001 最高置位位号为 %u，期望 0", include::bit::primitive::BitScan32::highestSetBitIndex(0x00000001U));
+                            abort();
+                        }
+                        if (include::bit::primitive::BitScan32::highestSetBitIndex(0x80000000U) != 31) {
+                            LOGGER_LOG("❌ 0x80000000 最高置位位号为 %u，期望 31", include::bit::primitive::BitScan32::highestSetBitIndex(0x80000000U));
+                            abort();
+                        }
+                        if (include::bit::primitive::BitScan32::highestSetBitIndex(0x00010000U) != 16) {
+                            LOGGER_LOG("❌ 0x00010000 最高置位位号为 %u，期望 16", include::bit::primitive::BitScan32::highestSetBitIndex(0x00010000U));
+                            abort();
+                        }
+                        if (include::bit::primitive::BitScan32::highestSetBitIndex(0x00000053U) != 6) {
+                            LOGGER_LOG("❌ 0x00000053 最高置位位号为 %u，期望 6", include::bit::primitive::BitScan32::highestSetBitIndex(0x00000053U));
+                            abort();
+                        }
+                        if (include::bit::primitive::BitScan32::highestSetBitIndex(0xFFFFFFFFU) != 31) {
+                            LOGGER_LOG("❌ 0xFFFFFFFF 最高置位位号为 %u，期望 31", include::bit::primitive::BitScan32::highestSetBitIndex(0xFFFFFFFFU));
+                            abort();
+                        }
+                        LOGGER_LOG("✔ 已通过");
+                    }
+
+                    LOGGER_INDENT_BLOCK("lowestSetBitIndex") {
+                        if (include::bit::primitive::BitScan32::lowestSetBitIndex(0x00000001U) != 0) {
+                            LOGGER_LOG("❌ 0x00000001 最低置位位号为 %u，期望 0", include::bit::primitive::BitScan32::lowestSetBitIndex(0x00000001U));
+                            abort();
+                        }
+                        if (include::bit::primitive::BitScan32::lowestSetBitIndex(0x80000000U) != 31) {
+                            LOGGER_LOG("❌ 0x80000000 最低置位位号为 %u，期望 31", include::bit::primitive::BitScan32::lowestSetBitIndex(0x80000000U));
+                            abort();
+                        }
+                        if (include::bit::primitive::BitScan32::lowestSetBitIndex(0x00010000U) != 16) {
+                            LOGGER_LOG("❌ 0x00010000 最低置位位号为 %u，期望 16", include::bit::primitive::BitScan32::lowestSetBitIndex(0x00010000U));
+                            abort();
+                        }
+                        if (include::bit::primitive::BitScan32::lowestSetBitIndex(0x00000053U) != 0) {
+                            LOGGER_LOG("❌ 0x00000053 最低置位位号为 %u，期望 0", include::bit::primitive::BitScan32::lowestSetBitIndex(0x00000053U));
+                            abort();
+                        }
+                        if (include::bit::primitive::BitScan32::lowestSetBitIndex(0xFFFFFFFFU) != 0) {
+                            LOGGER_LOG("❌ 0xFFFFFFFF 最低置位位号为 %u，期望 0", include::bit::primitive::BitScan32::lowestSetBitIndex(0xFFFFFFFFU));
+                            abort();
+                        }
+                        LOGGER_LOG("✔ 已通过");
+                    }
                 }
             }
             auto testBitScan64() -> void {
@@ -340,6 +476,54 @@ namespace Nadir::test::bit::primitive {
                         }
                         if (include::bit::primitive::BitScan64::significantBitCount(0xFFFFFFFFFFFFFFFFULL) != 64) {
                             LOGGER_LOG("❌ 0xFFFFFFFFFFFFFFFF 有效位宽为 %u，期望 64", include::bit::primitive::BitScan64::significantBitCount(0xFFFFFFFFFFFFFFFFULL));
+                            abort();
+                        }
+                        LOGGER_LOG("✔ 已通过");
+                    }
+
+                    LOGGER_INDENT_BLOCK("highestSetBitIndex") {
+                        if (include::bit::primitive::BitScan64::highestSetBitIndex(0x0000000000000001ULL) != 0) {
+                            LOGGER_LOG("❌ 0x0000000000000001 最高置位位号为 %u，期望 0", include::bit::primitive::BitScan64::highestSetBitIndex(0x0000000000000001ULL));
+                            abort();
+                        }
+                        if (include::bit::primitive::BitScan64::highestSetBitIndex(0x8000000000000000ULL) != 63) {
+                            LOGGER_LOG("❌ 0x8000000000000000 最高置位位号为 %u，期望 63", include::bit::primitive::BitScan64::highestSetBitIndex(0x8000000000000000ULL));
+                            abort();
+                        }
+                        if (include::bit::primitive::BitScan64::highestSetBitIndex(0x0000000100000000ULL) != 32) {
+                            LOGGER_LOG("❌ 0x0000000100000000 最高置位位号为 %u，期望 32", include::bit::primitive::BitScan64::highestSetBitIndex(0x0000000100000000ULL));
+                            abort();
+                        }
+                        if (include::bit::primitive::BitScan64::highestSetBitIndex(0x0000000000000053ULL) != 6) {
+                            LOGGER_LOG("❌ 0x0000000000000053 最高置位位号为 %u，期望 6", include::bit::primitive::BitScan64::highestSetBitIndex(0x0000000000000053ULL));
+                            abort();
+                        }
+                        if (include::bit::primitive::BitScan64::highestSetBitIndex(0xFFFFFFFFFFFFFFFFULL) != 63) {
+                            LOGGER_LOG("❌ 0xFFFFFFFFFFFFFFFF 最高置位位号为 %u，期望 63", include::bit::primitive::BitScan64::highestSetBitIndex(0xFFFFFFFFFFFFFFFFULL));
+                            abort();
+                        }
+                        LOGGER_LOG("✔ 已通过");
+                    }
+
+                    LOGGER_INDENT_BLOCK("lowestSetBitIndex") {
+                        if (include::bit::primitive::BitScan64::lowestSetBitIndex(0x0000000000000001ULL) != 0) {
+                            LOGGER_LOG("❌ 0x0000000000000001 最低置位位号为 %u，期望 0", include::bit::primitive::BitScan64::lowestSetBitIndex(0x0000000000000001ULL));
+                            abort();
+                        }
+                        if (include::bit::primitive::BitScan64::lowestSetBitIndex(0x8000000000000000ULL) != 63) {
+                            LOGGER_LOG("❌ 0x8000000000000000 最低置位位号为 %u，期望 63", include::bit::primitive::BitScan64::lowestSetBitIndex(0x8000000000000000ULL));
+                            abort();
+                        }
+                        if (include::bit::primitive::BitScan64::lowestSetBitIndex(0x0000000100000000ULL) != 32) {
+                            LOGGER_LOG("❌ 0x0000000100000000 最低置位位号为 %u，期望 32", include::bit::primitive::BitScan64::lowestSetBitIndex(0x0000000100000000ULL));
+                            abort();
+                        }
+                        if (include::bit::primitive::BitScan64::lowestSetBitIndex(0x0000000000000053ULL) != 0) {
+                            LOGGER_LOG("❌ 0x0000000000000053 最低置位位号为 %u，期望 0", include::bit::primitive::BitScan64::lowestSetBitIndex(0x0000000000000053ULL));
+                            abort();
+                        }
+                        if (include::bit::primitive::BitScan64::lowestSetBitIndex(0xFFFFFFFFFFFFFFFFULL) != 0) {
+                            LOGGER_LOG("❌ 0xFFFFFFFFFFFFFFFF 最低置位位号为 %u，期望 0", include::bit::primitive::BitScan64::lowestSetBitIndex(0xFFFFFFFFFFFFFFFFULL));
                             abort();
                         }
                         LOGGER_LOG("✔ 已通过");

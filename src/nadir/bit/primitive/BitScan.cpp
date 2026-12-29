@@ -101,10 +101,22 @@ namespace Nadir::src::bit::primitive {
 
             return Internal::countTrailingZero32((u32) inValue);
         }
+
         auto significantBitCount(const u8 inValue) -> u32 {
             MACRO_ENFORCE(inValue != 0);
 
             return 32 - Internal::countLeadingZero32((u32) inValue);
+        }
+
+        auto highestSetBitIndex(const u8 inValue) -> u32 {
+            MACRO_ENFORCE(inValue != 0);
+
+            return 31 - Internal::countLeadingZero32((u32) inValue);
+        }
+        auto lowestSetBitIndex(const u8 inValue) -> u32 {
+            MACRO_ENFORCE(inValue != 0);
+
+            return Internal::countTrailingZero32((u32) inValue);
         }
     }
 
@@ -119,11 +131,24 @@ namespace Nadir::src::bit::primitive {
 
             return Internal::countTrailingZero32((u32) inValue);
         }
+
         auto significantBitCount(const u16 inValue) -> u32 {
             MACRO_ENFORCE(inValue != 0);
 
             return 32 - Internal::countLeadingZero32((u32) inValue);
         }
+
+        auto highestSetBitIndex(const u16 inValue) -> u32 {
+            MACRO_ENFORCE(inValue != 0);
+
+            return 31 - Internal::countLeadingZero32((u32) inValue);
+        }
+        auto lowestSetBitIndex(const u16 inValue) -> u32 {
+            MACRO_ENFORCE(inValue != 0);
+
+            return Internal::countTrailingZero32((u32) inValue);
+        }
+
     }
 
     namespace BitScan32 {
@@ -137,11 +162,24 @@ namespace Nadir::src::bit::primitive {
 
             return Internal::countTrailingZero32(inValue);
         }
+
         auto significantBitCount(const u32 inValue) -> u32 {
             MACRO_ENFORCE(inValue != 0);
 
             return 32 - Internal::countLeadingZero32(inValue);
         }
+
+        auto highestSetBitIndex(const u32 inValue) -> u32 {
+            MACRO_ENFORCE(inValue != 0);
+
+            return 31 - Internal::countLeadingZero32(inValue);
+        }
+        auto lowestSetBitIndex(const u32 inValue) -> u32 {
+            MACRO_ENFORCE(inValue != 0);
+
+            return Internal::countTrailingZero32(inValue);
+        }
+
     }
 
     namespace BitScan64 {
@@ -155,10 +193,22 @@ namespace Nadir::src::bit::primitive {
 
             return Internal::countTrailingZero64(inValue);
         }
+
         auto significantBitCount(const u64 inValue) -> u32 {
             MACRO_ENFORCE(inValue != 0);
 
             return 64 - Internal::countLeadingZero64(inValue);
+        }
+
+        auto highestSetBitIndex(const u64 inValue) -> u32 {
+            MACRO_ENFORCE(inValue != 0);
+
+            return 63 - Internal::countLeadingZero64(inValue);
+        }
+        auto lowestSetBitIndex(const u64 inValue) -> u32 {
+            MACRO_ENFORCE(inValue != 0);
+
+            return Internal::countTrailingZero64(inValue);
         }
     }
 }

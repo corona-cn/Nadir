@@ -7,6 +7,9 @@ namespace Nadir::src::bit::primitive {
         auto trailingZeroCount(const u8 inValue) -> u32;
 
         auto significantBitCount(const u8 inValue) -> u32;
+
+        auto highestSetBitIndex(const u8 inValue) -> u32;
+        auto lowestSetBitIndex(const u8 inValue) -> u32;
     }
 
     namespace BitScan16 {
@@ -14,6 +17,9 @@ namespace Nadir::src::bit::primitive {
         auto trailingZeroCount(const u16 inValue) -> u32;
 
         auto significantBitCount(const u16 inValue) -> u32;
+
+        auto highestSetBitIndex(const u16 inValue) -> u32;
+        auto lowestSetBitIndex(const u16 inValue) -> u32;
     }
 
     namespace BitScan32 {
@@ -21,6 +27,9 @@ namespace Nadir::src::bit::primitive {
         auto trailingZeroCount(const u32 inValue) -> u32;
 
         auto significantBitCount(const u32 inValue) -> u32;
+
+        auto highestSetBitIndex(const u32 inValue) -> u32;
+        auto lowestSetBitIndex(const u32 inValue) -> u32;
     }
 
     namespace BitScan64 {
@@ -28,5 +37,8 @@ namespace Nadir::src::bit::primitive {
         auto trailingZeroCount(const u64 inValue) -> u32;
 
         auto significantBitCount(const u64 inValue) -> u32;
+
+        auto highestSetBitIndex(const u64 inValue) -> u32;
+        auto lowestSetBitIndex(const u64 inValue) -> u32;
     }
 }
