@@ -34,6 +34,8 @@ namespace Nadir::test::exec::primitive::context { auto ExecutionContext_test() -
 
 namespace Nadir::test::exec::primitive::fiber { auto Fiber_test() -> void; }
 
+namespace Nadir::test::bit::primitive { auto BitScan_test() -> void; }
+
 
 int main(void) {
     SetConsoleOutputCP(CP_UTF8);

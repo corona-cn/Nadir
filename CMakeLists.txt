@@ -294,6 +294,7 @@ if(PROJECT_IS_TOP_LEVEL)
 		include/nadir/exec/primitive/context/ExecutionContext.hpp
 		test/nadir/exec/primitive/context/ExecutionContext.cpp
 		include/nadir/bit/primitive/BitScan.hpp
+		test/nadir/bit/primitive/BitScan.cpp
 	)
 
 	# 项目测试目标平台 #
@@ -387,7 +388,6 @@ if(PROJECT_IS_TOP_LEVEL)
 		include/nadir/number/primitive/multiprecision/BigInt.hpp
 		include/nadir/exec/primitive/context/ExecutionContext.hpp
 		include/nadir/bit/primitive/BitScan.hpp
-		test/nadir/bit/primitive/BitScan.cpp
 	)
 
 	# 项目基准目标平台 #
