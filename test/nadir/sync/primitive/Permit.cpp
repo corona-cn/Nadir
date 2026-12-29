@@ -21,9 +21,9 @@ namespace Nadir::test::sync::primitive {
                 auto takeThread(void* inExternal) -> void {
                     auto* const context = (TakeContext*) inExternal;
 
-                    AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic::MemoryOrder::RELEASE);
                     context->permit->take();
-                    AtomicBool::set(&context->returned, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->returned, true, src::sync::primitive::Atomic::MemoryOrder::RELEASE);
                 }
             }
 
@@ -38,7 +38,7 @@ namespace Nadir::test::sync::primitive {
                 auto takeForThread(void* inExternal) -> void {
                     auto* const context = (TakeForContext*) inExternal;
 
-                    AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic::MemoryOrder::RELEASE);
                     context->result = context->permit->takeFor(context->timeout);
                 }
             }
@@ -54,7 +54,7 @@ namespace Nadir::test::sync::primitive {
                 auto takeUntilThread(void* inExternal) -> void {
                     auto* const context = (TakeUntilContext*) inExternal;
 
-                    AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic::MemoryOrder::RELEASE);
                     context->result = context->permit->takeUntil(context->deadline);
                 }
             }
@@ -104,14 +104,14 @@ namespace Nadir::test::sync::primitive {
                         Thread worker;
                         worker.start(&takeThread, &context);
 
-                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             include::exec::primitive::thread::CurrentThread::yield();
                         }
                         LOGGER_LOG("worker 已进入 take");
 
                         include::exec::primitive::thread::CurrentThread::sleepFor(Duration::fromms(10));
 
-                        if (AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        if (AtomicBool::get(&context.returned, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ available 仍为 0，worker 却已返回");
                             abort();
                         }
@@ -122,7 +122,7 @@ namespace Nadir::test::sync::primitive {
 
                         worker.join();
 
-                        if (!AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        if (!AtomicBool::get(&context.returned, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ give 之后 worker 未返回");
                             abort();
                         }
@@ -145,7 +145,7 @@ namespace Nadir::test::sync::primitive {
                         }
 
                         for (u32 index = 0; index < count; index++) {
-                            while (!AtomicBool::get(&contexts[index].entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                            while (!AtomicBool::get(&contexts[index].entered, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                                 include::exec::primitive::thread::CurrentThread::yield();
                             }
                         }
@@ -160,7 +160,7 @@ namespace Nadir::test::sync::primitive {
 
                         u32 returned = 0;
                         for (u32 index = 0; index < count; index++) {
-                            if (AtomicBool::get(&contexts[index].returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                            if (AtomicBool::get(&contexts[index].returned, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                                 returned++;
                             }
                         }
@@ -179,7 +179,7 @@ namespace Nadir::test::sync::primitive {
                         }
 
                         for (u32 index = 0; index < count; index++) {
-                            if (!AtomicBool::get(&contexts[index].returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                            if (!AtomicBool::get(&contexts[index].returned, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                                 LOGGER_LOG("❌ 等待者 %u 未返回", index);
                                 abort();
                             }
@@ -278,7 +278,7 @@ namespace Nadir::test::sync::primitive {
                         Thread worker;
                         worker.start(&takeForThread, &context);
 
-                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             include::exec::primitive::thread::CurrentThread::yield();
                         }
                         LOGGER_LOG("worker 已进入 takefor");
@@ -336,7 +336,7 @@ namespace Nadir::test::sync::primitive {
                         Thread worker;
                         worker.start(&takeUntilThread, &context);
 
-                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             include::exec::primitive::thread::CurrentThread::yield();
                         }
                         LOGGER_LOG("worker 已进入 takeuntil");

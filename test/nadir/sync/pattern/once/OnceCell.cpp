@@ -22,9 +22,9 @@ namespace Nadir::test::sync::pattern::once {
                 auto occupyThread(void* inExternal) -> void {
                     auto* const context = (OccupyContext*) inExternal;
 
-                    AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic::MemoryOrder::RELEASE);
                     context->occupied = context->cell->occupy();
-                    AtomicBool::set(&context->returned, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->returned, true, src::sync::primitive::Atomic::MemoryOrder::RELEASE);
                 }
             }
 
@@ -92,14 +92,14 @@ namespace Nadir::test::sync::pattern::once {
                         Thread worker;
                         worker.start(&occupyThread, &context);
 
-                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             include::exec::primitive::thread::CurrentThread::yield();
                         }
                         LOGGER_LOG("worker 已进入 occupy");
 
                         include::exec::primitive::thread::CurrentThread::sleepFor(Duration::fromms(10));
 
-                        if (AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        if (AtomicBool::get(&context.returned, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 已 OCCUPIED 时 worker 却已返回");
                             abort();
                         }

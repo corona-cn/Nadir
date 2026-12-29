@@ -20,9 +20,9 @@ namespace Nadir::test::sync::primitive::lock {
                 auto blockThread(void* inExternal) -> void {
                     auto* const context = (BlockContext*) inExternal;
 
-                    AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic::MemoryOrder::RELEASE);
                     context->lock->lock();
-                    AtomicBool::set(&context->returned, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->returned, true, src::sync::primitive::Atomic::MemoryOrder::RELEASE);
                     context->lock->unlock();
                 }
             }
@@ -79,14 +79,14 @@ namespace Nadir::test::sync::primitive::lock {
                         Thread worker;
                         worker.start(&blockThread, &context);
 
-                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             include::exec::primitive::thread::CurrentThread::yield();
                         }
                         LOGGER_LOG("worker 已调用 lock");
 
                         include::exec::primitive::thread::CurrentThread::sleepFor(Duration::fromms(10));
 
-                        if (AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        if (AtomicBool::get(&context.returned, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 主线程仍持有时 worker 却已获得");
                             abort();
                         }
@@ -97,7 +97,7 @@ namespace Nadir::test::sync::primitive::lock {
 
                         worker.join();
 
-                        if (!AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        if (!AtomicBool::get(&context.returned, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 释放后 worker 仍未获得");
                             abort();
                         }

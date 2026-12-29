@@ -24,12 +24,12 @@ namespace Nadir::src::sync::pattern::blip {
 
         inSelf->valid = false;
 
-        primitive::AtomicBool_set(&(inSelf->closed), true, primitive::Atomic_MemoryOrder::RELEASE);
-        primitive::AtomicBool_set(&(inSelf->pending), true, primitive::Atomic_MemoryOrder::RELEASE);
+        primitive::AtomicBool::set(&(inSelf->closed), true, primitive::Atomic::MemoryOrder::RELEASE);
+        primitive::AtomicBool::set(&(inSelf->pending), true, primitive::Atomic::MemoryOrder::RELEASE);
         primitive::Screener_rescreen(&(inSelf->screener));
 
-        while (primitive::Atomic64_get(&(inSelf->waiterCount), primitive::Atomic_MemoryOrder::ACQUIRE) > 0) {
-            exec::primitive::thread::CurrentThread_yield();
+        while (primitive::Atomic64::get(&(inSelf->waiterCount), primitive::Atomic::MemoryOrder::ACQUIRE) > 0) {
+            exec::primitive::thread::CurrentThread::yield();
         }
 
         primitive::Screener_destroy(&(inSelf->screener));
@@ -40,7 +40,7 @@ namespace Nadir::src::sync::pattern::blip {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
 
-        if (!primitive::AtomicBool_tryset(&(inSelf->pending), true, false, primitive::Atomic_MemoryOrder::RELEASE)) {
+        if (!primitive::AtomicBool::tryset(&(inSelf->pending), true, false, primitive::Atomic::MemoryOrder::RELEASE)) {
             return false;
         }
 
@@ -52,37 +52,37 @@ namespace Nadir::src::sync::pattern::blip {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
 
-        return primitive::AtomicBool_tryset(&(inSelf->pending), false, true, primitive::Atomic_MemoryOrder::ACQUIRE_RELEASE);
+        return primitive::AtomicBool::tryset(&(inSelf->pending), false, true, primitive::Atomic::MemoryOrder::ACQUIRE_RELEASE);
     }
 
     auto Blip_peek(const struct Blip* const inSelf) -> bool {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
 
-        return primitive::AtomicBool_get(&(inSelf->pending), primitive::Atomic_MemoryOrder::ACQUIRE);
+        return primitive::AtomicBool::get(&(inSelf->pending), primitive::Atomic::MemoryOrder::ACQUIRE);
     }
     auto Blip_catch(struct Blip* const inSelf) -> bool {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
 
-        primitive::Atomic64_add(&(inSelf->waiterCount), 1, primitive::Atomic_MemoryOrder::ACQUIRE_RELEASE);
+        primitive::Atomic64::add(&(inSelf->waiterCount), 1, primitive::Atomic::MemoryOrder::ACQUIRE_RELEASE);
 
         bool caught = false;
 
         while (true) {
             primitive::Screener_screen(&(inSelf->screener), &(inSelf->pending));
 
-            if (primitive::AtomicBool_get(&(inSelf->closed), primitive::Atomic_MemoryOrder::ACQUIRE)) {
+            if (primitive::AtomicBool::get(&(inSelf->closed), primitive::Atomic::MemoryOrder::ACQUIRE)) {
                 break;
             }
 
-            if (primitive::AtomicBool_tryset(&(inSelf->pending), false, true, primitive::Atomic_MemoryOrder::ACQUIRE_RELEASE)) {
+            if (primitive::AtomicBool::tryset(&(inSelf->pending), false, true, primitive::Atomic::MemoryOrder::ACQUIRE_RELEASE)) {
                 caught = true;
                 break;
             }
         }
 
-        primitive::Atomic64_sub(&(inSelf->waiterCount), 1, primitive::Atomic_MemoryOrder::ACQUIRE_RELEASE);
+        primitive::Atomic64::sub(&(inSelf->waiterCount), 1, primitive::Atomic::MemoryOrder::ACQUIRE_RELEASE);
 
         return caught;
     }
@@ -90,7 +90,7 @@ namespace Nadir::src::sync::pattern::blip {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->valid);
 
-        primitive::Atomic64_add(&(inSelf->waiterCount), 1, primitive::Atomic_MemoryOrder::ACQUIRE_RELEASE);
+        primitive::Atomic64::add(&(inSelf->waiterCount), 1, primitive::Atomic::MemoryOrder::ACQUIRE_RELEASE);
 
         const struct chrono::primitive::MonotonicInstant deadline = chrono::primitive::MonotonicInstant_add(chrono::primitive::MonotonicInstant_now(), inTimeout);
         bool caught = false;
@@ -99,8 +99,8 @@ namespace Nadir::src::sync::pattern::blip {
             const struct chrono::primitive::MonotonicInstant now = chrono::primitive::MonotonicInstant_now();
 
             if (!chrono::primitive::MonotonicInstant_less(now, deadline)) {
-                if (!primitive::AtomicBool_get(&(inSelf->closed), primitive::Atomic_MemoryOrder::ACQUIRE)) {
-                    caught = primitive::AtomicBool_tryset(&(inSelf->pending), false, true, primitive::Atomic_MemoryOrder::ACQUIRE_RELEASE);
+                if (!primitive::AtomicBool::get(&(inSelf->closed), primitive::Atomic::MemoryOrder::ACQUIRE)) {
+                    caught = primitive::AtomicBool::tryset(&(inSelf->pending), false, true, primitive::Atomic::MemoryOrder::ACQUIRE_RELEASE);
                 }
 
                 break;
@@ -110,17 +110,17 @@ namespace Nadir::src::sync::pattern::blip {
                 break;
             }
 
-            if (primitive::AtomicBool_get(&(inSelf->closed), primitive::Atomic_MemoryOrder::ACQUIRE)) {
+            if (primitive::AtomicBool::get(&(inSelf->closed), primitive::Atomic::MemoryOrder::ACQUIRE)) {
                 break;
             }
 
-            if (primitive::AtomicBool_tryset(&(inSelf->pending), false, true, primitive::Atomic_MemoryOrder::ACQUIRE_RELEASE)) {
+            if (primitive::AtomicBool::tryset(&(inSelf->pending), false, true, primitive::Atomic::MemoryOrder::ACQUIRE_RELEASE)) {
                 caught = true;
                 break;
             }
         }
 
-        primitive::Atomic64_sub(&inSelf->waiterCount, 1, primitive::Atomic_MemoryOrder::ACQUIRE_RELEASE);
+        primitive::Atomic64::sub(&inSelf->waiterCount, 1, primitive::Atomic::MemoryOrder::ACQUIRE_RELEASE);
 
         return caught;
     }
@@ -130,11 +130,11 @@ namespace Nadir::src::sync::pattern::blip {
 
         const struct chrono::primitive::MonotonicInstant now = chrono::primitive::MonotonicInstant_now();
         if (!chrono::primitive::MonotonicInstant_less(now, inDeadline)) {
-            if (primitive::AtomicBool_get(&(inSelf->closed), primitive::Atomic_MemoryOrder::ACQUIRE)) {
+            if (primitive::AtomicBool::get(&(inSelf->closed), primitive::Atomic::MemoryOrder::ACQUIRE)) {
                 return false;
             }
 
-            return primitive::AtomicBool_tryset(&(inSelf->pending), false, true, primitive::Atomic_MemoryOrder::ACQUIRE_RELEASE);
+            return primitive::AtomicBool::tryset(&(inSelf->pending), false, true, primitive::Atomic::MemoryOrder::ACQUIRE_RELEASE);
         }
 
         return Blip_catchFor(inSelf, chrono::primitive::MonotonicInstant_diff(inDeadline, now));

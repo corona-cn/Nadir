@@ -7,20 +7,20 @@ namespace Nadir::include::chrono::primitive::clock {
     namespace RealtimeClock {
         MACRO_FORCE_INLINE
         auto nowns() -> u64 {
-            return src::chrono::primitive::clock::RealtimeClock_nowns();
+            return src::chrono::primitive::clock::RealtimeClock::nowns();
         }
         MACRO_FORCE_INLINE
         auto nowus() -> u64 {
-            return src::chrono::primitive::clock::RealtimeClock_nowus();
+            return src::chrono::primitive::clock::RealtimeClock::nowus();
         }
         MACRO_FORCE_INLINE
         auto nowms() -> u64 {
-            return src::chrono::primitive::clock::RealtimeClock_nowms();
+            return src::chrono::primitive::clock::RealtimeClock::nowms();
         }
 
         MACRO_FORCE_INLINE
         auto resolutionNs() -> u64 {
-            return src::chrono::primitive::clock::RealtimeClock_resolutionNs();
+            return src::chrono::primitive::clock::RealtimeClock::resolutionNs();
         }
     }
 }

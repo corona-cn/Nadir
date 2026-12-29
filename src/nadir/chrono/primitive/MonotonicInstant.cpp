@@ -14,7 +14,7 @@ namespace Nadir::src::chrono::primitive {
 
 
     auto MonotonicInstant_now() -> struct MonotonicInstant {
-        const u64 nanoseconds = clock::MonotonicClock_nowns();
+        const u64 nanoseconds = clock::MonotonicClock::nowns();
         MACRO_ENFORCE(nanoseconds <= ((u64) INT64_MAX));
 
         return MonotonicInstant_fromns((i64) nanoseconds);

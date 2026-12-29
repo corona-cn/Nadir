@@ -26,13 +26,13 @@ namespace Nadir::test::sync::primitive {
                     for (u32 index = 0; index < DEKKER_ITERATIONS; index++) {
                         context->muster->report();
 
-                        Atomic32::set(context->mine, 1, src::sync::primitive::Atomic_MemoryOrder::RELAXED);
+                        Atomic32::set(context->mine, 1, src::sync::primitive::Atomic::MemoryOrder::RELAXED);
                         include::sync::primitive::MemoryFence::seqcst();
-                        context->observed[index] = Atomic32::get(context->theirs, src::sync::primitive::Atomic_MemoryOrder::RELAXED);
+                        context->observed[index] = Atomic32::get(context->theirs, src::sync::primitive::Atomic::MemoryOrder::RELAXED);
 
                         context->muster->report();
 
-                        Atomic32::set(context->mine, 0, src::sync::primitive::Atomic_MemoryOrder::RELAXED);
+                        Atomic32::set(context->mine, 0, src::sync::primitive::Atomic::MemoryOrder::RELAXED);
                     }
                 }
             }
@@ -55,24 +55,24 @@ namespace Nadir::test::sync::primitive {
                         for (u32 index = 0; index < PASS_ITERATIONS; index++) {
                             context->muster->report();
 
-                            Atomic32::set(context->data, index + 1, src::sync::primitive::Atomic_MemoryOrder::RELAXED);
+                            Atomic32::set(context->data, index + 1, src::sync::primitive::Atomic::MemoryOrder::RELAXED);
                             include::sync::primitive::MemoryFence::release();
-                            Atomic32::set(context->flag, 1, src::sync::primitive::Atomic_MemoryOrder::RELAXED);
+                            Atomic32::set(context->flag, 1, src::sync::primitive::Atomic::MemoryOrder::RELAXED);
 
                             context->muster->report();
 
-                            Atomic32::set(context->flag, 0, src::sync::primitive::Atomic_MemoryOrder::RELAXED);
+                            Atomic32::set(context->flag, 0, src::sync::primitive::Atomic::MemoryOrder::RELAXED);
                         }
                     } else {
                         for (u32 index = 0; index < PASS_ITERATIONS; index++) {
                             context->muster->report();
 
-                            while (Atomic32::get(context->flag, src::sync::primitive::Atomic_MemoryOrder::RELAXED) == 0) {
+                            while (Atomic32::get(context->flag, src::sync::primitive::Atomic::MemoryOrder::RELAXED) == 0) {
                                 include::exec::primitive::thread::CurrentThread::yield();
                             }
                             include::sync::primitive::MemoryFence::acquire();
 
-                            if (Atomic32::get(context->data, src::sync::primitive::Atomic_MemoryOrder::RELAXED) != index + 1) {
+                            if (Atomic32::get(context->data, src::sync::primitive::Atomic::MemoryOrder::RELAXED) != index + 1) {
                                 context->failures++;
                             }
 

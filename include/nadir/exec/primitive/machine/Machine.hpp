@@ -7,7 +7,7 @@ namespace Nadir::include::exec::primitive::machine {
     namespace Machine {
         MACRO_FORCE_INLINE
         auto logicalProcessorCount() -> u32 {
-            return src::exec::primitive::machine::Machine_logicalProcessorCount();
+            return src::exec::primitive::machine::Machine::logicalProcessorCount();
         }
     }
 }

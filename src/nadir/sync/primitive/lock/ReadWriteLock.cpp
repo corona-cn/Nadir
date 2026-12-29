@@ -63,7 +63,7 @@ namespace Nadir::src::sync::primitive::lock {
         #ifdef _WIN32
             inSelf->valid = false;
         #elif defined(__wasm__)
-            MACRO_ENFORCE(primitive::Atomic32_get((u32*) inSelf->storage, primitive::Atomic_MemoryOrder::RELAXED) == 0);
+            MACRO_ENFORCE(primitive::get((u32*) inSelf->storage, primitive::Atomic::MemoryOrder::RELAXED) == 0);
 
             inSelf->valid = false;
         #else
@@ -86,10 +86,10 @@ namespace Nadir::src::sync::primitive::lock {
 
             u32 spinCount = 0;
             while (true) {
-                const u32 current = primitive::Atomic32_get(state, primitive::Atomic_MemoryOrder::RELAXED);
+                const u32 current = primitive::get(state, primitive::Atomic::MemoryOrder::RELAXED);
                 if ((current & Internal::READ_WRITE_LOCK_WRITER_BIT) == 0) {
                     if ((current & Internal::READ_WRITE_LOCK_READER_MASK) != Internal::READ_WRITE_LOCK_READER_MASK) {
-                        if (primitive::Atomic32_tryset(state, current + 1, current, primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        if (primitive::tryset(state, current + 1, current, primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             return;
                         }
                     }
@@ -119,11 +119,11 @@ namespace Nadir::src::sync::primitive::lock {
         #elif defined(__wasm__)
             auto* const state = (u32*) inSelf->storage;
             while (true) {
-                const u32 current = primitive::Atomic32_get(state, primitive::Atomic_MemoryOrder::RELAXED);
+                const u32 current = primitive::get(state, primitive::Atomic::MemoryOrder::RELAXED);
                 MACRO_ENFORCE((current & Internal::READ_WRITE_LOCK_WRITER_BIT) == 0);
                 MACRO_ENFORCE((current & Internal::READ_WRITE_LOCK_READER_MASK) > 0);
 
-                if (primitive::Atomic32_tryset(state, current - 1, current, primitive::Atomic_MemoryOrder::RELEASE)) {
+                if (primitive::tryset(state, current - 1, current, primitive::Atomic::MemoryOrder::RELEASE)) {
                     #if defined(__wasm_atomics__) || defined(__EMSCRIPTEN_PTHREADS__)
                         __builtin_wasm_memory_atomic_notify((int*) state, 0x7FFFFFFF);
                     #endif
@@ -145,7 +145,7 @@ namespace Nadir::src::sync::primitive::lock {
         #elif defined(__wasm__)
             auto* const state = (u32*) inSelf->storage;
 
-            const u32 current = primitive::Atomic32_get(state, primitive::Atomic_MemoryOrder::RELAXED);
+            const u32 current = primitive::get(state, primitive::Atomic::MemoryOrder::RELAXED);
             if ((current & Internal::READ_WRITE_LOCK_WRITER_BIT) != 0) {
                 return false;
             }
@@ -154,7 +154,7 @@ namespace Nadir::src::sync::primitive::lock {
                 return false;
             }
 
-            return primitive::Atomic32_tryset(state, current + 1, current, primitive::Atomic_MemoryOrder::ACQUIRE);
+            return primitive::tryset(state, current + 1, current, primitive::Atomic::MemoryOrder::ACQUIRE);
         #else
             return pthread_rwlock_tryrdlock((pthread_rwlock_t*) inSelf->storage) == 0;
         #endif
@@ -171,7 +171,7 @@ namespace Nadir::src::sync::primitive::lock {
 
             u32 spinCount = 0;
             while (true) {
-                if (primitive::Atomic32_tryset(state, Internal::READ_WRITE_LOCK_WRITER_BIT, 0, primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                if (primitive::tryset(state, Internal::READ_WRITE_LOCK_WRITER_BIT, 0, primitive::Atomic::MemoryOrder::ACQUIRE)) {
                     return;
                 }
 
@@ -179,7 +179,7 @@ namespace Nadir::src::sync::primitive::lock {
                     ++spinCount;
                 } else {
                     #if defined(__wasm_atomics__) || defined(__EMSCRIPTEN_PTHREADS__)
-                        const u32 current = primitive::Atomic32_get(state, primitive::Atomic_MemoryOrder::RELAXED);
+                        const u32 current = primitive::get(state, primitive::Atomic::MemoryOrder::RELAXED);
                         if (current != 0) {
                             __builtin_wasm_memory_atomic_wait32((int*) state, (int) current, -1);
                         }
@@ -199,9 +199,9 @@ namespace Nadir::src::sync::primitive::lock {
             ReleaseSRWLockExclusive((SRWLOCK*) inSelf->storage);
         #elif defined(__wasm__)
             auto* const state = (u32*) inSelf->storage;
-            MACRO_ENFORCE(primitive::Atomic32_get(state, primitive::Atomic_MemoryOrder::RELAXED) == Internal::READ_WRITE_LOCK_WRITER_BIT);
+            MACRO_ENFORCE(primitive::get(state, primitive::Atomic::MemoryOrder::RELAXED) == Internal::READ_WRITE_LOCK_WRITER_BIT);
 
-            primitive::Atomic32_set(state, 0, primitive::Atomic_MemoryOrder::RELEASE);
+            primitive::set(state, 0, primitive::Atomic::MemoryOrder::RELEASE);
 
             #if defined(__wasm_atomics__) || defined(__EMSCRIPTEN_PTHREADS__)
                 __builtin_wasm_memory_atomic_notify((int*) state, 0x7FFFFFFF);
@@ -218,7 +218,7 @@ namespace Nadir::src::sync::primitive::lock {
         #ifdef _WIN32
             return TryAcquireSRWLockExclusive((SRWLOCK*) inSelf->storage) != 0;
         #elif defined(__wasm__)
-            return primitive::Atomic32_tryset((u32*) inSelf->storage, Internal::READ_WRITE_LOCK_WRITER_BIT, 0, primitive::Atomic_MemoryOrder::ACQUIRE);
+            return primitive::tryset((u32*) inSelf->storage, Internal::READ_WRITE_LOCK_WRITER_BIT, 0, primitive::Atomic::MemoryOrder::ACQUIRE);
         #else
             return pthread_rwlock_trywrlock((pthread_rwlock_t*) inSelf->storage) == 0;
         #endif

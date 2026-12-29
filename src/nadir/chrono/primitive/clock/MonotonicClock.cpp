@@ -42,37 +42,39 @@ namespace Nadir::src::chrono::primitive::clock {
     }
 
 
-    auto MonotonicClock_nowns() -> u64 {
-        #ifdef _WIN32
-            LARGE_INTEGER counter;
-            const BOOL result = QueryPerformanceCounter(&counter);
-            MACRO_ENFORCE(result != 0);
+    namespace MonotonicClock {
+        auto nowns() -> u64 {
+            #ifdef _WIN32
+                LARGE_INTEGER counter;
+                const BOOL result = QueryPerformanceCounter(&counter);
+                MACRO_ENFORCE(result != 0);
 
-            return Internal::convertTicksToNanoseconds((u64) counter.QuadPart, Internal::queryFrequency());
-        #else
-            struct timespec ts;
-            const int result = clock_gettime(CLOCK_MONOTONIC, &ts);
-            MACRO_ENFORCE(result == 0);
+                return Internal::convertTicksToNanoseconds((u64) counter.QuadPart, Internal::queryFrequency());
+            #else
+                struct timespec ts;
+                const int result = clock_gettime(CLOCK_MONOTONIC, &ts);
+                MACRO_ENFORCE(result == 0);
 
-            return (((u64) ts.tv_sec) * Internal::NANOSECONDS_PER_SECOND) + ((u64) ts.tv_nsec);
-        #endif
-    }
-    auto MonotonicClock_nowus() -> u64 {
-        return MonotonicClock_nowns() / Internal::NANOSECONDS_PER_MICROSECOND;
-    }
-    auto MonotonicClock_nowms() -> u64 {
-        return MonotonicClock_nowns() / Internal::NANOSECONDS_PER_MILLISECOND;
-    }
+                return (((u64) ts.tv_sec) * Internal::NANOSECONDS_PER_SECOND) + ((u64) ts.tv_nsec);
+            #endif
+        }
+        auto nowus() -> u64 {
+            return MonotonicClock::nowns() / Internal::NANOSECONDS_PER_MICROSECOND;
+        }
+        auto nowms() -> u64 {
+            return MonotonicClock::nowns() / Internal::NANOSECONDS_PER_MILLISECOND;
+        }
 
-    auto MonotonicClock_resolutionNs() -> u64 {
-        #ifdef _WIN32
-            return Internal::NANOSECONDS_PER_SECOND / Internal::queryFrequency();
-        #else
-            struct timespec resolution;
-            const int result = clock_getres(CLOCK_MONOTONIC, &resolution);
-            MACRO_ENFORCE(result == 0);
+        auto resolutionNs() -> u64 {
+            #ifdef _WIN32
+                return Internal::NANOSECONDS_PER_SECOND / Internal::queryFrequency();
+            #else
+                struct timespec resolution;
+                const int result = clock_getres(CLOCK_MONOTONIC, &resolution);
+                MACRO_ENFORCE(result == 0);
 
-            return (((u64) resolution.tv_sec) * Internal::NANOSECONDS_PER_SECOND) + ((u64) resolution.tv_nsec);
-        #endif
+                return (((u64) resolution.tv_sec) * Internal::NANOSECONDS_PER_SECOND) + ((u64) resolution.tv_nsec);
+            #endif
+        }
     }
 }

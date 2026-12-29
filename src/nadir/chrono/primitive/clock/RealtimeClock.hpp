@@ -2,9 +2,11 @@
 #include "../../../../../common/CommonPrimitive.hpp"
 
 namespace Nadir::src::chrono::primitive::clock {
-    auto RealtimeClock_nowns() -> u64;
-    auto RealtimeClock_nowus() -> u64;
-    auto RealtimeClock_nowms() -> u64;
+    namespace RealtimeClock {
+        auto nowns() -> u64;
+        auto nowus() -> u64;
+        auto nowms() -> u64;
 
-    auto RealtimeClock_resolutionNs() -> u64;
+        auto resolutionNs() -> u64;
+    }
 }

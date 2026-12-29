@@ -17,7 +17,7 @@ namespace Nadir::test::exec::primitive::thread {
                 auto callback(void* inExternal) -> void {
                     auto* const context = (CallbackContext*) inExternal;
 
-                    AtomicBool::set(&context->executed, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->executed, true, src::sync::primitive::Atomic::MemoryOrder::RELEASE);
                 }
             }
 
@@ -30,7 +30,7 @@ namespace Nadir::test::exec::primitive::thread {
                     auto* const context = (SlowContext*) inExternal;
 
                     include::exec::primitive::thread::CurrentThread::sleepFor(Duration::fromms(20));
-                    AtomicBool::set(&context->executed, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->executed, true, src::sync::primitive::Atomic::MemoryOrder::RELEASE);
                 }
             }
 
@@ -67,7 +67,7 @@ namespace Nadir::test::exec::primitive::thread {
                         }
                         worker.join();
 
-                        if (!AtomicBool::get(&context.executed, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        if (!AtomicBool::get(&context.executed, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 回调未被执行");
                             abort();
                         }
@@ -87,7 +87,7 @@ namespace Nadir::test::exec::primitive::thread {
                         }
                         worker.join();
 
-                        if (!AtomicBool::get(&context.executed, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        if (!AtomicBool::get(&context.executed, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ join 返回时回调仍未执行完");
                             abort();
                         }
@@ -118,7 +118,7 @@ namespace Nadir::test::exec::primitive::thread {
 
                         include::exec::primitive::thread::CurrentThread::sleepFor(Duration::fromms(50));
 
-                        if (!AtomicBool::get(&context.executed, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        if (!AtomicBool::get(&context.executed, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ detach 后回调未被执行");
                             abort();
                         }
@@ -144,7 +144,7 @@ namespace Nadir::test::exec::primitive::thread {
 
                         include::exec::primitive::thread::CurrentThread::sleepFor(Duration::fromms(50));
 
-                        if (!AtomicBool::get(&context.executed, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        if (!AtomicBool::get(&context.executed, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 析构后回调仍未被执行");
                             abort();
                         }

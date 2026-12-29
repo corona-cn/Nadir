@@ -105,6 +105,9 @@ add_library(Nadir STATIC
 	src/nadir/number/primitive/multiprecision/BigInt.cpp
 	include/nadir/number/primitive/multiprecision/BigInt.hpp
 	include/nadir/exec/primitive/context/ExecutionContext.hpp
+	src/nadir/bit/primitive/BitScan.hpp
+	src/nadir/bit/primitive/BitScan.cpp
+	include/nadir/bit/primitive/BitScan.hpp
 )
 target_include_directories(Nadir PUBLIC
 	${CMAKE_CURRENT_SOURCE_DIR}/include
@@ -290,6 +293,7 @@ if(PROJECT_IS_TOP_LEVEL)
 		test/nadir/number/primitive/multiprecision/BigInt.cpp
 		include/nadir/exec/primitive/context/ExecutionContext.hpp
 		test/nadir/exec/primitive/context/ExecutionContext.cpp
+		include/nadir/bit/primitive/BitScan.hpp
 	)
 
 	# 项目测试目标平台 #
@@ -382,6 +386,8 @@ if(PROJECT_IS_TOP_LEVEL)
 		include/nadir/exec/primitive/machine/Machine.hpp
 		include/nadir/number/primitive/multiprecision/BigInt.hpp
 		include/nadir/exec/primitive/context/ExecutionContext.hpp
+		include/nadir/bit/primitive/BitScan.hpp
+		test/nadir/bit/primitive/BitScan.cpp
 	)
 
 	# 项目基准目标平台 #

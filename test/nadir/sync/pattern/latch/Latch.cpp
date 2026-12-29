@@ -21,9 +21,9 @@ namespace Nadir::test::sync::pattern::latch {
                 auto waitThread(void* inExternal) -> void {
                     auto* const context = (WaitContext*) inExternal;
 
-                    AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic::MemoryOrder::RELEASE);
                     context->latch->wait();
-                    AtomicBool::set(&context->returned, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->returned, true, src::sync::primitive::Atomic::MemoryOrder::RELEASE);
                 }
             }
 
@@ -38,7 +38,7 @@ namespace Nadir::test::sync::pattern::latch {
                 auto waitForThread(void* inExternal) -> void {
                     auto* const context = (WaitForContext*) inExternal;
 
-                    AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic::MemoryOrder::RELEASE);
                     context->opened = context->latch->waitFor(context->timeout);
                 }
             }
@@ -54,7 +54,7 @@ namespace Nadir::test::sync::pattern::latch {
                 auto waitUntilThread(void* inExternal) -> void {
                     auto* const context = (WaitUntilContext*) inExternal;
 
-                    AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic::MemoryOrder::RELEASE);
                     context->opened = context->latch->waitUntil(context->deadline);
                 }
             }
@@ -98,7 +98,7 @@ namespace Nadir::test::sync::pattern::latch {
                         Thread worker;
                         worker.start(&waitThread, &context);
 
-                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             include::exec::primitive::thread::CurrentThread::yield();
                         }
                         LOGGER_LOG("worker 已进入 wait");
@@ -110,7 +110,7 @@ namespace Nadir::test::sync::pattern::latch {
 
                         include::exec::primitive::thread::CurrentThread::sleepFor(Duration::fromms(10));
 
-                        if (AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        if (AtomicBool::get(&context.returned, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ remaining 仍为 1，worker 却已返回");
                             abort();
                         }
@@ -125,7 +125,7 @@ namespace Nadir::test::sync::pattern::latch {
 
                         worker.join();
 
-                        if (!AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        if (!AtomicBool::get(&context.returned, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 归零后 worker 未返回");
                             abort();
                         }
@@ -166,14 +166,14 @@ namespace Nadir::test::sync::pattern::latch {
                         Thread worker;
                         worker.start(&waitThread, &context);
 
-                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             include::exec::primitive::thread::CurrentThread::yield();
                         }
                         LOGGER_LOG("worker 已进入 wait");
 
                         include::exec::primitive::thread::CurrentThread::sleepFor(Duration::fromms(10));
 
-                        if (AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        if (AtomicBool::get(&context.returned, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 门未开，worker 却已返回");
                             abort();
                         }
@@ -184,7 +184,7 @@ namespace Nadir::test::sync::pattern::latch {
 
                         worker.join();
 
-                        if (!AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        if (!AtomicBool::get(&context.returned, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 归零后 worker 未返回");
                             abort();
                         }
@@ -207,7 +207,7 @@ namespace Nadir::test::sync::pattern::latch {
                         }
 
                         for (u32 index = 0; index < count; index++) {
-                            while (!AtomicBool::get(&contexts[index].entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                            while (!AtomicBool::get(&contexts[index].entered, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                                 include::exec::primitive::thread::CurrentThread::yield();
                             }
                         }
@@ -223,7 +223,7 @@ namespace Nadir::test::sync::pattern::latch {
                         }
 
                         for (u32 index = 0; index < count; index++) {
-                            if (!AtomicBool::get(&contexts[index].returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                            if (!AtomicBool::get(&contexts[index].returned, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                                 LOGGER_LOG("❌ 等待者 %u 未返回", index);
                                 abort();
                             }
@@ -291,7 +291,7 @@ namespace Nadir::test::sync::pattern::latch {
                         Thread worker;
                         worker.start(&waitForThread, &context);
 
-                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             include::exec::primitive::thread::CurrentThread::yield();
                         }
                         LOGGER_LOG("worker 已进入 waitfor");
@@ -343,7 +343,7 @@ namespace Nadir::test::sync::pattern::latch {
                         Thread worker;
                         worker.start(&waitUntilThread, &context);
 
-                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             include::exec::primitive::thread::CurrentThread::yield();
                         }
                         LOGGER_LOG("worker 已进入 waituntil");

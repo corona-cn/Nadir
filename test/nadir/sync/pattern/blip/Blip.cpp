@@ -22,9 +22,9 @@ namespace Nadir::test::sync::pattern::blip {
                 auto catchThread(void* inExternal) -> void {
                     auto* const context = (CatchContext*) inExternal;
 
-                    AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic::MemoryOrder::RELEASE);
                     context->caught = context->blip->catchop();
-                    AtomicBool::set(&context->returned, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->returned, true, src::sync::primitive::Atomic::MemoryOrder::RELEASE);
                 }
             }
 
@@ -39,7 +39,7 @@ namespace Nadir::test::sync::pattern::blip {
                 auto catchForThread(void* inExternal) -> void {
                     auto* const context = (CatchForContext*) inExternal;
 
-                    AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic::MemoryOrder::RELEASE);
                     context->caught = context->blip->catchFor(context->timeout);
                 }
             }
@@ -55,7 +55,7 @@ namespace Nadir::test::sync::pattern::blip {
                 auto catchUntilThread(void* inExternal) -> void {
                     auto* const context = (CatchUntilContext*) inExternal;
 
-                    AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic::MemoryOrder::RELEASE);
                     context->caught = context->blip->catchUntil(context->deadline);
                 }
             }
@@ -184,14 +184,14 @@ namespace Nadir::test::sync::pattern::blip {
                         Thread worker;
                         worker.start(&catchThread, &context);
 
-                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             include::exec::primitive::thread::CurrentThread::yield();
                         }
                         LOGGER_LOG("worker 已进入 catchop");
 
                         include::exec::primitive::thread::CurrentThread::sleepFor(Duration::fromms(10));
 
-                        if (AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        if (AtomicBool::get(&context.returned, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 未置起时 worker 却已返回");
                             abort();
                         }
@@ -226,7 +226,7 @@ namespace Nadir::test::sync::pattern::blip {
                         }
 
                         for (u32 index = 0; index < count; index++) {
-                            while (!AtomicBool::get(&contexts[index].entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                            while (!AtomicBool::get(&contexts[index].entered, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                                 include::exec::primitive::thread::CurrentThread::yield();
                             }
                         }
@@ -242,7 +242,7 @@ namespace Nadir::test::sync::pattern::blip {
                         u32 returned = 0;
                         u32 caught = 0;
                         for (u32 index = 0; index < count; index++) {
-                            if (AtomicBool::get(&contexts[index].returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                            if (AtomicBool::get(&contexts[index].returned, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                                 returned++;
                                 if (contexts[index].caught) {
                                     caught++;
@@ -308,7 +308,7 @@ namespace Nadir::test::sync::pattern::blip {
                         Thread worker;
                         worker.start(&catchForThread, &context);
 
-                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             include::exec::primitive::thread::CurrentThread::yield();
                         }
                         LOGGER_LOG("worker 已进入 catchfor");
@@ -363,7 +363,7 @@ namespace Nadir::test::sync::pattern::blip {
                         Thread worker;
                         worker.start(&catchUntilThread, &context);
 
-                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             include::exec::primitive::thread::CurrentThread::yield();
                         }
                         LOGGER_LOG("worker 已进入 catchuntil");
@@ -396,7 +396,7 @@ namespace Nadir::test::sync::pattern::blip {
 
                             worker.start(&catchThread, &context);
 
-                            while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                            while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                                 include::exec::primitive::thread::CurrentThread::yield();
                             }
                             LOGGER_LOG("worker 已进入 catchop，准备析构");
@@ -411,7 +411,7 @@ namespace Nadir::test::sync::pattern::blip {
                             LOGGER_LOG("❌ 析构时 catchop 返回 true，应返回 false");
                             abort();
                         }
-                        if (!AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        if (!AtomicBool::get(&context.returned, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 析构后 worker 未返回");
                             abort();
                         }

@@ -60,16 +60,16 @@ namespace Nadir::src::exec::primitive::fiber {
                     }
                 }
                 auto ensureThreadTableInitialized() -> void {
-                    if (sync::primitive::Atomic32_get(&threadTableState, sync::primitive::Atomic_MemoryOrder::ACQUIRE) == 2) {
+                    if (sync::primitive::Atomic32::get(&threadTableState, sync::primitive::Atomic::MemoryOrder::ACQUIRE) == 2) {
                         return;
                     }
-                    if (sync::primitive::Atomic32_tryset(&threadTableState, 1, 0, sync::primitive::Atomic_MemoryOrder::ACQUIRE_RELEASE)) {
+                    if (sync::primitive::Atomic32::tryset(&threadTableState, 1, 0, sync::primitive::Atomic::MemoryOrder::ACQUIRE_RELEASE)) {
                         initializeThreadTable();
-                        sync::primitive::Atomic32_set(&threadTableState, 2, sync::primitive::Atomic_MemoryOrder::RELEASE);
+                        sync::primitive::Atomic32::set(&threadTableState, 2, sync::primitive::Atomic::MemoryOrder::RELEASE);
                         return;
                     }
 
-                    while (sync::primitive::Atomic32_get(&threadTableState, sync::primitive::Atomic_MemoryOrder::ACQUIRE) != 2);
+                    while (sync::primitive::Atomic32::get(&threadTableState, sync::primitive::Atomic::MemoryOrder::ACQUIRE) != 2);
                 }
             }
 
@@ -288,7 +288,7 @@ namespace Nadir::src::exec::primitive::fiber {
                 }
 
                 auto fiberTrampoline() -> void {
-                    const u64 threadId = thread::CurrentThread_id();
+                    const u64 threadId = thread::CurrentThread::id();
                     struct ThreadNode* const node = findThreadNode(threadId);
                     MACRO_ENFORCE(node);
 
@@ -435,7 +435,7 @@ namespace Nadir::src::exec::primitive::fiber {
         MACRO_ENFORCE((((addr) inStack) % 16) == 0);
         MACRO_ENFORCE(inFiberEnterCallback);
 
-        const u64 threadId = thread::CurrentThread_id();
+        const u64 threadId = thread::CurrentThread::id();
 
         inSelf->ownerThreadId = threadId;
 
@@ -476,7 +476,7 @@ namespace Nadir::src::exec::primitive::fiber {
         MACRO_ENFORCE(inSelf);
         MACRO_ENFORCE(inSelf->state == Fiber::SUSPENDED);
 
-        const u64 threadId = thread::CurrentThread_id();
+        const u64 threadId = thread::CurrentThread::id();
 
         MACRO_ENFORCE(inSelf->ownerThreadId == threadId);
 
@@ -508,7 +508,7 @@ namespace Nadir::src::exec::primitive::fiber {
         }
     }
     auto Fiber_suspend() -> void {
-        const u64 threadId = thread::CurrentThread_id();
+        const u64 threadId = thread::CurrentThread::id();
 
         struct Internal::ThreadNode* const node = Internal::findThreadNode(threadId);
         MACRO_ENFORCE(node);
@@ -538,14 +538,14 @@ namespace Nadir::src::exec::primitive::fiber {
             );
         }
 
-        struct Internal::ThreadNode* const resumedNode = Internal::findThreadNode(thread::CurrentThread_id());
+        struct Internal::ThreadNode* const resumedNode = Internal::findThreadNode(thread::CurrentThread::id());
         MACRO_ENFORCE(resumedNode);
         MACRO_ENFORCE(Internal::readNodeCurrent(resumedNode) == self);
         MACRO_ENFORCE(Internal::readFiberState(self) == Fiber::RUNNING);
     }
 
     auto Fiber_current() -> struct Fiber* {
-        struct Internal::ThreadNode* const node = Internal::findThreadNode(thread::CurrentThread_id());
+        struct Internal::ThreadNode* const node = Internal::findThreadNode(thread::CurrentThread::id());
 
         return node ? Internal::readNodeCurrent(node) : nullptr;
     }

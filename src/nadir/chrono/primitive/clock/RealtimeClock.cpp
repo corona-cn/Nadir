@@ -30,43 +30,45 @@ namespace Nadir::src::chrono::primitive::clock {
     }
 
 
-    auto RealtimeClock_nowns() -> u64 {
-        #ifdef _WIN32
-            FILETIME fileTime;
-            GetSystemTimePreciseAsFileTime(&fileTime);
+    namespace RealtimeClock {
+        auto nowns() -> u64 {
+            #ifdef _WIN32
+                FILETIME fileTime;
+                GetSystemTimePreciseAsFileTime(&fileTime);
 
-            ULARGE_INTEGER value;
-            value.LowPart = fileTime.dwLowDateTime;
-            value.HighPart = fileTime.dwHighDateTime;
+                ULARGE_INTEGER value;
+                value.LowPart = fileTime.dwLowDateTime;
+                value.HighPart = fileTime.dwHighDateTime;
 
-            MACRO_ENFORCE(value.QuadPart >= Internal::UNIX_EPOCH_OFFSET_IN_FILETIME_TICKS);
+                MACRO_ENFORCE(value.QuadPart >= Internal::UNIX_EPOCH_OFFSET_IN_FILETIME_TICKS);
 
-            return (((u64) value.QuadPart) - Internal::UNIX_EPOCH_OFFSET_IN_FILETIME_TICKS) * Internal::NANOSECONDS_PER_FILETIME_TICK;
-        #else
-            struct timespec ts;
-            const int result = clock_gettime(CLOCK_REALTIME, &ts);
-            MACRO_ENFORCE(result == 0);
-            MACRO_ENFORCE(ts.tv_sec >= 0);
+                return (((u64) value.QuadPart) - Internal::UNIX_EPOCH_OFFSET_IN_FILETIME_TICKS) * Internal::NANOSECONDS_PER_FILETIME_TICK;
+            #else
+                struct timespec ts;
+                const int result = clock_gettime(CLOCK_REALTIME, &ts);
+                MACRO_ENFORCE(result == 0);
+                MACRO_ENFORCE(ts.tv_sec >= 0);
 
-            return (((u64) ts.tv_sec) * Internal::NANOSECONDS_PER_SECOND) + ((u64) ts.tv_nsec);
-        #endif
-    }
-    auto RealtimeClock_nowus() -> u64 {
-        return RealtimeClock_nowns() / Internal::NANOSECONDS_PER_MICROSECOND;
-    }
-    auto RealtimeClock_nowms() -> u64 {
-        return RealtimeClock_nowns() / Internal::NANOSECONDS_PER_MILLISECOND;
-    }
+                return (((u64) ts.tv_sec) * Internal::NANOSECONDS_PER_SECOND) + ((u64) ts.tv_nsec);
+            #endif
+        }
+        auto nowus() -> u64 {
+            return RealtimeClock::nowns() / Internal::NANOSECONDS_PER_MICROSECOND;
+        }
+        auto nowms() -> u64 {
+            return RealtimeClock::nowns() / Internal::NANOSECONDS_PER_MILLISECOND;
+        }
 
-    auto RealtimeClock_resolutionNs() -> u64 {
-        #ifdef _WIN32
-            return Internal::NANOSECONDS_PER_FILETIME_TICK;
-        #else
-            struct timespec resolution;
-            const int result = clock_getres(CLOCK_REALTIME, &resolution);
-            MACRO_ENFORCE(result == 0);
+        auto resolutionNs() -> u64 {
+            #ifdef _WIN32
+                return Internal::NANOSECONDS_PER_FILETIME_TICK;
+            #else
+                struct timespec resolution;
+                const int result = clock_getres(CLOCK_REALTIME, &resolution);
+                MACRO_ENFORCE(result == 0);
 
-            return (((u64) resolution.tv_sec) * Internal::NANOSECONDS_PER_SECOND) + ((u64) resolution.tv_nsec);
-        #endif
+                return (((u64) resolution.tv_sec) * Internal::NANOSECONDS_PER_SECOND) + ((u64) resolution.tv_nsec);
+            #endif
+        }
     }
 }

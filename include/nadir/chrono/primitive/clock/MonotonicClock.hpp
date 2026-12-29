@@ -7,20 +7,20 @@ namespace Nadir::include::chrono::primitive::clock {
     namespace MonotonicClock {
         MACRO_FORCE_INLINE
         auto nowns() -> u64 {
-            return src::chrono::primitive::clock::MonotonicClock_nowns();
+            return src::chrono::primitive::clock::MonotonicClock::nowns();
         }
         MACRO_FORCE_INLINE
         auto nowus() -> u64 {
-            return src::chrono::primitive::clock::MonotonicClock_nowus();
+            return src::chrono::primitive::clock::MonotonicClock::nowus();
         }
         MACRO_FORCE_INLINE
         auto nowms() -> u64 {
-            return src::chrono::primitive::clock::MonotonicClock_nowms();
+            return src::chrono::primitive::clock::MonotonicClock::nowms();
         }
 
         MACRO_FORCE_INLINE
         auto resolutionNs() -> u64 {
-            return src::chrono::primitive::clock::MonotonicClock_resolutionNs();
+            return src::chrono::primitive::clock::MonotonicClock::resolutionNs();
         }
     }
 }

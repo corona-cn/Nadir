@@ -20,9 +20,9 @@ namespace Nadir::test::sync::primitive {
                 auto reportThread(void* inExternal) -> void {
                     auto* const context = (ReportContext*) inExternal;
 
-                    AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic::MemoryOrder::RELEASE);
                     context->muster->report();
-                    AtomicBool::set(&context->returned, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->returned, true, src::sync::primitive::Atomic::MemoryOrder::RELEASE);
                 }
             }
 
@@ -38,12 +38,12 @@ namespace Nadir::test::sync::primitive {
                 auto arriveThread(void* inExternal) -> void {
                     auto* const context = (ArriveContext*) inExternal;
 
-                    AtomicBool::set(&context->arrived[context->index], true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->arrived[context->index], true, src::sync::primitive::Atomic::MemoryOrder::RELEASE);
                     context->muster->report();
 
                     bool all = true;
                     for (u32 index = 0; index < context->count; index++) {
-                        if (!AtomicBool::get(&context->arrived[index], src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        if (!AtomicBool::get(&context->arrived[index], src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             all = false;
                         }
                     }
@@ -63,12 +63,12 @@ namespace Nadir::test::sync::primitive {
                 auto generationThread(void* inExternal) -> void {
                     auto* const context = (GenerationContext*) inExternal;
 
-                    Atomic32::set(&context->slots[context->index], context->index * 10 + 1, src::sync::primitive::Atomic_MemoryOrder::RELAXED);
+                    Atomic32::set(&context->slots[context->index], context->index * 10 + 1, src::sync::primitive::Atomic::MemoryOrder::RELAXED);
                     context->muster->report();
 
                     bool ok = true;
                     for (u32 index = 0; index < context->count; index++) {
-                        if (Atomic32::get(&context->slots[index], src::sync::primitive::Atomic_MemoryOrder::RELAXED) != index * 10 + 1) {
+                        if (Atomic32::get(&context->slots[index], src::sync::primitive::Atomic::MemoryOrder::RELAXED) != index * 10 + 1) {
                             ok = false;
                         }
                     }
@@ -109,14 +109,14 @@ namespace Nadir::test::sync::primitive {
                         Thread worker;
                         worker.start(&reportThread, &context);
 
-                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             include::exec::primitive::thread::CurrentThread::yield();
                         }
                         LOGGER_LOG("worker 已进入 report");
 
                         include::exec::primitive::thread::CurrentThread::sleepFor(Duration::fromms(10));
 
-                        if (AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        if (AtomicBool::get(&context.returned, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 只有 1 个参与者，worker 却已返回");
                             abort();
                         }
@@ -127,7 +127,7 @@ namespace Nadir::test::sync::primitive {
 
                         worker.join();
 
-                        if (!AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        if (!AtomicBool::get(&context.returned, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 凑齐后 worker 未返回");
                             abort();
                         }

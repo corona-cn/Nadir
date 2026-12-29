@@ -22,9 +22,9 @@ namespace Nadir::test::sync::primitive {
                 auto screenThread(void* inExternal) -> void {
                     auto* const context = (ScreenContext*) inExternal;
 
-                    AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic::MemoryOrder::RELEASE);
                     context->screener->screen(context->condition);
-                    AtomicBool::set(&context->returned, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->returned, true, src::sync::primitive::Atomic::MemoryOrder::RELEASE);
                 }
             }
 
@@ -40,7 +40,7 @@ namespace Nadir::test::sync::primitive {
                 auto screenForThread(void* inExternal) -> void {
                     auto* const context = (ScreenForContext*) inExternal;
 
-                    AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic::MemoryOrder::RELEASE);
                     context->result = context->screener->screenFor(context->condition, context->timeout);
                 }
             }
@@ -57,7 +57,7 @@ namespace Nadir::test::sync::primitive {
                 auto screenUntilThread(void* inExternal) -> void {
                     auto* const context = (ScreenUntilContext*) inExternal;
 
-                    AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic::MemoryOrder::RELEASE);
                     context->result = context->screener->screenUntil(context->condition, context->deadline);
                 }
             }
@@ -102,27 +102,27 @@ namespace Nadir::test::sync::primitive {
                         Thread worker;
                         worker.start(&screenThread, &context);
 
-                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             include::exec::primitive::thread::CurrentThread::yield();
                         }
                         LOGGER_LOG("worker 已进入 screen");
 
                         include::exec::primitive::thread::CurrentThread::sleepFor(Duration::fromms(10));
 
-                        if (AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        if (AtomicBool::get(&context.returned, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 条件仍是 false，worker 却已返回");
                             abort();
                         }
                         LOGGER_LOG("condition 仍为 false，worker 仍在阻塞");
 
-                        AtomicBool::set(&condition, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                        AtomicBool::set(&condition, true, src::sync::primitive::Atomic::MemoryOrder::RELEASE);
                         screener.rescreen();
                         LOGGER_LOG("已置 condition = true 并 rescreen");
 
                         worker.join();
-                        LOGGER_LOG("worker 已退出，returned = %s", AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE) ? "true" : "false");
+                        LOGGER_LOG("worker 已退出，returned = %s", AtomicBool::get(&context.returned, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE) ? "true" : "false");
 
-                        if (!AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        if (!AtomicBool::get(&context.returned, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 条件已 true 并 rescreen，worker 却没有返回");
                             abort();
                         }
@@ -139,7 +139,7 @@ namespace Nadir::test::sync::primitive {
                         Thread worker;
                         worker.start(&screenThread, &context);
 
-                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             include::exec::primitive::thread::CurrentThread::yield();
                         }
                         LOGGER_LOG("worker 已进入 screen");
@@ -151,19 +151,19 @@ namespace Nadir::test::sync::primitive {
 
                         include::exec::primitive::thread::CurrentThread::sleepFor(Duration::fromms(10));
 
-                        if (AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        if (AtomicBool::get(&context.returned, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ epoch 变了但条件仍是 false，worker 却已返回");
                             abort();
                         }
                         LOGGER_LOG("epoch 已变，condition 仍为 false，worker 仍在阻塞");
 
-                        AtomicBool::set(&condition, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                        AtomicBool::set(&condition, true, src::sync::primitive::Atomic::MemoryOrder::RELEASE);
                         screener.rescreen();
                         LOGGER_LOG("已置 condition = true 并第二次 rescreen");
 
                         worker.join();
 
-                        if (!AtomicBool::get(&context.returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        if (!AtomicBool::get(&context.returned, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 条件已 true 并 rescreen，worker 却没有返回");
                             abort();
                         }
@@ -220,14 +220,14 @@ namespace Nadir::test::sync::primitive {
                         Thread worker;
                         worker.start(&screenForThread, &context);
 
-                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             include::exec::primitive::thread::CurrentThread::yield();
                         }
                         LOGGER_LOG("worker 已进入 screenfor");
 
                         include::exec::primitive::thread::CurrentThread::sleepFor(Duration::fromms(10));
 
-                        AtomicBool::set(&condition, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                        AtomicBool::set(&condition, true, src::sync::primitive::Atomic::MemoryOrder::RELEASE);
                         screener.rescreen();
                         LOGGER_LOG("已置 condition = true 并 rescreen");
 
@@ -251,7 +251,7 @@ namespace Nadir::test::sync::primitive {
                         Thread worker;
                         worker.start(&screenForThread, &context);
 
-                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             include::exec::primitive::thread::CurrentThread::yield();
                         }
                         LOGGER_LOG("worker 已进入 screenfor");
@@ -316,14 +316,14 @@ namespace Nadir::test::sync::primitive {
                         Thread worker;
                         worker.start(&screenUntilThread, &context);
 
-                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             include::exec::primitive::thread::CurrentThread::yield();
                         }
                         LOGGER_LOG("worker 已进入 screenuntil");
 
                         include::exec::primitive::thread::CurrentThread::sleepFor(Duration::fromms(10));
 
-                        AtomicBool::set(&condition, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                        AtomicBool::set(&condition, true, src::sync::primitive::Atomic::MemoryOrder::RELEASE);
                         screener.rescreen();
                         LOGGER_LOG("已置 condition = true 并 rescreen");
 
@@ -374,7 +374,7 @@ namespace Nadir::test::sync::primitive {
                         }
 
                         for (u32 index = 0; index < count; index++) {
-                            while (!AtomicBool::get(&contexts[index].entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                            while (!AtomicBool::get(&contexts[index].entered, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                                 include::exec::primitive::thread::CurrentThread::yield();
                             }
                         }
@@ -382,7 +382,7 @@ namespace Nadir::test::sync::primitive {
 
                         include::exec::primitive::thread::CurrentThread::sleepFor(Duration::fromms(10));
 
-                        AtomicBool::set(&condition, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                        AtomicBool::set(&condition, true, src::sync::primitive::Atomic::MemoryOrder::RELEASE);
                         screener.rescreen();
                         LOGGER_LOG("已置 condition = true 并 rescreen 一次");
 
@@ -391,7 +391,7 @@ namespace Nadir::test::sync::primitive {
                         }
 
                         for (u32 index = 0; index < count; index++) {
-                            if (!AtomicBool::get(&contexts[index].returned, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                            if (!AtomicBool::get(&contexts[index].returned, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                                 LOGGER_LOG("❌ 等待者 %u 没有返回", index);
                                 abort();
                             }

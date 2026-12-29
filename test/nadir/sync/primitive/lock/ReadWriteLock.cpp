@@ -20,9 +20,9 @@ namespace Nadir::test::sync::primitive::lock {
                 auto writeBlockThread(void* inExternal) -> void {
                     auto* const context = (WriteBlockContext*) inExternal;
 
-                    AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic::MemoryOrder::RELEASE);
                     context->lock->writeLock();
-                    AtomicBool::set(&context->acquired, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->acquired, true, src::sync::primitive::Atomic::MemoryOrder::RELEASE);
                     context->lock->writeUnlock();
                 }
             }
@@ -37,9 +37,9 @@ namespace Nadir::test::sync::primitive::lock {
                 auto readBlockThread(void* inExternal) -> void {
                     auto* const context = (ReadBlockContext*) inExternal;
 
-                    AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->entered, true, src::sync::primitive::Atomic::MemoryOrder::RELEASE);
                     context->lock->readLock();
-                    AtomicBool::set(&context->acquired, true, src::sync::primitive::Atomic_MemoryOrder::RELEASE);
+                    AtomicBool::set(&context->acquired, true, src::sync::primitive::Atomic::MemoryOrder::RELEASE);
                     context->lock->readUnlock();
                 }
             }
@@ -139,14 +139,14 @@ namespace Nadir::test::sync::primitive::lock {
                         Thread worker;
                         worker.start(&readBlockThread, &context);
 
-                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             include::exec::primitive::thread::CurrentThread::yield();
                         }
                         LOGGER_LOG("worker 已调用 readlock");
 
                         include::exec::primitive::thread::CurrentThread::sleepFor(Duration::fromms(10));
 
-                        if (AtomicBool::get(&context.acquired, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        if (AtomicBool::get(&context.acquired, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 主线程仍持有写锁时 worker 却已获得读锁");
                             abort();
                         }
@@ -157,7 +157,7 @@ namespace Nadir::test::sync::primitive::lock {
 
                         worker.join();
 
-                        if (!AtomicBool::get(&context.acquired, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        if (!AtomicBool::get(&context.acquired, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 释放后 worker 仍未获得读锁");
                             abort();
                         }
@@ -229,14 +229,14 @@ namespace Nadir::test::sync::primitive::lock {
                         Thread worker;
                         worker.start(&writeBlockThread, &context);
 
-                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             include::exec::primitive::thread::CurrentThread::yield();
                         }
                         LOGGER_LOG("worker 已调用 writelock");
 
                         include::exec::primitive::thread::CurrentThread::sleepFor(Duration::fromms(10));
 
-                        if (AtomicBool::get(&context.acquired, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        if (AtomicBool::get(&context.acquired, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 主线程仍持有读锁时 worker 却已获得写锁");
                             abort();
                         }
@@ -247,7 +247,7 @@ namespace Nadir::test::sync::primitive::lock {
 
                         worker.join();
 
-                        if (!AtomicBool::get(&context.acquired, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        if (!AtomicBool::get(&context.acquired, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 释放后 worker 仍未获得写锁");
                             abort();
                         }
@@ -264,14 +264,14 @@ namespace Nadir::test::sync::primitive::lock {
                         Thread worker;
                         worker.start(&writeBlockThread, &context);
 
-                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        while (!AtomicBool::get(&context.entered, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             include::exec::primitive::thread::CurrentThread::yield();
                         }
                         LOGGER_LOG("worker 已调用 writelock");
 
                         include::exec::primitive::thread::CurrentThread::sleepFor(Duration::fromms(10));
 
-                        if (AtomicBool::get(&context.acquired, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        if (AtomicBool::get(&context.acquired, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 主线程仍持有时 worker 却已获得写锁");
                             abort();
                         }
@@ -282,7 +282,7 @@ namespace Nadir::test::sync::primitive::lock {
 
                         worker.join();
 
-                        if (!AtomicBool::get(&context.acquired, src::sync::primitive::Atomic_MemoryOrder::ACQUIRE)) {
+                        if (!AtomicBool::get(&context.acquired, src::sync::primitive::Atomic::MemoryOrder::ACQUIRE)) {
                             LOGGER_LOG("❌ 释放后 worker 仍未获得写锁");
                             abort();
                         }

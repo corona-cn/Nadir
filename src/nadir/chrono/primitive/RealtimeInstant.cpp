@@ -14,7 +14,7 @@ namespace Nadir::src::chrono::primitive {
 
 
     auto RealtimeInstant_now() -> struct RealtimeInstant {
-        const u64 nanoseconds = clock::RealtimeClock_nowns();
+        const u64 nanoseconds = clock::RealtimeClock::nowns();
         MACRO_ENFORCE(nanoseconds <= ((u64) INT64_MAX));
 
         return RealtimeInstant_fromns((i64) nanoseconds);
